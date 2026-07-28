@@ -140,6 +140,33 @@ def minmax(vals):
 # --------------------------------------------------------------------------- #
 _SPECTER = None
 
+# Files a self-contained local model dir must contain (the HF "main" snapshot).
+_MODEL_FILES = ("config.json", "tokenizer_config.json", "vocab.txt")
+
+
+def _local_model_dir():
+    """Resolve a bundled/offline model directory, or None to use the HF hub.
+
+    Priority:
+      1. $WOS_SPECTER_PATH (explicit override)
+      2. <skill>/models/specter2_base/  (bundled with the skill — copy here for
+         fully offline deployment; the dir must contain the HF snapshot files:
+         config.json, pytorch_model.bin (or model.safetensors), tokenizer.json,
+         tokenizer_config.json, special_tokens_map.json, vocab.txt)
+    Returns an absolute path string if a usable dir is found, else None.
+    """
+    cand = []
+    env = os.environ.get("WOS_SPECTER_PATH", "").strip()
+    if env:
+        cand.append(env)
+    here = os.path.dirname(os.path.abspath(__file__))
+    cand.append(os.path.join(os.path.dirname(here), "models", "specter2_base"))
+    for d in cand:
+        if os.path.isdir(d) and all(
+                os.path.exists(os.path.join(d, f)) for f in _MODEL_FILES):
+            return os.path.abspath(d)
+    return None
+
 
 def get_specter():
     global _SPECTER
@@ -151,13 +178,24 @@ def get_specter():
         sys.exit("error: sentence-transformers not installed. Run with "
                  "`uv run --no-project --python 3.11 --with sentence-transformers "
                  "--with numpy python ...`")
-    # SPECTER2 weights are on huggingface.co. If a proxy is set it often breaks
-    # the HF SSL handshake ("UNEXPECTED_EOF_WHILE_READING"); if no proxy, HF is
-    # unreachable from some networks. Let the user control reachability via
-    # HF_ENDPOINT (e.g. https://hf-mirror.com) and HF_HUB_OFFLINE (use cache).
-    sys.stderr.write("[info] loading allenai/specter2_base (first run downloads "
-                     "weights; set HF_ENDPOINT=https://hf-mirror.com if HF is "
-                     "blocked)...\n")
+    local = _local_model_dir()
+    if local:
+        # A bundled/offline model dir was found: load from the path directly and
+        # forbid any network lookup so it works on a fully air-gapped machine.
+        os.environ.setdefault("HF_HUB_OFFLINE", "1")
+        os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+        sys.stderr.write("[info] loading SPECTER2 from local dir: {}\n".format(local))
+        _SPECTER = SentenceTransformer(local)
+        return _SPECTER
+    # No bundled model: load by repo id (uses HF cache, downloads on first run).
+    # This machine can reach HF through its local proxy (verified); if HF is
+    # blocked, set HF_ENDPOINT to a mirror (e.g. https://hf-mirror.com) or unset
+    # HTTP_PROXY/HTTPS_PROXY. Weights cache in ~/.cache/huggingface. For an
+    # offline deploy, copy the model into <skill>/models/specter2_base/ instead
+    # (see references/deployment.md).
+    sys.stderr.write("[info] no bundled model; loading allenai/specter2_base from "
+                     "HF (first run downloads weights; set "
+                     "HF_ENDPOINT=https://hf-mirror.com if HF is blocked)...\n")
     _SPECTER = SentenceTransformer("allenai/specter2_base")
     return _SPECTER
 

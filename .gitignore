@@ -49,3 +49,18 @@ failures/
 # ---- wos-research: reference clone of upstream asreview repo ----
 # (vendored code already lives in wos-research/scripts/asreview_compat/)
 wos-research/references/asreview/
+
+# The bundled SPECTER2 model is large (~440MB) and machine-portable, not source.
+# Keep the folder (via this file) but ignore the weights.
+models/specter2_base/
+!models/.gitignore
+
+# local env with the real API key
+.env
+
+# python caches
+__pycache__/
+*.pyc
+
+# backups
+backup/

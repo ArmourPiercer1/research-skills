@@ -17,11 +17,15 @@ uv run --no-project --with requests python "${CLAUDE_SKILL_DIR}/scripts/wos_sear
 uv run --no-project --with requests python "${CLAUDE_SKILL_DIR}/scripts/abstract_enrich.py" enrich --pool "<wd>/pool.json"
 
 # 需要 numpy + sentence-transformers（相关性打分）— 必须 Python 3.11/3.12
-# 首次运行需下载 SPECTER2 权重(~440MB)；若 huggingface.co 被墙，设 HF_ENDPOINT：
-#   $env:HF_ENDPOINT = "https://hf-mirror.com"   # 或你的可用镜像
-# 代理可能破坏 HF 的 SSL 握手（UNEXPECTED_EOF）；若失败，尝试 unset HTTP_PROXY/HTTPS_PROXY。
+# 首次运行需下载 SPECTER2 权重(~440MB)。本机经代理(HTTP_PROXY=127.0.0.1:7897)可直连 HF，
+# 已实测成功；若代理失效，设 HF_ENDPOINT=https://hf-mirror.com 或 unset HTTP_PROXY/HTTPS_PROXY。
+# 离线/内网机器：把模型放进 <skill>/models/specter2_base/（见 references/deployment.md），
+# 或设 WOS_SPECTER_PATH 指向模型目录，命中即完全离线加载；实在无模型可加 --no-sem 降级。
 uv run --no-project --python 3.11 --with numpy --with sentence-transformers `
     python "${CLAUDE_SKILL_DIR}/scripts/relevance.py" <cmd> --pool "<wd>/pool.json" ...
+
+# 模型打包/校验（离线部署，见 references/deployment.md）
+uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/model_tool.py" where|export|verify [--load]
 
 # suggest 额外需要 scikit-learn + pandas（vendored ASReview Tfidf 依赖）
 uv run --no-project --python 3.11 --with numpy --with scikit-learn --with pandas `
