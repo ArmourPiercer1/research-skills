@@ -23,6 +23,19 @@ uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/wos_pool.py" <子命令>
 
 `WOS_API_KEY` 解析顺序：进程 env → `<skill>/.env` → Windows 注册表 HKCU/HKLM Environment（解决 VS Code 早于 env 设置启动的会话看不到变量）。**绝不**出现在命令行/日志/报告。首次无 key 即停并提示去 Clarivate Developer Portal 申请。
 
+## 首次部署（每机一次）
+
+相关性打分（阶段 2/3）的语义通道需 SPECTER2 权重 `allenai/specter2_base`（~441MB）。**每台机器只需置备一次**：首次进入阶段 2 前，工作流自动跑一次 `model_tool.py provision` 把权重下到 HuggingFace 缓存（`~/.cache/huggingface`，每机一份、跨 cc-switch 重部署持久），之后所有运行直接复用、**使用时不再下载**；已置备则 `provision` 秒回空操作。
+
+```powershell
+# 状态查询（将加载哪条路径 / 是否已置备）
+uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/model_tool.py" where
+# 一次性置备（幂等；仅需 huggingface_hub，不必加载 torch；遵守 HF_ENDPOINT 镜像与代理）
+uv run --no-project --with huggingface_hub python "${CLAUDE_SKILL_DIR}/scripts/model_tool.py" provision
+```
+
+离线/内网机器，或想把模型放进可见的受控目录/共享盘，见 [references/deployment.md](references/deployment.md)（`provision --to <dir>` + `WOS_SPECTER_PATH`，或 `export` 到 `<skill>/models/`）。实在不便放模型，`relevance.py score/quality` 可加 `--no-sem` 降级为 BM25-only（质量下降）。
+
 ## 模式
 
 开工前定档（细则见 [references/modes.md](references/modes.md)）：
@@ -38,6 +51,7 @@ uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/wos_pool.py" <子命令>
 ## 工作流（严格按阶段顺序；每阶段满足**完成判据**才前进，gate 失败即停并报告）
 
 > 运行前缀与 Python 版本注意：`wos_pool.py` 纯标准库（任意 Python）；`wos_search.py`/`abstract_enrich.py` 仅 requests；`relevance.py` 需 numpy + sentence-transformers，**必须 Python 3.11/3.12**（3.14 上 numpy 2.4 BLAS 崩溃）。精确命令见 [references/tool-map.md](references/tool-map.md)。
+> **模型预检**：首次打分前跑一次 `model_tool.py where`，未置备则 `provision`（见上「首次部署（每机一次）」），避免阶段 2 中途下载 ~441MB。
 
 ### 阶段 0 · 立题与定档
 - 与用户把模糊主题澄清成：**聚焦问题 + 3–5 子问题 + 纳入/排除 + WoS 字段过滤（PY/WC/DT）+ 档位 + 预算(max_queries/max_records/Q_threshold/tau)**。可用 `mcp__deepseek_search__research` 摸清主题术语。
@@ -56,6 +70,7 @@ uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/wos_pool.py" <子命令>
 - **完成判据**：池中 entry 要么有摘要要么标 none（不静默缺字段）。
 
 ### 阶段 2 · 打分
+- **模型预检（每机首次）**：跑 `model_tool.py where`；若 NOT provisioned → `model_tool.py provision`（幂等，已置备秒回），保证 `score` 不在工作流中途下载权重。
 - `relevance.py score --pool --topic "<主题句>" --round N`：BM25(k1=1.5,b=0.75)+SPECTER2 委员会算每篇 per_doc ∈[0,1] 并 `setscore` 回写；输出 borderline/disagreement 的 `[@id]`。
 - 主 agent 对分歧/边界篇做 **LLM 精排**：读 title+abstract+关键词 → per_doc∈[0,1] + 一词理由 → `wos_pool.py setscore --id --score --components '{"llm":...}' --tau <τ>` 覆写（`--tau` 自动标 included/excluded）。
 - **完成判据**：本轮每个 entry 有 `relevance_score`；边界篇已精排。

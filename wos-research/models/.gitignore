@@ -1,0 +1,7 @@
+# Keep this folder in git, but never commit bundled model weights placed here.
+# `model_tool.py export` (air-gap path) writes specter2_base/ into this dir; the
+# weights are ~441MB, machine-portable, and provisioned per machine (see
+# references/deployment.md) — not source. The normal per-machine setup is
+# `model_tool.py provision` (downloads to the HF cache), which never touches this dir.
+*
+!.gitignore

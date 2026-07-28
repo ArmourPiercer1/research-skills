@@ -17,14 +17,17 @@ uv run --no-project --with requests python "${CLAUDE_SKILL_DIR}/scripts/wos_sear
 uv run --no-project --with requests python "${CLAUDE_SKILL_DIR}/scripts/abstract_enrich.py" enrich --pool "<wd>/pool.json"
 
 # 需要 numpy + sentence-transformers（相关性打分）— 必须 Python 3.11/3.12
-# 首次运行需下载 SPECTER2 权重(~440MB)。本机经代理(HTTP_PROXY=127.0.0.1:7897)可直连 HF，
-# 已实测成功；若代理失效，设 HF_ENDPOINT=https://hf-mirror.com 或 unset HTTP_PROXY/HTTPS_PROXY。
-# 离线/内网机器：把模型放进 <skill>/models/specter2_base/（见 references/deployment.md），
-# 或设 WOS_SPECTER_PATH 指向模型目录，命中即完全离线加载；实在无模型可加 --no-sem 降级。
+# 首次那台机器先置备 SPECTER2 权重(~441MB)：跑一次 model_tool.py provision（下到 HF 缓存，
+# 每机一份、跨 cc-switch 重部署持久，之后使用时不再下载）。本机经代理(HTTP_PROXY=127.0.0.1:7897)
+# 可直连 HF，已实测成功；若代理失效，设 HF_ENDPOINT=https://hf-mirror.com 或 unset HTTP_PROXY/HTTPS_PROXY。
+# 离线/内网机器：provision --to <dir> + WOS_SPECTER_PATH，或 export 到 <skill>/models/specter2_base/
+# （见 references/deployment.md）；实在无模型可加 --no-sem 降级。
 uv run --no-project --python 3.11 --with numpy --with sentence-transformers `
     python "${CLAUDE_SKILL_DIR}/scripts/relevance.py" <cmd> --pool "<wd>/pool.json" ...
 
-# 模型打包/校验（离线部署，见 references/deployment.md）
+# 模型置备/校验（每机一次；离线部署见 references/deployment.md）
+# provision=每机一次性下载(幂等)，where=状态，export=拷进技能(air-gap)，verify [--load]=校验
+uv run --no-project --with huggingface_hub python "${CLAUDE_SKILL_DIR}/scripts/model_tool.py" provision
 uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/model_tool.py" where|export|verify [--load]
 
 # suggest 额外需要 scikit-learn + pandas（vendored ASReview Tfidf 依赖）
@@ -32,7 +35,7 @@ uv run --no-project --python 3.11 --with numpy --with scikit-learn --with pandas
     python "${CLAUDE_SKILL_DIR}/scripts/relevance.py" suggest --pool "<wd>/pool.json" --round N --topic "..."
 ```
 
-`${CLAUDE_SKILL_DIR}` = wos-research 安装目录。首次跑 relevance.py 会下载 SPECTER2 权重（~400MB 到 HF 缓存）。
+`${CLAUDE_SKILL_DIR}` = wos-research 安装目录。**cc-switch 注记**：cc-switch 从 GitHub 仓库树重部署会覆盖/清理技能内 `models/`，故模型的持久落点用 HF 缓存（`provision`，每机一份）或技能外的 `WOS_SPECTER_PATH`，勿依赖 `<skill>/models/`。首次那台机器先 `provision` 一次即可，之后使用时不再下载。
 
 ## API key（硬约束）
 
@@ -65,6 +68,7 @@ query 语法见 [wos-query-syntax.md](wos-query-syntax.md)。WoS Starter：`limi
 
 | 用途 | 脚本/命令 | 关键参数 |
 |---|---|---|
+| 模型预检（每机首次） | `model_tool.py where` → 未置备则 `provision` | 保证 `score` 不中途下载 ~441MB 权重 |
 | 逐篇 BM25+SPECTER2 打分 | `relevance.py score` | `--topic "<主题句>" --round N [--all] [--no-sem]` |
 | LLM 精排边界/分歧篇 | 主 agent 调 Claude | 读 title+abstract+关键词 → per_doc∈[0,1] + 理由 → `wos_pool.py setscore --id --score --components '{"llm":...}'` |
 
@@ -138,6 +142,9 @@ wos-research 可被 lit-review 当一个 WoS 检索源复用：用 `wos_search.p
 
 ### relevance.py
 `score` / `quality` / `suggest`（见上）。
+
+### model_tool.py
+`provision`（每机一次性置备，幂等）/ `where`（状态）/ `export`（拷进 `<skill>/models/`，air-gap）/ `verify [--load]`（校验）。仅 `provision` 需 huggingface_hub、`--load` 需 sentence-transformers，其余纯标准库。
 
 ### asreview_compat/（vendored，Apache-2.0）
 `Tfidf`/`OneHot`（候选词源）、`Max`/`HybridMaxUncertainty`/...（重排）、`NConsecutiveIrrelevant`/...（停止）、`Balanced`（类不平衡）、`loss`/`ndcg`/`wss_at_recall`（评估）。主 agent 一般不直接调，由 relevance.py 内部用。

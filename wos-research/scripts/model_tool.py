@@ -8,28 +8,34 @@ copy the files in. This tool moves the model into the skill's own
 
 Load priority in relevance.py (`get_specter`):
     1. $WOS_SPECTER_PATH
-    2. <skill>/models/specter2_base/     <-- this tool populates it
-    3. allenai/specter2_base (HF cache / download)
+    2. <skill>/models/specter2_base/     <-- `export` populates it (air-gap copy)
+    3. allenai/specter2_base (HF cache)  <-- `provision` populates it (per machine)
 
 Subcommands
 -----------
-  export   Copy the model from the HF cache (or --from DIR) into
-           <skill>/models/specter2_base/. Run this on the ONLINE machine after
-           a successful relevance.py run; then copy the whole skill folder
-           (or just the models/ dir) to the offline machine.
-  verify   Check that <skill>/models/specter2_base/ (or --path DIR) has all the
-           files SentenceTransformer needs. Optionally --load to actually load
-           it (needs sentence-transformers).
-  where    Print the resolved model dir the skill will use, and the HF cache
-           location, without copying anything.
+  provision  Ensure the model is present for THIS machine (recommended). Idempotent:
+             a no-op if already resolvable, else downloads the weights once into the
+             HF cache (or --to DIR) via huggingface_hub. This is the "deploy once per
+             machine" step — the HF cache persists across skill uses and cc-switch
+             redeploys, so it never downloads at use time again.
+  export     Copy the model from the HF cache (or --from DIR) into
+             <skill>/models/specter2_base/. For air-gap: copy that folder to the
+             offline machine. NOTE: cc-switch redeploys wipe <skill>/models/, so for
+             a normal per-machine setup prefer `provision` (HF cache) instead.
+  verify     Check that <skill>/models/specter2_base/ (or --path DIR) has all the
+             files SentenceTransformer needs. Optionally --load to actually load
+             it (needs sentence-transformers).
+  where      Print the resolved model dir the skill will use, the HF cache
+             location, and whether the model is provisioned, without copying.
 
-Pure standard library (export/verify/where). --load needs sentence-transformers.
+Pure standard library (export/verify/where). `provision` needs huggingface_hub;
+`--load` needs sentence-transformers.
 
 Run:
-    uv run --no-project python model_tool.py export
-    uv run --no-project python model_tool.py verify
+    uv run --no-project --with huggingface_hub python model_tool.py provision
+    uv run --no-project python model_tool.py where
     uv run --no-project --python 3.11 --with sentence-transformers --with numpy \
-        python model_tool.py verify --load
+        python model_tool.py provision --load
 """
 
 import argparse
@@ -90,6 +96,48 @@ def _missing(d):
     return miss
 
 
+def _complete(d):
+    """True if dir d exists and has every required file plus a weight file."""
+    return bool(d) and os.path.isdir(d) and not _missing(d)
+
+
+def _resolved_model():
+    """What get_specter() would load offline: (path, source_label), or
+    (None, None) if nothing is provisioned yet (skill would download from HF)."""
+    env = os.environ.get("WOS_SPECTER_PATH", "").strip()
+    if _complete(env):
+        return os.path.abspath(env), "WOS_SPECTER_PATH"
+    if _complete(_BUNDLE_DIR):
+        return _BUNDLE_DIR, "bundled in skill"
+    snap = _hf_cache_snapshot()
+    if _complete(snap):
+        return snap, "HF cache"
+    return None, None
+
+
+def _load_check(d):
+    """Load the model offline from dir d and run a sanity encode."""
+    os.environ.setdefault("HF_HUB_OFFLINE", "1")
+    os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+    try:
+        from sentence_transformers import SentenceTransformer
+    except ImportError:
+        sys.exit("--load needs sentence-transformers (add --with "
+                 "sentence-transformers --with numpy).")
+    print("loading offline from path ...")
+    m = SentenceTransformer(d)
+    try:
+        dim = m.get_embedding_dimension()
+    except Exception:
+        dim = m.get_sentence_embedding_dimension()
+    e = m.encode(["graph neural networks [SEP] drug interaction",
+                  "pasta [SEP] cooking recipe"],
+                 convert_to_numpy=True, normalize_embeddings=True)
+    cos = float(e[0] @ e[1])
+    print("OK: loaded (dim {}); sanity cos(unrelated)={:.3f} "
+          "(should be well below 1.0).".format(dim, cos))
+
+
 def cmd_where(args):
     print("skill dir        : {}".format(_SKILL_DIR))
     print("bundle target    : {}".format(_BUNDLE_DIR))
@@ -97,14 +145,15 @@ def cmd_where(args):
     print("WOS_SPECTER_PATH : {}".format(env or "(unset)"))
     snap = _hf_cache_snapshot()
     print("HF cache snapshot: {}".format(snap or "(not found)"))
-    # what get_specter would resolve to
-    if env and _has_weights(env):
-        resolved = env + "  [via WOS_SPECTER_PATH]"
-    elif _has_weights(_BUNDLE_DIR):
-        resolved = _BUNDLE_DIR + "  [bundled in skill]"
+    # what get_specter would resolve to, and whether it needs provisioning
+    path, src = _resolved_model()
+    if path:
+        print("skill will load  : {}  [{}]".format(path, src))
+        print("status           : provisioned OK (no download at use time)")
     else:
-        resolved = "allenai/specter2_base  [HF cache/download]"
-    print("skill will load  : {}".format(resolved))
+        print("skill will load  : allenai/specter2_base  [HF cache/download]")
+        print("status           : NOT provisioned — run "
+              "`model_tool.py provision` once on this machine")
 
 
 def cmd_export(args):
@@ -151,30 +200,69 @@ def cmd_verify(args):
         sys.exit("FAIL: missing required files: {}".format(", ".join(miss)))
     print("OK: all required files present.")
     if args.load:
-        os.environ.setdefault("HF_HUB_OFFLINE", "1")
-        os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
-        try:
-            from sentence_transformers import SentenceTransformer
-        except ImportError:
-            sys.exit("--load needs sentence-transformers (add --with "
-                     "sentence-transformers --with numpy).")
-        print("loading offline from path ...")
-        m = SentenceTransformer(d)
-        try:
-            dim = m.get_embedding_dimension()
-        except Exception:
-            dim = m.get_sentence_embedding_dimension()
-        e = m.encode(["graph neural networks [SEP] drug interaction",
-                      "pasta [SEP] cooking recipe"],
-                     convert_to_numpy=True, normalize_embeddings=True)
-        cos = float(e[0] @ e[1])
-        print("OK: loaded (dim {}); sanity cos(unrelated)={:.3f} "
-              "(should be well below 1.0).".format(dim, cos))
+        _load_check(d)
+
+
+def cmd_provision(args):
+    """Ensure the model exists for THIS machine (idempotent 'deploy once')."""
+    if not args.force:
+        path, src = _resolved_model()
+        if path:
+            print("already provisioned: {}  [{}]".format(path, src))
+            if args.load:
+                _load_check(path)
+            return 0
+    try:
+        from huggingface_hub import snapshot_download
+    except ImportError:
+        sys.exit("provision needs huggingface_hub. Run with `uv run --no-project "
+                 "--with huggingface_hub python model_tool.py provision`.")
+    repo = "allenai/specter2_base"
+    # Prefer pytorch_model.bin (present on the model's main revision) and skip the
+    # duplicate ~440MB safetensors weight; self-heal below if main is safetensors-only.
+    ignore = ["*.safetensors"]
+    if args.to:
+        os.makedirs(args.to, exist_ok=True)
+        print("downloading {} -> {} ...".format(repo, args.to))
+        snapshot_download(repo_id=repo, local_dir=args.to, ignore_patterns=ignore)
+        if not _complete(args.to):
+            snapshot_download(repo_id=repo, local_dir=args.to)  # self-heal
+        d = args.to
+    else:
+        print("downloading {} -> HF cache "
+              "(honors HF_ENDPOINT / HTTP(S)_PROXY) ...".format(repo))
+        snapshot_download(repo_id=repo, ignore_patterns=ignore)
+        d = _hf_cache_snapshot()
+        if not _complete(d):
+            snapshot_download(repo_id=repo)  # self-heal: main may be safetensors-only
+            d = _hf_cache_snapshot()
+    miss = _missing(d) if d else ["(snapshot not found after download)"]
+    if miss:
+        sys.exit("FAIL: provision incomplete, missing: {}".format(", ".join(miss)))
+    print("OK: provisioned at {}".format(d))
+    if args.to:
+        print("   note: set WOS_SPECTER_PATH={} so the skill loads this dir "
+              "(otherwise the HF cache copy is used).".format(os.path.abspath(args.to)))
+    if args.load:
+        _load_check(d)
+    return 0
 
 
 def build_parser():
-    p = argparse.ArgumentParser(description="Bundle/verify SPECTER2 for offline use.")
+    p = argparse.ArgumentParser(
+        description="Provision/bundle/verify SPECTER2 for the relevance channel.")
     sub = p.add_subparsers(dest="cmd", required=True)
+
+    s = sub.add_parser("provision",
+                       help="ensure the model exists for this machine "
+                            "(download once if missing; idempotent)")
+    s.add_argument("--to", help="download into this dir instead of the HF cache "
+                                "(then set WOS_SPECTER_PATH to it)")
+    s.add_argument("--load", action="store_true",
+                   help="also load it once to self-check (needs sentence-transformers)")
+    s.add_argument("--force", action="store_true",
+                   help="re-download even if already provisioned")
+    s.set_defaults(func=cmd_provision)
 
     s = sub.add_parser("export", help="copy model from HF cache into <skill>/models/")
     s.add_argument("--from", dest="src", help="source dir (default: HF cache snapshot)")

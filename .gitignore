@@ -64,3 +64,6 @@ __pycache__/
 
 # backups
 backup/
+
+# references
+references/
