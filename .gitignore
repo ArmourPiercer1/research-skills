@@ -62,8 +62,8 @@ models/specter2_base/
 __pycache__/
 *.pyc
 
-# backups
-backup/
+# backups (top-level scratch only; anchored so a skill's own backup/ would stay tracked)
+/backup/
 
-# references
-references/
+# references (top-level scratch only; NOT a skill's own <skill>/references/ docs)
+/references/

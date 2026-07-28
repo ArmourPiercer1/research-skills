@@ -27,6 +27,16 @@ Arguments come in via `$ARGUMENTS`: a PDF path (required), optional `--ocr "<fol
 
 细节见 [references/workflow.md](references/workflow.md)（状态机 + 脚本契约 + 安全不变量）与 [references/vault-schema.md](references/vault-schema.md)（笔记 schema + 组织范式 + 如何用 Obsidian MCP 落笔）。
 
+## 环境自检与配置（开工前先跑）
+
+用**你选定的 Python 解释器**跑一次确定性、只读的自检（不依赖 uv；对本地端口只做 TCP 连通探测，不发凭证）：
+
+```powershell
+python "${CLAUDE_SKILL_DIR}/scripts/check_env.py"   # 或 py -3.12 …，或某个 conda env 的 python.exe
+```
+
+它只读地查：解释器、`ZOTERO_API_KEY/ZOTERO_LIBRARY_ID/ZOTERO_LIBRARY_TYPE/OBSIDIAN_VAULT` 在否（密钥掩码，**不打印明文**）、当前解释器能否 import pyzotero/pymupdf/dotenv、Zotero(`127.0.0.1:23119`) 与 Obsidian REST(`27124/27123`) 是否在监听、vault 及 `10-Literature`/`20-OCR` 是否就位；输出清单 + 最后一行 JSON。据 JSON：`who:agent`（装包、建缺失子目录）**先征得用户同意再代做**；`who:user`（拿 Zotero key、开 Zotero/Obsidian）按 [references/setup.md](references/setup.md) 引导。这一步是下面「运行前置」与工作流阶段 0 闸门的确定性前置；有 `blocking` 未清即停。
+
 ## 运行前置（desktop-required 模式）
 本 skill 需要 **Zotero 桌面端在跑**（含 Better BibTeX）+ **Obsidian 在跑并打开该 vault**：
 - Zotero 读（查重、取正式 citekey）走 `mcp__zotero__*`（Local API `localhost:23119`）；桌面端没开会报 `WinError 10061`。

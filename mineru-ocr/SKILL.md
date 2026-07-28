@@ -7,6 +7,16 @@ description: MinerU OCR Skill — 使用 MinerU 云端 API 对 PDF 或图片文�
 
 使用 MinerU 云端 API 对 PDF 或图片文件进行 OCR 识别，输出 Markdown 格式的解析结果。
 
+## 环境自检与配置（开工前先跑）
+
+用**你选定的 Python 解释器**跑一次确定性、只读的自检（不依赖 uv；`uv run` 只是等价快捷方式，不调用 MinerU）：
+
+```powershell
+python "${CLAUDE_SKILL_DIR}/check_env.py"   # 或 py -3.12 …，或任意解释器
+```
+
+它只读地查：解释器版本、`MINERU_API_KEY` 在否（掩码，**不打印明文**）、当前解释器能否 import requests；输出清单 + 最后一行 JSON。`who:agent`（装 requests）**先征得用户同意再代做**；`who:user`（拿 MinerU token）按 [SETUP.md](SETUP.md) 引导。有 `blocking` 未清即先配好再跑 OCR。下面「运行脚本」里的环境阶梯可作为无自检时的手动兜底。
+
 ## 使用方式
 
 用户调用此 skill 时，指定要 OCR 的文件路径。如果用户未指定文件，则在当前工作区查找 PDF 文件供用户选择。

@@ -19,6 +19,16 @@ uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/wos_pool.py" <子命令>
 
 **接地铁律**：交付清单里每条引用写成 `[@id]`，且该 `id` 必须是池中 `relevance_score ≥ τ` 的真实 WoS 记录。阶段 6 由 `wos_pool.py check` 强制，孤儿引用即失败。池只装真实检索到的记录（带真实 UT/DOI），模型无法凭空造。
 
+## 环境自检与配置（开工前先跑）
+
+用**你选定的 Python 解释器**跑一次确定性、只读的自检（不依赖 uv；`uv run` 只是等价快捷方式）：
+
+```powershell
+python "${CLAUDE_SKILL_DIR}/scripts/check_env.py"   # 或 py -3.12 …，或某个 conda env 的 python.exe
+```
+
+它只读地查：解释器版本、`WOS_API_KEY` 是否可解析（只报在否+掩码，**绝不打印明文**）、当前解释器能否 import requests/numpy/sentence-transformers、SPECTER2 是否已置备；打印清单 + 最后一行 JSON（`blocking / needs_user / agent_can_offer`）。据 JSON 处置：`who:agent` 项（装包、`model_tool.py provision`）**先征得用户同意再代做**；`who:user` 项（拿 key、换 3.11/3.12 解释器）按 [references/setup.md](references/setup.md) 逐步引导用户。有 `blocking` 未清即停在此、先配好。下面「API key」与「首次部署」两节是其中两项的细则。
+
 ## API key（硬约束）
 
 `WOS_API_KEY` 解析顺序：进程 env → `<skill>/.env` → Windows 注册表 HKCU/HKLM Environment（解决 VS Code 早于 env 设置启动的会话看不到变量）。**绝不**出现在命令行/日志/报告。首次无 key 即停并提示去 Clarivate Developer Portal 申请。

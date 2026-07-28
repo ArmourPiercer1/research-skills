@@ -129,6 +129,7 @@ pwsh scripts/pull-upstream.ps1
 
 ## 约定
 
-- **Python 一律走 uv。** skill 脚本用 `uv run --no-project [--with <pkg>] python "${CLAUDE_SKILL_DIR}/scripts/<x>.py"` 调用（`wos-research` 的相关性打分须 Python 3.11/3.12）。不要全局 `pip install`。
-- **密钥只从环境读，绝不入库/回显。** WoS / Zotero / MinerU 的 key 走进程环境变量或各 skill 目录下的 `.env`（均已 gitignore）；`wos-research`、`literature-ingest` 附 `.env.example` 作模板。
-- **运行前置各不相同：** `wos-research` 需 `WOS_API_KEY` + SPECTER2 权重；`literature-ingest` 需 Zotero 桌面端 + Obsidian 同时在跑；`mineru-ocr` 需 `MINERU_API_KEY`；`paper-fetch`/`scansci-pdf` 需对应 MCP 服务已注册。各 skill 的 SKILL.md 开头都写明了自己的环境闸门。
+- **先自检、再开工。** `wos-research`、`literature-ingest`、`mineru-ocr` 各带一个确定性、只读的 `check_env.py` + 一份配置引导（`references/setup.md` 或 `SETUP.md`）：用你指定的解释器跑自检，它把"缺什么、谁能修、怎么修"报成清单 + 一行 JSON——能自动的（装包、置备模型、建目录）由 agent **先征得你同意再代做**，需你亲自做的（拿 key、开桌面应用）按 setup 引导逐步配。
+- **Python 环境不绑 uv。** 各 skill 脚本可用**任一你指定的解释器**运行，`check_env.py` 会校验你选的那个；仓库内既有命令用 `uv run --no-project [--with …]` 作免装依赖的便捷默认，但不强制——没 uv 就"指定一个解释器 + `pip install` 所需包"即可（`wos-research` 的相关性打分须 Python 3.11/3.12）。
+- **密钥只从环境读，绝不入库/回显。** WoS / Zotero / MinerU 的 key 走进程环境变量或各 skill 目录下的 `.env`（均已 gitignore）；三者都附 `.env.example` 作模板，解析顺序统一为 进程 env → `.env` → Windows 注册表。
+- **运行前置各不相同：** `wos-research` 需 `WOS_API_KEY` + SPECTER2 权重；`literature-ingest` 需 Zotero 桌面端 + Obsidian 同时在跑；`mineru-ocr` 需 `MINERU_API_KEY`；`paper-fetch`/`scansci-pdf` 需对应 MCP 服务已注册。各 skill 的 SKILL.md 开头都写明了自己的环境闸门，并先引导你跑 `check_env.py`。
