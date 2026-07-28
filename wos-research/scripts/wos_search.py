@@ -64,8 +64,13 @@ def _hits(data):
 
 
 def _records(data):
-    """List of record objects from the response."""
-    return (data or {}).get("records") or []
+    """List of record objects from the response.
+
+    WoS Starter's /documents endpoint returns records under "hits"; keep
+    "records" as a fallback in case a future edition/version uses that key.
+    """
+    d = data or {}
+    return d.get("hits") or d.get("records") or []
 
 
 def parse_record(rec):
@@ -103,14 +108,21 @@ def parse_record(rec):
     except (TypeError, ValueError):
         year = None
     venue = src.get("sourceTitle") or ""
+    # Starter returns links as a dict {record, citingArticles, references, ...}
+    # (older/other shapes: a list of {type, url}). Prefer the DOI URL; fall back
+    # to the WoS record gateway link.
     url = ""
-    links = rec.get("links") or []
-    for ln in links:
-        if isinstance(ln, dict) and ln.get("type") == "record" and ln.get("url"):
-            url = ln["url"]
-            break
-    if not url and doi:
+    if doi:
         url = "https://doi.org/" + doi
+    else:
+        links = rec.get("links") or {}
+        if isinstance(links, dict):
+            url = links.get("record") or ""
+        elif isinstance(links, list):
+            for ln in links:
+                if isinstance(ln, dict) and ln.get("type") == "record" and ln.get("url"):
+                    url = ln["url"]
+                    break
     return {
         "ut": uid,
         "title": title,

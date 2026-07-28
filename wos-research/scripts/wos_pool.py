@@ -249,7 +249,13 @@ def cmd_add(args):
     records = []
     if args.json:
         data = json.loads(read_maybe_stdin(args.json))
-        records = data if isinstance(data, list) else [data]
+        if isinstance(data, list):
+            records = data
+        elif isinstance(data, dict) and isinstance(data.get("records"), list):
+            # search / search-all write {query, total_found, records:[...]}
+            records = data["records"]
+        else:
+            records = [data]
     else:
         if not args.title:
             sys.exit("error: provide --title (single) or --json (batch)")

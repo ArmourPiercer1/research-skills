@@ -1,0 +1,98 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://research-skills/literature-ingest/import-result.schema.json",
+  "title": "literature-ingest import_pdf.py result",
+  "description": "The single strict-JSON object printed on stdout by scripts/import_pdf.py (human logs go to stderr). The skill parses ONLY the last stdout line as this object; any non-zero exit code or invalid JSON is a failure.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "success",
+    "duplicate",
+    "citekey",
+    "item_key",
+    "attachment_key",
+    "note_path",
+    "errors",
+    "warnings",
+    "dry_run",
+    "sha256"
+  ],
+  "properties": {
+    "success": {
+      "type": "boolean",
+      "description": "True on a successful write, a successful dedup-reuse, or a completed dry-run."
+    },
+    "duplicate": {
+      "type": "boolean",
+      "description": "True when an existing parent item and/or an identically-hashed attachment was reused instead of created."
+    },
+    "citekey": {
+      "type": "string",
+      "description": "Citation key used by the script. This may be a TEMPORARY generated key; the authoritative Better BibTeX key is read back by the skill via mcp__zotero__get_item (data.citationKey)."
+    },
+    "item_key": {
+      "type": ["string", "null"],
+      "description": "Zotero parent item key (drives zotero://select/...). Present on successful create or dedup match."
+    },
+    "attachment_key": {
+      "type": ["string", "null"],
+      "description": "Zotero PDF attachment key (drives zotero://open-pdf/...). Present once the PDF is attached or an identical attachment was reused."
+    },
+    "note_path": {
+      "type": "string",
+      "description": "Computed absolute path <OBSIDIAN_VAULT>/10-Literature/<citekey>.md. May be empty if OBSIDIAN_VAULT was unresolved."
+    },
+    "errors": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Fatal problems. Non-empty implies success=false."
+    },
+    "warnings": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "dry_run": {
+      "type": "boolean"
+    },
+    "sha256": {
+      "type": "string",
+      "description": "SHA-256 of the source PDF (audit / idempotency)."
+    },
+    "planned": {
+      "type": "object",
+      "description": "Present only on a dry-run: the write plan that WOULD run.",
+      "additionalProperties": true,
+      "properties": {
+        "would_create_parent": { "type": "boolean" },
+        "would_attach_pdf": { "type": "boolean" },
+        "item_type": { "type": "string" },
+        "title": { "type": "string" },
+        "doi": { "type": "string" },
+        "year": { "type": ["string", "number", "null"] },
+        "authors": { "type": "array" },
+        "pdf_md5": { "type": "string" },
+        "matched_existing_parent": {
+          "type": "object",
+          "properties": {
+            "key": { "type": "string" },
+            "reason": { "type": "string", "enum": ["doi", "title"] }
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "success": true,
+      "duplicate": false,
+      "citekey": "example2026Paper",
+      "item_key": "ABCD1234",
+      "attachment_key": "EFGH5678",
+      "note_path": "D:/ResearchLibrary/ObsidianVault/10-Literature/example2026Paper.md",
+      "errors": [],
+      "warnings": [],
+      "dry_run": false,
+      "sha256": "f03d2816...c903338"
+    }
+  ]
+}
