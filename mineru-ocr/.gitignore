@@ -1,0 +1,19 @@
+# API Token
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+
+# OCR output
+*_ocr/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
