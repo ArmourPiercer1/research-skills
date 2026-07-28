@@ -1,0 +1,5100 @@
+[
+    [
+        {
+            "type": "header",
+            "bbox": [
+                0.058,
+                0.032,
+                0.135,
+                0.045
+            ],
+            "angle": 0,
+            "content": "Datasheet"
+        },
+        {
+            "type": "header",
+            "bbox": [
+                0.739,
+                0.023,
+                0.905,
+                0.052
+            ],
+            "angle": 0,
+            "content": "Thermo Fisher SCIENTIFIC"
+        },
+        {
+            "type": "doc_title",
+            "bbox": [
+                0.057,
+                0.159,
+                0.693,
+                0.186
+            ],
+            "angle": 0,
+            "content": "Spectra 300 (S)TEM for Materials Science"
+        },
+        {
+            "type": "doc_title",
+            "bbox": [
+                0.056,
+                0.189,
+                0.748,
+                0.23
+            ],
+            "angle": 0,
+            "content": "The ultra-high-resolution, “all-in-one” solution for atomic scale materials characterization"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.055,
+                0.276,
+                0.468,
+                0.425
+            ],
+            "angle": 0,
+            "content": "The Spectra 300 (S)TEM is the highest resolution imaging and spectroscopic platform from Thermo Fisher Scientific. Wth its wide-gap pole piece and an accelerating voltage range of 30–300 kV, it also serves the widest range of materials investigations.",
+            "merge_prev": false
+        },
+        {
+            "type": "paragraph_title",
+            "bbox": [
+                0.056,
+                0.442,
+                0.43,
+                0.472
+            ],
+            "angle": 0,
+            "content": "The highest-resolution structural and chemical information at the atomic level"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.057,
+                0.476,
+                0.43,
+                0.49
+            ],
+            "angle": 0,
+            "content": "The Thermo Scientific™ Spectra 300 (S)TEM combines:",
+            "merge_prev": false
+        },
+        {
+            "type": "list",
+            "bbox": [
+                0.057,
+                0.502,
+                0.482,
+                0.621
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.057,
+                0.502,
+                0.297,
+                0.516
+            ],
+            "angle": 0,
+            "content": "• Redesigned, high-stability base",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.057,
+                0.525,
+                0.454,
+                0.553
+            ],
+            "angle": 0,
+            "content": "- New ultra-high resolution (X-FEG UltiMono) source or a ultrahigh brightness (X-CFEG) source",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.057,
+                0.562,
+                0.482,
+                0.576
+            ],
+            "angle": 0,
+            "content": "• Image and 5th order probe aberration correction (S-CORR)",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.057,
+                0.584,
+                0.358,
+                0.597
+            ],
+            "angle": 0,
+            "content": "• Single electron sensitive STEM detection",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.057,
+                0.607,
+                0.415,
+                0.621
+            ],
+            "angle": 0,
+            "content": "- Sensitive energy dispersive X-ray (EDX) detectors",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.056,
+                0.632,
+                0.462,
+                0.696
+            ],
+            "angle": 0,
+            "content": "By synchronizing these technologies through our advanced software and automation modules, the Spectra 300 (S)TEM makes accessing the highest-resolution atomic-scale information more efficient, easy and repeatable than ever.",
+            "merge_prev": false
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.059,
+                0.711,
+                0.489,
+                0.864
+            ],
+            "angle": 0,
+            "content": "40.5pm\n40.5pm\n39pm\n50pm",
+            "sub_type": "text_image"
+        },
+        {
+            "type": "image_caption",
+            "bbox": [
+                0.056,
+                0.868,
+                0.479,
+                0.9
+            ],
+            "angle": 0,
+            "content": "Figure 1. HAADF (DCFI) STEM image of GaN [212] at 300 kV showing 40.5 pm Ga-Ga dumbbell splitting and 39 pm resolution in the FFT on a wide gap (S-TWIN) pole piece."
+        },
+        {
+            "type": "paragraph_title",
+            "bbox": [
+                0.516,
+                0.282,
+                0.617,
+                0.297
+            ],
+            "angle": 0,
+            "content": "Key Benefits"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.513,
+                0.3,
+                0.917,
+                0.342
+            ],
+            "angle": 0,
+            "content": "Best atomic characterization. Optimized electron optical performance and ultra-sensitive detection enables the best combination of atomic imaging and analysis in 2D and 3D.",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.513,
+                0.345,
+                0.928,
+                0.401
+            ],
+            "angle": 0,
+            "content": "Most repeatable data. Sophisticated software automation routines such as OptiSTEM+ and OptiMono+ optimize the system to its peak performance, resulting in more repeatable and quantifiable data.",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.513,
+                0.406,
+                0.924,
+                0.476
+            ],
+            "angle": 0,
+            "content": "Optimum EDS performance. Guaranteed by a portfolio of symmetric detector geometries, which contributes to our unique quantification capability, in combination with an ultra-high brightness X-CFEG to provide rapid EDS mapping across the widest range of materials.",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.513,
+                0.48,
+                0.88,
+                0.536
+            ],
+            "angle": 0,
+            "content": "Best in situ and dynamic research. Fast cameras, chemical detectors, smart software and our wide gap S-TWIN lens enable in situ data acquisition with no compromise on resolution and analytical capabilities.",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.513,
+                0.54,
+                0.918,
+                0.61
+            ],
+            "angle": 0,
+            "content": "Best environmental stability. The redesigned enclosure and ultra-stable Spectra 300 (S)TEM base with passive and (optional) active vibration isolation (with iVIS) minimize external environmental influences and ensure the highest-quality data from long-term and short-term experiments.",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.513,
+                0.614,
+                0.925,
+                0.684
+            ],
+            "angle": 0,
+            "content": "Widest range of materials science research in one platform. The best combination of optics, ultra-sensitive detection and wide-gap pole piece, ensures that even the lightest, most sensitive materials can be characterized at the atomic scale.",
+            "merge_prev": false
+        },
+        {
+            "type": "paragraph_title",
+            "bbox": [
+                0.506,
+                0.697,
+                0.884,
+                0.727
+            ],
+            "angle": 0,
+            "content": "Investigate the widest range of materials at the atomic scale"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.506,
+                0.731,
+                0.938,
+                0.879
+            ],
+            "angle": 0,
+            "content": "With the combination of its large-gap objective lens (the Thermo Scientific S-TWIN lens), superior optics and analytics, the Spectra 300 (S)TEM delivers both performance and flexibility in one tool. The six-fold astigmatism (A5) probe corrector (S-CORR) enhanced Spectra 300 (S)TEM delivers the highest commercially available STEM resolution specification at 300 kV (50 pm) and 60 kV (96 pm) and provides in situ, dynamic and 3D EDS tomography capability without the need for non-standard holders or sample types.",
+            "merge_prev": false
+        },
+        {
+            "type": "footer",
+            "bbox": [
+                0.713,
+                0.92,
+                0.943,
+                0.943
+            ],
+            "angle": 0,
+            "content": "thermo scientific"
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.058,
+                0.032,
+                0.137,
+                0.046
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.737,
+                0.021,
+                0.908,
+                0.044
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.739,
+                0.037,
+                0.906,
+                0.053
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.055,
+                0.157,
+                0.697,
+                0.188
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.059,
+                0.188,
+                0.749,
+                0.212
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.21,
+                0.45,
+                0.231
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.275,
+                0.448,
+                0.298
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.056,
+                0.298,
+                0.434,
+                0.319
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.319,
+                0.441,
+                0.339
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.055,
+                0.34,
+                0.42,
+                0.363
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.056,
+                0.362,
+                0.471,
+                0.383
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.055,
+                0.383,
+                0.392,
+                0.405
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.056,
+                0.405,
+                0.294,
+                0.427
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.059,
+                0.442,
+                0.43,
+                0.457
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.059,
+                0.458,
+                0.302,
+                0.473
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.058,
+                0.475,
+                0.431,
+                0.491
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.069,
+                0.524,
+                0.456,
+                0.54
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.082,
+                0.54,
+                0.336,
+                0.554
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.51,
+                0.697,
+                0.885,
+                0.712
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.508,
+                0.713,
+                0.616,
+                0.729
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.501,
+                0.298,
+                0.518
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.712,
+                0.917,
+                0.947,
+                0.946
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.561,
+                0.483,
+                0.577
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.868,
+                0.479,
+                0.88
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.878,
+                0.47,
+                0.89
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.889,
+                0.206,
+                0.9
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.056,
+                0.584,
+                0.36,
+                0.599
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.606,
+                0.417,
+                0.622
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.632,
+                0.461,
+                0.646
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.059,
+                0.649,
+                0.461,
+                0.663
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.666,
+                0.42,
+                0.679
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.682,
+                0.448,
+                0.696
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.516,
+                0.346,
+                0.92,
+                0.36
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.516,
+                0.361,
+                0.909,
+                0.375
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.516,
+                0.376,
+                0.929,
+                0.389
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.516,
+                0.389,
+                0.667,
+                0.402
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.513,
+                0.28,
+                0.622,
+                0.299
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.513,
+                0.3,
+                0.916,
+                0.315
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.513,
+                0.313,
+                0.918,
+                0.33
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.512,
+                0.328,
+                0.917,
+                0.342
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.516,
+                0.48,
+                0.871,
+                0.494
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.515,
+                0.493,
+                0.881,
+                0.509
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.516,
+                0.509,
+                0.86,
+                0.522
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.516,
+                0.522,
+                0.876,
+                0.537
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.514,
+                0.406,
+                0.902,
+                0.421
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.515,
+                0.419,
+                0.893,
+                0.434
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.514,
+                0.434,
+                0.918,
+                0.449
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.512,
+                0.447,
+                0.926,
+                0.465
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.512,
+                0.463,
+                0.767,
+                0.477
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.512,
+                0.538,
+                0.909,
+                0.555
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.514,
+                0.554,
+                0.918,
+                0.569
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.514,
+                0.568,
+                0.88,
+                0.584
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.514,
+                0.583,
+                0.911,
+                0.597
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.511,
+                0.596,
+                0.903,
+                0.611
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.516,
+                0.614,
+                0.883,
+                0.628
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.515,
+                0.628,
+                0.9,
+                0.642
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.516,
+                0.643,
+                0.908,
+                0.656
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.516,
+                0.657,
+                0.927,
+                0.671
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.517,
+                0.673,
+                0.609,
+                0.684
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.508,
+                0.732,
+                0.888,
+                0.746
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.508,
+                0.747,
+                0.929,
+                0.764
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.509,
+                0.765,
+                0.886,
+                0.779
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.509,
+                0.782,
+                0.89,
+                0.796
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.51,
+                0.799,
+                0.938,
+                0.812
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.509,
+                0.815,
+                0.921,
+                0.829
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.509,
+                0.832,
+                0.9,
+                0.845
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.509,
+                0.848,
+                0.93,
+                0.863
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.508,
+                0.864,
+                0.797,
+                0.879
+            ],
+            "text": "",
+            "score": 1.0
+        }
+    ],
+    [
+        {
+            "type": "text",
+            "bbox": [
+                0.055,
+                0.071,
+                0.486,
+                0.12
+            ],
+            "angle": 0,
+            "content": "When equipped with an X-FEG UltiMono, the same fully flexible system can achieve ultra-high energy resolution in the <25 meV regime.",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.055,
+                0.13,
+                0.484,
+                0.228
+            ],
+            "angle": 0,
+            "content": "Our powerful and advanced software allows specialized techniques like integrated differential phase contrast (iDPC) imaging for the study of magnetic and electrical properties and for optimized Z-contrast imaging from hydrogen to uranium. Higher quality atomic characterization data is available from more materials types than ever before.",
+            "merge_prev": false
+        },
+        {
+            "type": "chart",
+            "bbox": [
+                0.062,
+                0.244,
+                0.456,
+                0.416
+            ],
+            "angle": 0,
+            "content": "| Energy (eV) | Normalized Intensity (a.u.) for FWHM = 1 eV | Normalized Intensity (a.u.) for FWHM = 0.2 eV | Normalized Intensity (a.u.) for FWHM <0.025 eV |\n|-------------|---------------------------------------------|-----------------------------------------------|------------------------------------------------|\n| -2.0        | 0.0                                         | 0.0                                           | 0.0                                            |\n| -1.5        | 0.0                                         | 0.0                                           | 0.0                                            |\n| -1.0        | 0.1                                         | 0.0                                           | 0.0                                            |\n| -0.5        | 0.5                                         | 0.3                                           | 0.1                                            |\n| 0.0         | 1.0                                         | 1.0                                           | 1.0                                            |\n| 0.5         | 0.5                                         | 0.3                                           | 0.1                                            |\n| 1.0         | 0.1                                         | 0.0                                           | 0.0                                            |\n| 1.5         | 0.0                                         | 0.0                                           | 0.0                                            |\n| 2.0         | 0.0                                         | 0.0                                           | 0.0                                            |",
+            "sub_type": "line chart"
+        },
+        {
+            "type": "image_caption",
+            "bbox": [
+                0.056,
+                0.419,
+                0.458,
+                0.441
+            ],
+            "angle": 0,
+            "content": "Figure 2. The energy resolution of the X-FEG UltiMono can be flexibly tuned between <25 meV and 1 eV."
+        },
+        {
+            "type": "paragraph_title",
+            "bbox": [
+                0.056,
+                0.446,
+                0.291,
+                0.459
+            ],
+            "angle": 0,
+            "content": "Best atomic characterization"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.055,
+                0.462,
+                0.489,
+                0.678
+            ],
+            "angle": 0,
+            "content": "The new S-CORR by Thermo Fisher Scientific provides specified sub-Angstrom imaging resolution from 60 to 300 kV and an order of magnitude improvement in the stability and lifetime of the corrected state, compared to previous generation DCOR technology. The S-CORR is capable of correcting A5 for all accelerating voltages. When combined with the new Auto S-CORR CEOS alignment software, the S-CORR can automatically tune all aberrations up to 5th order which is particularly important when the highest spatial resolution is required at accelerating voltages <120 kV. Furthermore, the probe profile can be tuned to suit the atomic-level experiment required; it can be optimized for ultra-high-resolution STEM imaging or high-throughput spectroscopy.",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.055,
+                0.687,
+                0.486,
+                0.752
+            ],
+            "angle": 0,
+            "content": "The highest-quality atomic-level chemistry and bonding-state research of sensitive materials is enabled by simultaneous EDS and electron energy loss spectroscopy (EELS), with speeds up to 1000 spectra/s.",
+            "merge_prev": false
+        },
+        {
+            "type": "paragraph_title",
+            "bbox": [
+                0.056,
+                0.77,
+                0.475,
+                0.785
+            ],
+            "angle": 0,
+            "content": "More Reliable and quantitative analysis and imaging"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.055,
+                0.787,
+                0.484,
+                0.918
+            ],
+            "angle": 0,
+            "content": "Fully automated, single-click access to the highest-resolution STEM (<50 pm) and energy-resolution EELS (<25 meV) experiments are enabled for all users with new OptiSTEM+ and OptiMono+ software automation packages on the Spectra 300 /TEM. Additionally, drift corrected frame integration (DCFI) ensures that the most repeatable, high-quality, atomicresolution images are possible and that recursive mapping capabilities guarantee the best chemical analysis.",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.506,
+                0.071,
+                0.925,
+                0.201
+            ],
+            "angle": 0,
+            "content": "Our “look back” functionality, available within our acquisition software, guarantees that you never miss anything, since results can be stored and analyzed later. An integrated Faraday cup provides an accurate calibration of the beam current measurement, which is pivotal for quantitative and reliable imaging and analysis. The Faraday cup measurement guarantees experimental repeatability between different Thermo Scientific tools.",
+            "merge_prev": true
+        },
+        {
+            "type": "paragraph_title",
+            "bbox": [
+                0.506,
+                0.221,
+                0.833,
+                0.253
+            ],
+            "angle": 0,
+            "content": "Panther: the next generation in low dose STEM imaging"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.506,
+                0.254,
+                0.942,
+                0.502
+            ],
+            "angle": 0,
+            "content": "Spectra 300 (S)TEM is equipped with Panther - an entirely new, segmented STEM detection and data infrastructure unit. The new detector geometry offers access to advanced STEM imaging capability combined with the sensitivity and detectability to measure single electrons. The entire signal chain has been optimized and tuned to provide unprecedented signal-to-noise-ratio-imaging capability with extremely low probe currents (<1 pA). When combined with sensitive STEM imaging techniques such as iDPC, new possibilities are enabled for imaging dose-sensitive samples which have typically been very difficult to characterize with a TEM. Additionally, the completely redeveloped data processing infrastructure offers the future capability of combining detector segments in arbitrary ways and a scalable interface to synchronize multiple STEM and spectroscopic signals.",
+            "merge_prev": false
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.508,
+                0.505,
+                0.942,
+                0.654
+            ],
+            "angle": 0,
+            "content": "Microscopic image showing a hexagonal lattice structure with inset magnified view and a 1.4Å diffraction pattern (no text or symbols)",
+            "sub_type": "natural_image"
+        },
+        {
+            "type": "image_caption",
+            "bbox": [
+                0.506,
+                0.655,
+                0.907,
+                0.717
+            ],
+            "angle": 0,
+            "content": "Figure 3. Extreme-low-dose imaging (166 e-/2) of the metal organic framework (MOF) UiO 66. A probe current of <0.5 pA was used in combination with iDPC and new sensitive STEM detectors to image atomiclevel details in this highly dose-sensitive material. Specimen courtesy of Professor Y. Han, King Abdullah University of Science and Technology."
+        },
+        {
+            "type": "chart",
+            "bbox": [
+                0.52,
+                0.722,
+                0.94,
+                0.881
+            ],
+            "angle": 0,
+            "content": "| Probe size range | Reduction Extraction Voltage |\n| ---------------- | --------------------------- |\n| >500pA           | 0.39eV                      |\n| >300pA           | 0.31eV                      |",
+            "sub_type": "line chart"
+        },
+        {
+            "type": "image_caption",
+            "bbox": [
+                0.506,
+                0.883,
+                0.941,
+                0.945
+            ],
+            "angle": 0,
+            "content": "Figure 4. The energy resolution of the ultra-high brightness X-CFEG can be adjusted using the extraction voltage. In the case above it was varied between 0.39eV (with <500pA of probe current) and 0.31eV (with >300pA of probe current). The spatial resolution, as demonstrated in the HAADF image of DyScO3, remains unaffected (in this case <63pA). Sample courtesy Professor L.F. Kourkoutis, Cornell University."
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.058,
+                0.42,
+                0.457,
+                0.432
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.43,
+                0.255,
+                0.44
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.058,
+                0.444,
+                0.289,
+                0.46
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.768,
+                0.475,
+                0.786
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.508,
+                0.219,
+                0.834,
+                0.237
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.508,
+                0.235,
+                0.63,
+                0.254
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.072,
+                0.486,
+                0.087
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.089,
+                0.424,
+                0.103
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.058,
+                0.106,
+                0.177,
+                0.12
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.058,
+                0.687,
+                0.473,
+                0.702
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.058,
+                0.705,
+                0.485,
+                0.718
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.721,
+                0.482,
+                0.735
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.058,
+                0.738,
+                0.186,
+                0.752
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.51,
+                0.884,
+                0.899,
+                0.894
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.51,
+                0.894,
+                0.909,
+                0.904
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.509,
+                0.903,
+                0.917,
+                0.914
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.51,
+                0.913,
+                0.926,
+                0.924
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.509,
+                0.923,
+                0.941,
+                0.935
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.508,
+                0.933,
+                0.824,
+                0.945
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.51,
+                0.657,
+                0.904,
+                0.667
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.51,
+                0.667,
+                0.882,
+                0.676
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.508,
+                0.676,
+                0.898,
+                0.688
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.508,
+                0.686,
+                0.897,
+                0.697
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.509,
+                0.696,
+                0.889,
+                0.708
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.508,
+                0.705,
+                0.608,
+                0.719
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.787,
+                0.472,
+                0.801
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.058,
+                0.804,
+                0.429,
+                0.818
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.821,
+                0.456,
+                0.834
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.838,
+                0.484,
+                0.851
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.058,
+                0.854,
+                0.436,
+                0.868
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.058,
+                0.871,
+                0.42,
+                0.885
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.058,
+                0.888,
+                0.437,
+                0.901
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.058,
+                0.905,
+                0.458,
+                0.917
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.51,
+                0.072,
+                0.917,
+                0.086
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.51,
+                0.09,
+                0.895,
+                0.102
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.508,
+                0.106,
+                0.88,
+                0.119
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.51,
+                0.122,
+                0.9,
+                0.136
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.509,
+                0.14,
+                0.903,
+                0.152
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.51,
+                0.156,
+                0.924,
+                0.168
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.508,
+                0.173,
+                0.889,
+                0.186
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.51,
+                0.189,
+                0.672,
+                0.201
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.058,
+                0.131,
+                0.438,
+                0.144
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.147,
+                0.459,
+                0.162
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.058,
+                0.165,
+                0.484,
+                0.178
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.18,
+                0.462,
+                0.195
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.059,
+                0.198,
+                0.462,
+                0.211
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.059,
+                0.215,
+                0.32,
+                0.227
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.059,
+                0.463,
+                0.432,
+                0.477
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.058,
+                0.48,
+                0.477,
+                0.493
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.496,
+                0.459,
+                0.51
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.512,
+                0.49,
+                0.528
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.058,
+                0.53,
+                0.466,
+                0.544
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.546,
+                0.455,
+                0.56
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.563,
+                0.457,
+                0.576
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.058,
+                0.58,
+                0.447,
+                0.593
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.058,
+                0.597,
+                0.458,
+                0.61
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.058,
+                0.614,
+                0.461,
+                0.627
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.058,
+                0.63,
+                0.476,
+                0.643
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.646,
+                0.461,
+                0.66
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.058,
+                0.663,
+                0.345,
+                0.678
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.509,
+                0.255,
+                0.903,
+                0.27
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.509,
+                0.272,
+                0.894,
+                0.286
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.509,
+                0.289,
+                0.916,
+                0.303
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.509,
+                0.305,
+                0.909,
+                0.32
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.51,
+                0.322,
+                0.904,
+                0.336
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.509,
+                0.338,
+                0.937,
+                0.352
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.51,
+                0.356,
+                0.904,
+                0.368
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.509,
+                0.372,
+                0.922,
+                0.385
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.509,
+                0.389,
+                0.941,
+                0.402
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.508,
+                0.405,
+                0.889,
+                0.419
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.509,
+                0.422,
+                0.904,
+                0.436
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.51,
+                0.439,
+                0.906,
+                0.452
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.51,
+                0.455,
+                0.926,
+                0.469
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.51,
+                0.472,
+                0.93,
+                0.486
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.509,
+                0.488,
+                0.738,
+                0.502
+            ],
+            "text": "",
+            "score": 1.0
+        }
+    ],
+    [
+        {
+            "type": "table",
+            "bbox": [
+                0.058,
+                0.073,
+                0.942,
+                0.212
+            ],
+            "angle": 0,
+            "content": "<table><tr><td>Spectra 300</td><td>Energy spread</td><td>Information limit</td><td>STEM resolution</td></tr><tr><td>Image corrector</td><td>0.2 – 0.3 eV**</td><td>60 pm</td><td>136 pm</td></tr><tr><td>Probe corrector</td><td>0.2 – 0.3 eV**</td><td>100 pm</td><td>50 pm (125 pm @ 30 kV)</td></tr><tr><td>Uncorrected</td><td>0.2 – 0.3 eV**</td><td>100 pm</td><td>136 pm</td></tr><tr><td>X-FEG/UltiMono double corrected (probe+image corrector)</td><td>0.025 eV***</td><td>60 pm</td><td>50 pm (125 pm @ 30 kV)</td></tr><tr><td>X-CFEG double-corrected (probe+image correction)</td><td>0.4 eV</td><td>70 pm</td><td>50 pm (136 pm @ 30 kV)</td></tr></table>"
+        },
+        {
+            "type": "table_footnote",
+            "bbox": [
+                0.058,
+                0.213,
+                0.258,
+                0.223
+            ],
+            "angle": 0,
+            "content": "* For X-FEG/Mono unless otherwise specified."
+        },
+        {
+            "type": "table_footnote",
+            "bbox": [
+                0.058,
+                0.223,
+                0.221,
+                0.234
+            ],
+            "angle": 0,
+            "content": "** Depending on energy filter options."
+        },
+        {
+            "type": "table_footnote",
+            "bbox": [
+                0.058,
+                0.234,
+                0.176,
+                0.245
+            ],
+            "angle": 0,
+            "content": "*** Specification for 60 kV."
+        },
+        {
+            "type": "list",
+            "bbox": [
+                0.058,
+                0.213,
+                0.258,
+                0.245
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.058,
+                0.261,
+                0.49,
+                0.552
+            ],
+            "angle": 0,
+            "content": "S-CORR\nGa\nN\n1nm\n100 pm\n75 pm\n84 pm",
+            "sub_type": "text_image"
+        },
+        {
+            "type": "image_caption",
+            "bbox": [
+                0.056,
+                0.555,
+                0.488,
+                0.587
+            ],
+            "angle": 0,
+            "content": "Figure 5. GaN[110] imaged with iDPC STEM at 60 kV with X-FEG/Mono on a wide gap S-TWIN pole piece. Both Ga and N columns are simultaneously revealed using iDPC 75 pm resolution, as demonstrated in the FFT."
+        },
+        {
+            "type": "paragraph_title",
+            "bbox": [
+                0.057,
+                0.593,
+                0.219,
+                0.607
+            ],
+            "angle": 0,
+            "content": "Technical highlights"
+        },
+        {
+            "type": "paragraph_title",
+            "bbox": [
+                0.057,
+                0.609,
+                0.119,
+                0.622
+            ],
+            "angle": 0,
+            "content": "Source"
+        },
+        {
+            "type": "list",
+            "bbox": [
+                0.057,
+                0.628,
+                0.484,
+                0.799
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.057,
+                0.628,
+                0.484,
+                0.673
+            ],
+            "angle": 0,
+            "content": "- X-FEG Mono: High-brightness Schottky field emitter gun and monochromator with a tunable energy resolution range between 1 eV and <0.2 eV",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.057,
+                0.683,
+                0.484,
+                0.738
+            ],
+            "angle": 0,
+            "content": "- X-FEG UltiMono: High-brightness Schottky field emitter gun with ultra-stable monochromator and accelerating voltage with a tunable energy resolution range between 1eV and <0.025 eV",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.057,
+                0.749,
+                0.447,
+                0.775
+            ],
+            "angle": 0,
+            "content": "- X-CFEG: Ultra-high brightness with an intrinsic energy resolution of <0.4 eV",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.057,
+                0.785,
+                0.376,
+                0.799
+            ],
+            "angle": 0,
+            "content": "• Flexible high-tension range from 30-300 kV",
+            "merge_prev": false
+        },
+        {
+            "type": "paragraph_title",
+            "bbox": [
+                0.057,
+                0.81,
+                0.307,
+                0.824
+            ],
+            "angle": 0,
+            "content": "Optical column and correctors"
+        },
+        {
+            "type": "list",
+            "bbox": [
+                0.057,
+                0.828,
+                0.472,
+                0.951
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.057,
+                0.828,
+                0.421,
+                0.883
+            ],
+            "angle": 0,
+            "content": "- Three lens condenser system with indication of convergence angle and size of illuminated area for quantitative measure of electron dose and illumination conditions",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.057,
+                0.893,
+                0.471,
+                0.95
+            ],
+            "angle": 0,
+            "content": "- New S-CORR provides sub-Angstrom imaging resolution at 60 kV as specification and an order of magnitude improvement in optical stability. The S-CORR corrects A5 for all accelerating voltages",
+            "merge_prev": false
+        },
+        {
+            "type": "table_footnote",
+            "bbox": [
+                0.538,
+                0.213,
+                0.906,
+                0.224
+            ],
+            "angle": 0,
+            "content": "Note: All specifications are at 300 kV using an S-TWIN lens (unless otherwise noted)."
+        },
+        {
+            "type": "list",
+            "bbox": [
+                0.507,
+                0.255,
+                0.936,
+                0.775
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.507,
+                0.255,
+                0.928,
+                0.296
+            ],
+            "angle": 0,
+            "content": "- New CEOS Auto S-CORR auto alignment software makes probe corrector tuning easy, faster, and fully automated up to 5th order aberrations",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.508,
+                0.306,
+                0.887,
+                0.347
+            ],
+            "angle": 0,
+            "content": "- Patented mechanical stacking of column modules minimizes instabilities caused by excessive deflector excitations",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.508,
+                0.357,
+                0.901,
+                0.399
+            ],
+            "angle": 0,
+            "content": "- Thermo Scientific ConstantPower™ Lens and corrector design for ultimate thermal stability in mode switches minimizes image drift",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.508,
+                0.408,
+                0.892,
+                0.436
+            ],
+            "angle": 0,
+            "content": "- Low hysteresis design to minimize crosstalk between optical components for ultimate reproducibility",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.508,
+                0.445,
+                0.937,
+                0.501
+            ],
+            "angle": 0,
+            "content": "- Symmetric S-TWIN objective lens with wide-gap pole piece design of 5.4 mm with “space to do more” allows the use of special holders, such as heating, cooling, indentation and electrical probing holders",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.508,
+                0.51,
+                0.923,
+                0.538
+            ],
+            "angle": 0,
+            "content": "- Objective aperture in the back focal plane of the objective lens for optimum TEM dark field application work",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.508,
+                0.547,
+                0.895,
+                0.589
+            ],
+            "angle": 0,
+            "content": "- Automatic apertures for remote control operation and reproducible recall of aperture positions during aperture change",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.508,
+                0.598,
+                0.866,
+                0.612
+            ],
+            "angle": 0,
+            "content": "• Field upgradeable probe and image Cs-corrector",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.508,
+                0.621,
+                0.934,
+                0.649
+            ],
+            "angle": 0,
+            "content": "- Rotation-free imaging for easy operation and clear orientation relationship between the imaging and diffraction",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.508,
+                0.658,
+                0.93,
+                0.687
+            ],
+            "angle": 0,
+            "content": "- Deep sub-Angstrom resolution for all accelerating voltages (60-300 kV) with low specimen drift",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.508,
+                0.697,
+                0.935,
+                0.738
+            ],
+            "angle": 0,
+            "content": "- Field-free imaging in TEM Lorentz mode with 2 nm resolution for magnetic property studies, and option for Cs-corrected Lorentz with <1 nm resolution",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.508,
+                0.748,
+                0.909,
+                0.775
+            ],
+            "angle": 0,
+            "content": "- Integrated Faraday cup and calibrated fluscreen current Readout is linear over whole beam current range",
+            "merge_prev": false
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.056,
+                0.607,
+                0.122,
+                0.625
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.059,
+                0.592,
+                0.22,
+                0.608
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.747,
+                0.448,
+                0.764
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.08,
+                0.763,
+                0.226,
+                0.776
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.514,
+                0.408,
+                0.894,
+                0.422
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.533,
+                0.422,
+                0.849,
+                0.437
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.516,
+                0.748,
+                0.911,
+                0.761
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.533,
+                0.761,
+                0.865,
+                0.776
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.555,
+                0.481,
+                0.567
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.566,
+                0.489,
+                0.578
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.576,
+                0.444,
+                0.587
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.531,
+                0.51,
+                0.924,
+                0.524
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.533,
+                0.525,
+                0.867,
+                0.538
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.508,
+                0.62,
+                0.874,
+                0.634
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.533,
+                0.635,
+                0.935,
+                0.648
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.508,
+                0.656,
+                0.931,
+                0.673
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.534,
+                0.674,
+                0.777,
+                0.688
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.785,
+                0.377,
+                0.8
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.509,
+                0.596,
+                0.868,
+                0.613
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.062,
+                0.628,
+                0.465,
+                0.642
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.081,
+                0.645,
+                0.485,
+                0.659
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.082,
+                0.662,
+                0.264,
+                0.674
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.065,
+                0.683,
+                0.485,
+                0.698
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.081,
+                0.698,
+                0.474,
+                0.713
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.082,
+                0.713,
+                0.464,
+                0.726
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.081,
+                0.726,
+                0.155,
+                0.74
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.077,
+                0.894,
+                0.469,
+                0.908
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.081,
+                0.908,
+                0.434,
+                0.923
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.081,
+                0.923,
+                0.473,
+                0.936
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.081,
+                0.937,
+                0.268,
+                0.952
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.529,
+                0.254,
+                0.927,
+                0.269
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.531,
+                0.268,
+                0.93,
+                0.284
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.533,
+                0.284,
+                0.696,
+                0.296
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.521,
+                0.444,
+                0.936,
+                0.46
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.533,
+                0.459,
+                0.938,
+                0.472
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.532,
+                0.474,
+                0.924,
+                0.488
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.533,
+                0.488,
+                0.708,
+                0.502
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.517,
+                0.697,
+                0.877,
+                0.71
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.533,
+                0.711,
+                0.937,
+                0.725
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.533,
+                0.726,
+                0.807,
+                0.739
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.514,
+                0.305,
+                0.872,
+                0.32
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.533,
+                0.32,
+                0.888,
+                0.333
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.533,
+                0.336,
+                0.609,
+                0.347
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.515,
+                0.356,
+                0.902,
+                0.37
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.533,
+                0.371,
+                0.894,
+                0.385
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.534,
+                0.386,
+                0.68,
+                0.398
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.518,
+                0.547,
+                0.896,
+                0.561
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.532,
+                0.561,
+                0.852,
+                0.575
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.532,
+                0.575,
+                0.65,
+                0.591
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.059,
+                0.212,
+                0.259,
+                0.224
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.222,
+                0.223,
+                0.237
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.232,
+                0.178,
+                0.248
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.059,
+                0.81,
+                0.307,
+                0.825
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.076,
+                0.828,
+                0.403,
+                0.842
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.081,
+                0.844,
+                0.422,
+                0.856
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.082,
+                0.858,
+                0.369,
+                0.87
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.081,
+                0.871,
+                0.235,
+                0.885
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.539,
+                0.212,
+                0.906,
+                0.225
+            ],
+            "text": "",
+            "score": 1.0
+        }
+    ],
+    [
+        {
+            "type": "paragraph_title",
+            "bbox": [
+                0.057,
+                0.073,
+                0.108,
+                0.088
+            ],
+            "angle": 0,
+            "content": "Stage"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.058,
+                0.092,
+                0.483,
+                0.162
+            ],
+            "angle": 0,
+            "content": "- Computerized 5-axis, ultra-stable specimen piezo stage for accurate recall of stored positions and tracking of the areas visited during sample navigation. The piezo stage allows for movements as fine as 20 pm for centering of feature of interest in the field of view",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.057,
+                0.171,
+                0.478,
+                0.241
+            ],
+            "angle": 0,
+            "content": "- Tilt range ±40 degrees for analytical double tilt holder* to access the maximum number of zone axes of each crystal in polycrystalline material. With tomography holder ±75 degrees to minimize the missing wedge in 3D reconstructions",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.057,
+                0.251,
+                0.483,
+                0.293
+            ],
+            "angle": 0,
+            "content": "- Linear drift compensation provided by piezo stage can be used to mitigate limitations caused by thermal drift which is unavoidable during in situ heating or cooling experiments",
+            "merge_prev": false
+        },
+        {
+            "type": "list",
+            "bbox": [
+                0.057,
+                0.092,
+                0.483,
+                0.293
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "paragraph_title",
+            "bbox": [
+                0.057,
+                0.304,
+                0.252,
+                0.318
+            ],
+            "angle": 0,
+            "content": "Analytics and detectors"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.058,
+                0.322,
+                0.489,
+                0.378
+            ],
+            "angle": 0,
+            "content": "- Super-X/Dual-X EDS options, integrated software, and the Gatan Ultrafast EELS/DualEELS options together provide up to 1000 sp/s of simultaneous EDS and EELS data acquisition",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.058,
+                0.387,
+                0.48,
+                0.415
+            ],
+            "angle": 0,
+            "content": "- Live peak identification and background fitting during ultra-fast EDS acquisition",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.058,
+                0.424,
+                0.44,
+                0.452
+            ],
+            "angle": 0,
+            "content": "- Symmetric EDS detector design allows for combined tomographic EDS EDX detector portfolio",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.058,
+                0.46,
+                0.487,
+                0.503
+            ],
+            "angle": 0,
+            "content": "- EDS quantification using the Thermo Scientific Velox™ Software (featuring dynamic correction of holder shadowing as a function of tilt for both Super-X and Dual-X)",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.058,
+                0.512,
+                0.483,
+                0.54
+            ],
+            "angle": 0,
+            "content": "- Super-X: high-sensitivity, windowless EDX detector system based on patented SDD technology",
+            "merge_prev": false
+        },
+        {
+            "type": "list",
+            "bbox": [
+                0.058,
+                0.322,
+                0.489,
+                0.54
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.079,
+                0.552,
+                0.338,
+                0.566
+            ],
+            "angle": 0,
+            "content": "- Output count rate: up to 800 kcps",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.08,
+                0.575,
+                0.225,
+                0.589
+            ],
+            "angle": 0,
+            "content": "- Energy resolution",
+            "merge_prev": false
+        },
+        {
+            "type": "list",
+            "bbox": [
+                0.079,
+                0.552,
+                0.338,
+                0.589
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.102,
+                0.601,
+                0.399,
+                0.615
+            ],
+            "angle": 0,
+            "content": "• ≤136 eV for Mn-Kα and 10 kcps (output)",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.102,
+                0.624,
+                0.408,
+                0.638
+            ],
+            "angle": 0,
+            "content": "- ≤140 eV for Mn-Kα and 100 kcps (output)",
+            "merge_prev": false
+        },
+        {
+            "type": "list",
+            "bbox": [
+                0.102,
+                0.601,
+                0.408,
+                0.638
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.08,
+                0.65,
+                0.24,
+                0.663
+            ],
+            "angle": 0,
+            "content": "- 0.7 srad solid angle",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.08,
+                0.672,
+                0.348,
+                0.686
+            ],
+            "angle": 0,
+            "content": "– High P/B ratio (Fiori number) >4000",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.08,
+                0.695,
+                0.432,
+                0.709
+            ],
+            "angle": 0,
+            "content": "– Excellent in-hole performance (<1% hole counts)",
+            "merge_prev": false
+        },
+        {
+            "type": "list",
+            "bbox": [
+                0.08,
+                0.65,
+                0.432,
+                0.709
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.057,
+                0.721,
+                0.476,
+                0.749
+            ],
+            "angle": 0,
+            "content": "- Dual-X: symmetric, windowless EDX detector system with high solid angle and throughput",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.079,
+                0.762,
+                0.383,
+                0.775
+            ],
+            "angle": 0,
+            "content": "- Output count rate: >20 kcps/nA/detector",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.08,
+                0.784,
+                0.225,
+                0.797
+            ],
+            "angle": 0,
+            "content": "- Energy resolution",
+            "merge_prev": false
+        },
+        {
+            "type": "list",
+            "bbox": [
+                0.079,
+                0.762,
+                0.383,
+                0.797
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.058,
+                0.81,
+                0.354,
+                0.824
+            ],
+            "angle": 0,
+            "content": "- ≤130 eV for Mn-Ka and 10 kcps (output)",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.058,
+                0.833,
+                0.362,
+                0.847
+            ],
+            "angle": 0,
+            "content": "- ≤140 eV for Mn-Ka and 100 kcps (output)",
+            "merge_prev": false
+        },
+        {
+            "type": "list",
+            "bbox": [
+                0.058,
+                0.81,
+                0.362,
+                0.847
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.079,
+                0.859,
+                0.24,
+                0.872
+            ],
+            "angle": 0,
+            "content": "- 1.8 srad solid angle",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.079,
+                0.881,
+                0.316,
+                0.895
+            ],
+            "angle": 0,
+            "content": "- P/B ratio (Fiori number) > 2000",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.079,
+                0.904,
+                0.433,
+                0.918
+            ],
+            "angle": 0,
+            "content": "– Excellent In-hole performance (<1% hole counts)",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.079,
+                0.926,
+                0.482,
+                0.94
+            ],
+            "angle": 0,
+            "content": "– Below 2.5% spurious peaks in EDS system background",
+            "merge_prev": false
+        },
+        {
+            "type": "list",
+            "bbox": [
+                0.079,
+                0.859,
+                0.482,
+                0.94
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "image",
+            "bbox": [
+                0.571,
+                0.073,
+                0.857,
+                0.436
+            ],
+            "angle": 0,
+            "content": "Exterior view of a thermoscientific machine with 'Spectra 300' label, no other text or symbols visible",
+            "sub_type": "natural_image"
+        },
+        {
+            "type": "paragraph_title",
+            "bbox": [
+                0.507,
+                0.488,
+                0.722,
+                0.503
+            ],
+            "angle": 0,
+            "content": "Available detector options"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.508,
+                0.507,
+                0.648,
+                0.519
+            ],
+            "angle": 0,
+            "content": "- HAADF detector",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.508,
+                0.529,
+                0.912,
+                0.557
+            ],
+            "angle": 0,
+            "content": "- New ultra-low noise Panther, on-axis solid state, 8 segmented BF and ADF detectors (16 segments in total)",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.508,
+                0.565,
+                0.938,
+                0.593
+            ],
+            "angle": 0,
+            "content": "- Thermo Scientific Ceta™ 16M Camera (optionally with speed enhancement)",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.508,
+                0.603,
+                0.785,
+                0.616
+            ],
+            "angle": 0,
+            "content": "• Gatan OneView/OneView IS cameras",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.508,
+                0.625,
+                0.704,
+                0.639
+            ],
+            "angle": 0,
+            "content": "• Gatan energy filter series",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.508,
+                0.647,
+                0.867,
+                0.661
+            ],
+            "angle": 0,
+            "content": "• Electron microscope pixel array detector (EMPAD",
+            "merge_prev": false
+        },
+        {
+            "type": "list",
+            "bbox": [
+                0.508,
+                0.507,
+                0.938,
+                0.661
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.09,
+                0.575,
+                0.227,
+                0.59
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.081,
+                0.649,
+                0.241,
+                0.665
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.09,
+                0.784,
+                0.227,
+                0.799
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.082,
+                0.858,
+                0.241,
+                0.874
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.068,
+                0.424,
+                0.441,
+                0.438
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.081,
+                0.44,
+                0.357,
+                0.453
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.102,
+                0.926,
+                0.484,
+                0.941
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.521,
+                0.529,
+                0.875,
+                0.543
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.533,
+                0.543,
+                0.914,
+                0.558
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.08,
+                0.882,
+                0.316,
+                0.895
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.508,
+                0.487,
+                0.724,
+                0.504
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.069,
+                0.387,
+                0.48,
+                0.402
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.08,
+                0.401,
+                0.221,
+                0.416
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.073,
+                0.512,
+                0.484,
+                0.527
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.08,
+                0.525,
+                0.327,
+                0.542
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.076,
+                0.72,
+                0.477,
+                0.736
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.082,
+                0.736,
+                0.3,
+                0.749
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.507,
+                0.565,
+                0.94,
+                0.581
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.533,
+                0.581,
+                0.632,
+                0.594
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.102,
+                0.6,
+                0.4,
+                0.616
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.103,
+                0.623,
+                0.409,
+                0.639
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.082,
+                0.761,
+                0.384,
+                0.776
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.059,
+                0.809,
+                0.354,
+                0.825
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.059,
+                0.832,
+                0.363,
+                0.848
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.081,
+                0.694,
+                0.434,
+                0.71
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.08,
+                0.903,
+                0.435,
+                0.919
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.508,
+                0.647,
+                0.868,
+                0.662
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.071,
+                0.251,
+                0.473,
+                0.265
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.082,
+                0.265,
+                0.484,
+                0.279
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.082,
+                0.28,
+                0.469,
+                0.293
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.077,
+                0.322,
+                0.476,
+                0.336
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.08,
+                0.335,
+                0.49,
+                0.352
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.08,
+                0.351,
+                0.386,
+                0.365
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.082,
+                0.366,
+                0.193,
+                0.379
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.079,
+                0.461,
+                0.444,
+                0.475
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.082,
+                0.476,
+                0.487,
+                0.49
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.081,
+                0.49,
+                0.406,
+                0.504
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.078,
+                0.091,
+                0.484,
+                0.106
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.08,
+                0.106,
+                0.485,
+                0.12
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.08,
+                0.12,
+                0.463,
+                0.134
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.08,
+                0.134,
+                0.476,
+                0.148
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.081,
+                0.149,
+                0.259,
+                0.162
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.068,
+                0.171,
+                0.468,
+                0.186
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.081,
+                0.186,
+                0.478,
+                0.2
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.082,
+                0.201,
+                0.454,
+                0.214
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.081,
+                0.214,
+                0.368,
+                0.228
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.08,
+                0.228,
+                0.215,
+                0.243
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.508,
+                0.506,
+                0.648,
+                0.521
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.079,
+                0.552,
+                0.339,
+                0.567
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.082,
+                0.672,
+                0.348,
+                0.687
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.508,
+                0.602,
+                0.788,
+                0.617
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.056,
+                0.071,
+                0.113,
+                0.093
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.303,
+                0.254,
+                0.319
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.508,
+                0.624,
+                0.705,
+                0.641
+            ],
+            "text": "",
+            "score": 1.0
+        }
+    ],
+    [
+        {
+            "type": "header",
+            "bbox": [
+                0.741,
+                0.024,
+                0.905,
+                0.052
+            ],
+            "angle": 0,
+            "content": "ThermoFisher SCIENTIFIC"
+        },
+        {
+            "type": "paragraph_title",
+            "bbox": [
+                0.057,
+                0.093,
+                0.134,
+                0.106
+            ],
+            "angle": 0,
+            "content": "Software"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.058,
+                0.112,
+                0.477,
+                0.14
+            ],
+            "angle": 0,
+            "content": "- Differential phase contrast (DPC) STEM technique enables live measurements of intrinsic magnetic and electric fields",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.058,
+                0.149,
+                0.479,
+                0.248
+            ],
+            "angle": 0,
+            "content": "- Integrated DPC (iDPC) software for ultimate imaging contrast in STEM on materials across the whole periodic table. This low-dose technique expands the use cases to the materials scientist and replaces annular bright field as the technique of choice for light elements. Invaluable when applied to samples that are typically damaged under short exposures to the electron beam",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.058,
+                0.257,
+                0.48,
+                0.299
+            ],
+            "angle": 0,
+            "content": "- OptiSTEM+ software for single click correction of 1st and 2nd order probe forming aberrations to deliver the ultimate STEM resolution to all users on our probe corrected tools**",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.058,
+                0.308,
+                0.474,
+                0.363
+            ],
+            "angle": 0,
+            "content": "- OptiMono+ software for completely automated monochromator alignment and tuning to the highest achievable energy resolution on monochromated systems from 1eV down to <25 meV",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.058,
+                0.373,
+                0.475,
+                0.415
+            ],
+            "angle": 0,
+            "content": "- Thermo Scientific Truelmage™ Atlas focus series software for quantitative HR-TEM applications (For more details see separate product data sheet)",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.058,
+                0.424,
+                0.489,
+                0.451
+            ],
+            "angle": 0,
+            "content": "- Fully digital system for remote controlled operation using the SmartCam suite",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.058,
+                0.461,
+                0.462,
+                0.49
+            ],
+            "angle": 0,
+            "content": "- Advanced, integrated software enables fast and simultaneous signal acquisition (up to five STEM signals)",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.058,
+                0.498,
+                0.479,
+                0.512
+            ],
+            "angle": 0,
+            "content": "• Smart scanning technology for high image quality in STEM",
+            "merge_prev": false
+        },
+        {
+            "type": "list",
+            "bbox": [
+                0.058,
+                0.112,
+                0.489,
+                0.512
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "paragraph_title",
+            "bbox": [
+                0.508,
+                0.093,
+                0.652,
+                0.106
+            ],
+            "angle": 0,
+            "content": "Available holders"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.509,
+                0.112,
+                0.645,
+                0.126
+            ],
+            "angle": 0,
+            "content": "- Single tilt holder",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.509,
+                0.134,
+                0.652,
+                0.147
+            ],
+            "angle": 0,
+            "content": "- Double tilt holder",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.509,
+                0.157,
+                0.668,
+                0.171
+            ],
+            "angle": 0,
+            "content": "- Tomography holder",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.509,
+                0.18,
+                0.856,
+                0.193
+            ],
+            "angle": 0,
+            "content": "• Thermo Scientific and third-party in situ holders",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.509,
+                0.202,
+                0.808,
+                0.215
+            ],
+            "angle": 0,
+            "content": "- Please ask for a list of functional holders",
+            "merge_prev": false
+        },
+        {
+            "type": "list",
+            "bbox": [
+                0.509,
+                0.112,
+                0.856,
+                0.215
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "paragraph_title",
+            "bbox": [
+                0.508,
+                0.226,
+                0.629,
+                0.24
+            ],
+            "angle": 0,
+            "content": "Other features"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.509,
+                0.245,
+                0.911,
+                0.272
+            ],
+            "angle": 0,
+            "content": "- Environmental enclosure to relax the acoustic and room temperature variation requirements",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.509,
+                0.282,
+                0.878,
+                0.309
+            ],
+            "angle": 0,
+            "content": "- Cold trap design for up to four days of operation to maximize up-time",
+            "merge_prev": false
+        },
+        {
+            "type": "list",
+            "bbox": [
+                0.509,
+                0.245,
+                0.911,
+                0.309
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "paragraph_title",
+            "bbox": [
+                0.508,
+                0.32,
+                0.714,
+                0.335
+            ],
+            "angle": 0,
+            "content": "Installation requirements"
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.509,
+                0.339,
+                0.91,
+                0.367
+            ],
+            "angle": 0,
+            "content": "- Please contact your sales representative for a complete pre-installation requirement document",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.509,
+                0.373,
+                0.668,
+                0.385
+            ],
+            "angle": 0,
+            "content": "* Tilt range 35° with Super-X option.",
+            "merge_prev": false
+        },
+        {
+            "type": "text",
+            "bbox": [
+                0.509,
+                0.389,
+                0.892,
+                0.401
+            ],
+            "angle": 0,
+            "content": "** Ultimate performance guaranteed in combination with S-CORR STEM probe corrector.",
+            "merge_prev": false
+        },
+        {
+            "type": "list",
+            "bbox": [
+                0.509,
+                0.373,
+                0.892,
+                0.401
+            ],
+            "angle": 0,
+            "content": null
+        },
+        {
+            "type": "footer",
+            "bbox": [
+                0.056,
+                0.904,
+                0.093,
+                0.92
+            ],
+            "angle": 0,
+            "content": ""
+        },
+        {
+            "type": "footer",
+            "bbox": [
+                0.1,
+                0.904,
+                0.517,
+                0.921
+            ],
+            "angle": 0,
+            "content": "Learn more at thermofisher.com/spectra300"
+        },
+        {
+            "type": "footer",
+            "bbox": [
+                0.713,
+                0.921,
+                0.942,
+                0.943
+            ],
+            "angle": 0,
+            "content": "thermo scientific"
+        },
+        {
+            "type": "footer",
+            "bbox": [
+                0.056,
+                0.948,
+                0.672,
+                0.959
+            ],
+            "angle": 0,
+            "content": "For research use only. Not for use in diagnostic procedures. For current certifications, visit thermofisher.com/certifications"
+        },
+        {
+            "type": "footer",
+            "bbox": [
+                0.058,
+                0.96,
+                0.573,
+                0.97
+            ],
+            "angle": 0,
+            "content": "© 2022 Thermo Fisher Scientific Inc. All rights reserved. All trademarks are the property of Thermo Fisher Scientific"
+        },
+        {
+            "type": "footer",
+            "bbox": [
+                0.058,
+                0.97,
+                0.369,
+                0.98
+            ],
+            "angle": 0,
+            "content": "and its subsidiaries unless otherwise specified. DS0297-EN-03-2022"
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.057,
+                0.091,
+                0.137,
+                0.109
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.738,
+                0.021,
+                0.907,
+                0.043
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.739,
+                0.038,
+                0.906,
+                0.054
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.509,
+                0.093,
+                0.652,
+                0.108
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.519,
+                0.111,
+                0.646,
+                0.127
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.515,
+                0.133,
+                0.652,
+                0.148
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.509,
+                0.156,
+                0.669,
+                0.172
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.528,
+                0.245,
+                0.913,
+                0.259
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.533,
+                0.26,
+                0.773,
+                0.272
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.524,
+                0.282,
+                0.878,
+                0.296
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.533,
+                0.297,
+                0.657,
+                0.31
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.517,
+                0.339,
+                0.911,
+                0.353
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.532,
+                0.354,
+                0.795,
+                0.367
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.711,
+                0.917,
+                0.947,
+                0.946
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.077,
+                0.112,
+                0.476,
+                0.126
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.081,
+                0.127,
+                0.472,
+                0.14
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.063,
+                0.423,
+                0.49,
+                0.439
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.08,
+                0.438,
+                0.196,
+                0.453
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.063,
+                0.461,
+                0.408,
+                0.475
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.08,
+                0.476,
+                0.463,
+                0.49
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.058,
+                0.497,
+                0.48,
+                0.512
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.1,
+                0.904,
+                0.519,
+                0.921
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.513,
+                0.201,
+                0.808,
+                0.217
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.509,
+                0.178,
+                0.858,
+                0.195
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.079,
+                0.257,
+                0.469,
+                0.271
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.081,
+                0.271,
+                0.479,
+                0.285
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.08,
+                0.284,
+                0.483,
+                0.3
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.08,
+                0.308,
+                0.4,
+                0.322
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.08,
+                0.322,
+                0.436,
+                0.336
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.081,
+                0.337,
+                0.475,
+                0.351
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.082,
+                0.351,
+                0.269,
+                0.363
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.074,
+                0.373,
+                0.472,
+                0.387
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.08,
+                0.387,
+                0.476,
+                0.401
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.081,
+                0.402,
+                0.281,
+                0.416
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.509,
+                0.225,
+                0.63,
+                0.242
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.077,
+                0.148,
+                0.435,
+                0.164
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.082,
+                0.163,
+                0.465,
+                0.177
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.08,
+                0.177,
+                0.469,
+                0.192
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.08,
+                0.191,
+                0.473,
+                0.206
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.082,
+                0.206,
+                0.479,
+                0.22
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.082,
+                0.221,
+                0.479,
+                0.234
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.082,
+                0.235,
+                0.3,
+                0.248
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.509,
+                0.373,
+                0.669,
+                0.386
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.508,
+                0.389,
+                0.894,
+                0.403
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.059,
+                0.904,
+                0.094,
+                0.921
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.509,
+                0.32,
+                0.713,
+                0.336
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.058,
+                0.948,
+                0.674,
+                0.961
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.059,
+                0.96,
+                0.573,
+                0.971
+            ],
+            "text": "",
+            "score": 1.0
+        },
+        {
+            "type": "ocr_text",
+            "bbox": [
+                0.059,
+                0.971,
+                0.368,
+                0.98
+            ],
+            "text": "",
+            "score": 1.0
+        }
+    ]
+]

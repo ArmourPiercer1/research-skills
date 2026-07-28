@@ -1,0 +1,78 @@
+# 示例：一次 standard 模式的走查
+
+> 说明：下方论文为**示例数据**（用于展示产物形态），真实运行时全部来自实际检索。主题：**图神经网络中的过平滑（over-smoothing in GNNs）**。
+
+## 工作目录
+```
+lit-review-gnn-oversmoothing/
+├── pool.json          # 候选池（唯一真相源）
+├── pdfs/              # scansci-pdf 下载的 PDF
+├── ocr/               # paper-fetch 正文 / mineru-ocr 转出的 Markdown
+├── matrix.md          # 概念矩阵（litpool matrix）
+├── reading-list.md    # 注释书目（litpool readinglist）
+├── unacquired.md      # 纳入但未获取（litpool unacquired）
+└── review.md          # 最终综述
+```
+
+## 阶段 0 · 协议
+```powershell
+uv run --no-project python "$env:CLAUDE_SKILL_DIR/scripts/litpool.py" init `
+  --pool lit-review-gnn-oversmoothing/pool.json --topic "GNN 过平滑" `
+  --protocol-json '{"question":"GNN 层数加深为何性能下降、如何缓解？","sub_questions":["过平滑的定义与度量","缓解方法","理论分析"],"concepts":["问题刻画","缓解机制","理论工具","实验设置"],"inclusion":["主题相关","2016年后","同行评审或高引预印本"],"budget":{"max_sources":25,"max_snowball_iterations":1,"max_queries":12},"mode":"standard"}'
+```
+
+## 阶段 1–3 · 检索 + 滚雪球后的池态
+```
+$ litpool.py stats
+pool: 18 entries
+  relevance: unscreened=0, maybe=2, included=13, excluded=3
+  acquisition: pending=0, acquired=10, failed=1, abstract-only=2
+  coverage per sub-question (included only):
+    [1] 过平滑的定义与度量 : 4 paper(s)
+    [2] 缓解方法 : 7 paper(s)
+    [3] 理论分析 : 4 paper(s)
+```
+最后一轮滚雪球 `add` 报告 `1 new, 9 merged` → 接近**饱和**，且未超预算 → 停止扩展。
+
+## 阶段 4 · 获取 + 未获取清单
+`unacquired.md`（1 篇付费墙）：
+```markdown
+## `[@chen2020]` Measuring and Relieving Over-smoothing — Chen (2020)
+- 标识: 10.5555/example-paywalled
+- 失败原因: paywall
+- 手动获取建议: https://doi.org/10.5555/example-paywalled
+```
+
+## 阶段 5 · 概念矩阵（节选，`matrix.md`）
+```markdown
+| id | 文献 | 问题刻画 | 缓解机制 |
+| --- | --- | --- | --- |
+| `[@li2018]` | Li (2018) | 深层 GCN 表示收敛趋同 (§3) | 无（提出问题） (§1) |
+| `[@rong2020]` | Rong (2020) | — | DropEdge 随机删边降耦合 (§4.1) |
+| `[@oono2020]` | Oono (2020) | 指数级信息丢失（Dirichlet 能量→0） (定理1) | — |
+```
+
+## 阶段 6–7 · 综述节选 + 接地核验
+`review.md` 节选：
+```markdown
+## 三、主题综合
+### 3.1 过平滑的刻画
+过平滑最早被形式化为深层 GCN 的表示趋同 [@li2018]，随后 [@oono2020] 从 Dirichlet
+能量指数衰减角度给出理论刻画。多篇工作一致认为其根源在于反复邻域聚合 [@li2018; @oono2020]。
+
+### 3.2 缓解机制
+缓解路线可分三类：随机化（DropEdge [@rong2020]）、残差/初始连接、以及归一化。
+其中随机删边与初始残差被多个独立实验支持为有效 [@rong2020; @…]。
+```
+接地核验通过：
+```
+$ litpool.py check --review lit-review-gnn-oversmoothing/review.md
+citations found: 22 (13 unique)
+
+included but never cited (informational):
+  <无>
+
+OK: all citations resolve to included pool entries.
+```
+
+综述末尾"覆盖局限"显式列出：`[@chen2020]` 未获取（付费墙，见 unacquired.md）；两篇 abstract-only 条目论断仅摘要级。

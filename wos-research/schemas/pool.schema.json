@@ -1,0 +1,122 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://local/wos-research/pool.schema.json",
+  "title": "wos-research candidate pool",
+  "description": "Deterministic candidate pool written and read by scripts/wos_pool.py. Holds ONLY records actually retrieved from WoS (each with a real UID/DOI). The final deliverable's citations must resolve to entries here with relevance_score >= tau. Forked from lit-review's pool schema; adds WoS fields, relevance scoring, iteration tracking, and abstract provenance.",
+  "type": "object",
+  "required": ["meta", "entries"],
+  "additionalProperties": false,
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["topic", "created", "protocol"],
+      "additionalProperties": true,
+      "properties": {
+        "topic": {"type": "string"},
+        "created": {"type": "string", "description": "ISO-8601 UTC"},
+        "protocol": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "question": {"type": "string"},
+            "sub_questions": {"type": "array", "items": {"type": "string"}},
+            "concepts": {"type": "array", "items": {"type": "string"}},
+            "inclusion": {"type": "array", "items": {"type": "string"}},
+            "exclusion": {"type": "array", "items": {"type": "string"}},
+            "time_window": {"type": "string"},
+            "wos_filters": {"type": "object", "description": "WoS field-tag filters, e.g. {PY:'2020-2025', DT:'Article', WC:'...'}"},
+            "mode": {"type": "string", "enum": ["quick", "standard", "deep"]},
+            "budget": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "max_queries": {"type": "integer"},
+                "max_records": {"type": "integer", "description": "max records per round"},
+                "Q_threshold": {"type": "number"},
+                "tau": {"type": "number"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "iterations": {
+      "type": "array",
+      "description": "Per-round audit trail (query, hit count, Q, components, refinement, stop reason).",
+      "items": {
+        "type": "object",
+        "required": ["round", "query"],
+        "properties": {
+          "round": {"type": "integer"},
+          "query": {"type": "string"},
+          "records_found": {"type": "integer"},
+          "records_added": {"type": "integer"},
+          "Q": {"type": "number"},
+          "Q_components": {"type": "object"},
+          "delta_Q": {"type": "number"},
+          "refinement": {"type": "object", "description": "suggested expansion/exclusion terms + applied rewrite"},
+          "stop_reason": {"type": "string"}
+        }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "relevance", "acquisition"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "description": "stable citekey-style id; the [@id] used in deliverables"},
+          "title": {"type": "string"},
+          "authors": {"type": "array", "items": {"type": "string"}},
+          "year": {"type": ["integer", "null"]},
+          "venue": {"type": "string"},
+          "doi": {"type": "string"},
+          "arxiv": {"type": "string"},
+          "url": {"type": "string"},
+          "abstract": {"type": "string"},
+          "abstract_source": {"type": "string", "enum": ["", "wos", "openalex", "crossref", "s2", "none"], "description": "where the abstract came from; WoS Starter has none so usually openalex/crossref/s2/none"},
+          "author_keywords": {"type": "array", "items": {"type": "string"}},
+          "ut": {"type": "string", "description": "WoS UID / accession number"},
+          "times_cited": {"type": ["integer", "null"]},
+          "wc_categories": {"type": "array", "items": {"type": "string"}, "description": "WoS categories (Starter does not return these; usually empty)"},
+          "source_db": {"type": "string", "default": "WOS"},
+          "sub_questions": {"type": "array", "items": {"type": "string"}},
+          "provenance": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["via"],
+              "properties": {
+                "via": {"type": "string", "enum": ["query", "seed", "wos", "backward", "forward", "similar", "manual"]},
+                "detail": {"type": "string"}
+              }
+            }
+          },
+          "relevance": {"type": "string", "enum": ["unscreened", "maybe", "included", "excluded"]},
+          "exclusion_reason": {"type": "string"},
+          "quality": {"type": "string", "enum": ["", "high", "med", "low"]},
+          "acquisition": {"type": "string", "enum": ["pending", "acquired", "failed", "abstract-only"]},
+          "acq_reason": {"type": "string"},
+          "pdf_path": {"type": "string"},
+          "ocr_path": {"type": "string"},
+          "relevance_score": {"type": ["number", "null"], "description": "per-doc relevance in [0,1]; null before scoring"},
+          "relevance_components": {"type": "object", "description": "{bm25, sem, disagreement, llm?}"},
+          "query_round": {"type": ["integer", "null"], "description": "which search round added this entry"},
+          "concepts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": ["claim"],
+              "properties": {
+                "claim": {"type": "string"},
+                "quote": {"type": "string"},
+                "locator": {"type": "string"}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,74 @@
+# 工具地图 — 能力 → 复用对象 + 精确调用
+
+**复用优先级**：检索 / 下载 / 引用图谱 / OCR 这些"引擎"直接调 **MCP 工具或脚本**（快、不撑上下文）；入库 / 组织 / 重型系统性综述这些"带自己流程的重活"**作为 skill 调用**（`Skill` 工具或按其协议）。
+
+> 环境注记：`WebSearch`/`WebFetch` 可能被网关拦截；联网检索用 `mcp__deepseek_search__research`。学术检索主用 OpenAlex / Semantic Scholar / 引用图谱 MCP。
+
+## 阶段 1 · 种子检索
+| 用途 | 工具 | 关键参数 |
+| --- | --- | --- |
+| 关键词学术检索（OpenAlex） | `mcp__scansci-pdf__scansci_pdf_search` | `query`, `limit`, `year_from/to`, `sort=cited_by_count\|publication_date` |
+| 关键词学术检索（Semantic Scholar） | `mcp__zotero__search_semantic_scholar` | `query`, `year`, `min_citations`, `open_access`, `check_library=true` |
+| 主题摸底 / 灰文献 / 术语 | `mcp__deepseek_search__research` | `question`, `max_search_uses` |
+| 查本地 Zotero 是否已有 | `mcp__zotero__search` | `query`, `fulltext`, `itemtype` |
+
+入池：把结果整理成 JSON 数组（字段 `title/authors/year/venue/doi/arxiv/url/abstract/sub_questions`），
+```powershell
+uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" add --pool "<wd>/pool.json" --json results.json --via query --detail "openalex:<查询>"
+```
+
+## 阶段 3 · 引用滚雪球（需 DOI）
+| 方向 | 工具 | 说明 |
+| --- | --- | --- |
+| 后向（它引用了谁） | `mcp__zotero__get_references` | `doi`, `min_citations`, `check_library=true` |
+| 前向（谁引用了它） | `mcp__zotero__get_citations` | `doi`, `limit` |
+| 相似（SPECTER2 语义近邻） | `mcp__zotero__find_related` | `doi`, `limit` |
+
+入池标出处：`litpool.py add ... --via backward|forward|similar --detail "from <种子id>"`。
+每轮后 `litpool.py stats` 看新增；新增≈0 即**饱和**。
+
+## 阶段 4 · 获取全文 + OCR（按优先级逐篇尝试）
+1. **抓正文进上下文（首选）** — paper-fetch MCP：
+   - 标题先消歧 `mcp__paper-fetch__resolve_paper`（`query` 或 `title/authors/year`）；
+   - 低成本判可读性 `mcp__paper-fetch__has_fulltext`（`query`）；
+   - 取正文 `mcp__paper-fetch__fetch_paper`（`query`=DOI/URL，`modes=['markdown']`，`save_markdown=true` 落到 `ocr/` 亦可）；
+   - 多篇分诊 `mcp__paper-fetch__batch_check`（`queries`, `concurrency`）。
+2. **下 PDF 到磁盘** — scansci-pdf MCP：`mcp__scansci-pdf__scansci_pdf_download`（`identifier`=DOI/arXiv, `output_dir="<wd>/pdfs"`）；批量 `..._batch_download`（`identifiers`）；付费墙先 `..._vpnsci_set_school` + `..._vpnsci_login`，下载时 `use_vpnsci=true`。
+3. **OCR 扫描件/图像 PDF** — mineru-ocr 脚本：
+   ```powershell
+   uv run --no-project --with requests python "${HOME}/.claude/skills/mineru-ocr/ocr.py" "<pdf 绝对路径>" --language <en|ch>
+   ```
+   输出 `<pdf目录>/<stem>_ocr/<stem>.md`（+ images/）。需 `MINERU_API_KEY`（进程→注册表→`.env` 解析并注入子进程环境，绝不写进命令行/日志）。
+
+登记：`litpool.py setpath --id <id> --status acquired|abstract-only|failed --pdf "<路径>" --ocr "<路径>" [--reason paywall|no-fulltext|ocr-failed]`。
+收尾：`litpool.py unacquired --out "<wd>/unacquired.md"`。
+
+## 阶段 7 · 归档（仅 `--archive`；作为 skill 调用）
+| 用途 | 复用 skill | 调用 |
+| --- | --- | --- |
+| 每篇 acquired 文献入 Zotero + 生成 Obsidian 文献笔记 | **`literature-ingest`** | `Skill` 工具调用，传 PDF 路径（+ `--ocr` 指 OCR 文件夹）。它内部有查重/写脚本/幂等协议，按其阶段走。 |
+| 以 wikilink / index note 组织成知识网 | **`obsidian-vault`** | `Skill` 工具调用。 |
+
+## deep 模式 · 系统性综述兜底
+需要 PRISMA / meta 分析 / 偏倚风险等重型严谨度时，把系统性综述**交给** `deep-research`（`Skill` 工具，选其 `systematic-review` 或 `lit-review` 模式），把本 skill 已建的候选池 / 概念矩阵作为输入交接，不在此重复实现。
+
+---
+
+## <a id="litpool"></a>litpool.py 子命令速览
+脚本纯标准库、零依赖。统一前缀：`uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" <cmd> --pool "<wd>/pool.json"`。
+
+| 子命令 | 作用 | 关键参数 |
+| --- | --- | --- |
+| `init` | 建池 + 写协议 | `--topic`, `--protocol-json '{...}'`（inline/文件/`-`），`--force` |
+| `add` | 入池（去重 by DOI/arXiv/归一化标题 + 记 provenance）；输出 new/merged 计数=饱和信号 | 单条用 `--title/--authors(分号);/--year/--doi/--arxiv/--url/--abstract/--subq`；批量 `--json`；`--via query\|seed\|backward\|forward\|similar\|manual`，`--detail` |
+| `tag` | 筛选与质量 | `--id`, `--relevance unscreened\|maybe\|included\|excluded`, `--quality high\|med\|low`, `--reason <一词>` |
+| `setpath` | 获取状态 + 路径 | `--id`, `--status pending\|acquired\|failed\|abstract-only`, `--pdf`, `--ocr`, `--reason` |
+| `setcell` | 填概念矩阵单元格 | `--id`, `--concept`, `--claim`, `--quote`, `--locator` |
+| `matrix` | 导出概念矩阵(MD) | `--out` |
+| `readinglist` | 导出注释书目(MD) | `--out` |
+| `unacquired` | 导出"纳入但未获取"清单 + 原因 + 手动建议 | `--out` |
+| `check` | 核验综述里每个 `[@id]` 都命中 included 条目；有孤儿则非零退出 | `--review <文件/`-`/内联>` |
+| `stats` | 计数 + 每子问题覆盖（GAP 标记） | — |
+| `list` | 列条目 | `--relevance`, `--acquisition` |
+
+引用写法约定：综述正文中的引用一律写作 `[@<id>]`（`check` 正则据此提取）。

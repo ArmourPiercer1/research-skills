@@ -1,0 +1,98 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://local/lit-review/pool.schema.json",
+  "title": "lit-review candidate pool",
+  "description": "Deterministic candidate pool written and read by scripts/litpool.py. The pool holds ONLY actually-retrieved records; the review's citations must resolve to included entries here.",
+  "type": "object",
+  "required": ["meta", "entries"],
+  "additionalProperties": false,
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["topic", "created", "protocol"],
+      "additionalProperties": true,
+      "properties": {
+        "topic": {"type": "string"},
+        "created": {"type": "string", "description": "ISO-8601 UTC"},
+        "protocol": {
+          "type": "object",
+          "description": "Phase 0 mini-protocol.",
+          "additionalProperties": true,
+          "properties": {
+            "question": {"type": "string"},
+            "sub_questions": {"type": "array", "items": {"type": "string"}},
+            "concepts": {"type": "array", "items": {"type": "string"},
+              "description": "initial concept-matrix columns"},
+            "inclusion": {"type": "array", "items": {"type": "string"}},
+            "exclusion": {"type": "array", "items": {"type": "string"}},
+            "preferred_sources": {"type": "array", "items": {"type": "string"}},
+            "time_window": {"type": "string"},
+            "language": {"type": "string"},
+            "budget": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "max_sources": {"type": "integer"},
+                "max_snowball_iterations": {"type": "integer"},
+                "max_queries": {"type": "integer"}
+              }
+            },
+            "mode": {"type": "string", "enum": ["quick", "standard", "deep"]}
+          }
+        }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "relevance", "acquisition"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "description": "stable citekey-style id; the [@id] used in the review"},
+          "title": {"type": "string"},
+          "authors": {"type": "array", "items": {"type": "string"}},
+          "year": {"type": ["integer", "null"]},
+          "venue": {"type": "string"},
+          "doi": {"type": "string"},
+          "arxiv": {"type": "string"},
+          "url": {"type": "string"},
+          "abstract": {"type": "string"},
+          "sub_questions": {"type": "array", "items": {"type": "string"}},
+          "provenance": {
+            "type": "array",
+            "description": "how this record entered the pool (dedup merges append here)",
+            "items": {
+              "type": "object",
+              "required": ["via"],
+              "properties": {
+                "via": {"type": "string", "enum": ["query", "seed", "backward", "forward", "similar", "manual"]},
+                "detail": {"type": "string"}
+              }
+            }
+          },
+          "relevance": {"type": "string", "enum": ["unscreened", "maybe", "included", "excluded"]},
+          "exclusion_reason": {"type": "string", "description": "one word: 离题/太旧/非同行评审/重复/不可得 ..."},
+          "quality": {"type": "string", "enum": ["", "high", "med", "low"]},
+          "acquisition": {"type": "string", "enum": ["pending", "acquired", "failed", "abstract-only"]},
+          "acq_reason": {"type": "string", "description": "why acquisition failed (paywall/no-fulltext/ocr-failed)"},
+          "pdf_path": {"type": "string"},
+          "ocr_path": {"type": "string"},
+          "concepts": {
+            "type": "object",
+            "description": "concept -> evidence cell; the concept matrix is assembled from these",
+            "additionalProperties": {
+              "type": "object",
+              "required": ["claim"],
+              "properties": {
+                "claim": {"type": "string", "description": "what this paper says on this concept"},
+                "quote": {"type": "string", "description": "source quote grounding the claim"},
+                "locator": {"type": "string", "description": "§section / p.N / 摘要"}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
