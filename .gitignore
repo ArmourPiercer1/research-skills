@@ -1,0 +1,47 @@
+# ---- Python ----
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+
+# ---- Secrets ----
+.env
+
+# ---- OS / editor junk ----
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ---- Local caches / backups pulled in by accident ----
+%SystemDrive%/
+.cache-backup/
+.config-backup/
+.formula-tools/
+.formula-benchmarks/
+.image-tools/
+.baoyu-skills/
+.codex/
+.claude/
+
+# ---- scansci-pdf runtime browser cache (not source code) ----
+BrowserMetrics-spare.pma
+GrShaderCache/
+GraphiteDawnCache/
+Local State
+Last Browser
+Last Version
+.scansci-pdf/
+downloads/
+
+# ---- paper-fetch runtime artifacts ----
+live-downloads/
+.paper-fetch/
+.paper-fetch-runs/
+failures/
