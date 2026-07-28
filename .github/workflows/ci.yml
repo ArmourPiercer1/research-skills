@@ -1,0 +1,119 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+    tags-ignore: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup-python-deps
+        with:
+          python-version: "3.11"
+      - name: Static quality gates
+        run: |
+          uv run ruff format --check .
+          uv run ruff check .
+          PYTHONPATH=src uv run mypy src/paper_fetch
+          uv run python scripts/check_complexity_budget.py
+          uv run python scripts/validate_extraction_rules.py --ci
+          uv run python scripts/sync_version.py --check
+      - name: Audit locked dependencies
+        run: uv run python scripts/audit_dependencies.py
+
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup-python-deps
+        with:
+          python-version: "3.11"
+          full: "true"
+      - name: Full unit suite with branch coverage
+        run: |
+          PYTHONPATH=src uv run pytest tests/unit -q \
+            --cov=paper_fetch --cov-branch \
+            --cov-report=term-missing --cov-report=xml
+          uv run python scripts/report_coverage_focus.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: coverage-xml
+          path: coverage.xml
+
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup-python-deps
+        with:
+          python-version: "3.11"
+          full: "true"
+      - run: PYTHONPATH=src uv run pytest tests/integration -q
+      - run: PYTHONPATH=src uv run pytest tests/devtools -q
+
+  python-boundaries:
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.14"]
+        install: ["core", "full"]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup-python-deps
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run core unit boundary
+        if: ${{ matrix.install == 'core' }}
+        run: |
+          PYTHONPATH=src uv run pytest -q \
+            tests/unit/test_config.py \
+            tests/unit/test_models_render.py \
+            tests/unit/test_provider_catalog.py
+      - name: Build wheel
+        run: uv build --wheel
+      - name: Smoke isolated wheel
+        shell: bash
+        env:
+          INSTALL_KIND: ${{ matrix.install }}
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/wheel-smoke"
+          smoke_python="$RUNNER_TEMP/wheel-smoke/bin/python"
+          wheel="$(find dist -maxdepth 1 -name '*.whl' -print -quit)"
+          if [ "$INSTALL_KIND" = "full" ]; then
+            "$smoke_python" -m pip install "$wheel[full]"
+          else
+            "$smoke_python" -m pip install "$wheel"
+          fi
+          "$smoke_python" -c "import paper_fetch; print(paper_fetch.__version__)"
+          "$smoke_python" -m paper_fetch.cli --version
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup-python-deps
+        with:
+          python-version: "3.11"
+      - run: uv build
+      - name: Verify package contents
+        run: |
+          uv run python -m zipfile --list dist/*.whl
+          tar -tzf dist/*.tar.gz
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: python-distributions
+          path: dist/*
