@@ -45,3 +45,7 @@ live-downloads/
 .paper-fetch/
 .paper-fetch-runs/
 failures/
+
+# ---- wos-research: reference clone of upstream asreview repo ----
+# (vendored code already lives in wos-research/scripts/asreview_compat/)
+wos-research/references/asreview/
