@@ -24,16 +24,17 @@ uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" <子命令> 
 脚本纯标准库、零依赖、跨平台；子命令速览见 [references/tool-map.md](references/tool-map.md#litpool) 或 `litpool.py <子命令> -h`。
 
 **接地铁律（正向表述，始终生效）：**
-- 综述里每条引用写成 `[@id]`，且该 `id` 必须是候选池中一个 **included** 条目——池只装真实检索到、带真实 DOI/URL 的记录。阶段 7 由 `litpool.py check` 强制，出现孤儿引用即失败。
-- 每条综合判断都挂 **来源定位**（概念矩阵单元格的 原句 + 章节/页）。
-- 已获取语料中查无此据时，写"未在已获取文献中找到"，而非凭记忆补全。
-- 仅有摘要（未获取全文）的条目，至多按 `locator: 摘要` 引用，不据其编造全文细节。
+- 综述里每条引用写成 `[@id]`，且该 `id` 必须是候选池中一个 **included 且已获取全文（`acquisition=acquired`）** 的条目——池只装真实检索到、带真实 DOI/URL 的记录。standard/deep 的正式报告在阶段 7 由 `litpool.py check --require-fulltext` 强制：孤儿引用**或非全文引用**即失败。
+- **报告必须基于全文撰写，不得只凭摘要**：仅有摘要（`abstract-only`）或未获取全文的条目**不得作为报告引用**——它们进 `unacquired.md` 与综述"覆盖局限"作缺口说明，绝不作论据。
+- 每条综合判断都挂 **来源定位**（概念矩阵单元格的 原句 + 章节/页），且原句来自**全文**。
+- 已获取全文中查无此据时，写"未在已获取全文中找到"，而非凭记忆或摘要补全。
+- （`quick` 速览是**摘要级例外**：不下载全文、产物明标"基于摘要的速览、非全文接地报告"，不适用本条全文强制；见「模式」。）
 
 ## 模式
 
 开工前先定档（细则与伸缩规则见 [references/modes.md](references/modes.md)）：
 
-- **quick 速览** — 阶段 0(轻)→1→2→短综合 + 阅读清单。不滚雪球、不下载/OCR。
+- **quick 速览** — 阶段 0(轻)→1→2→短综合 + 阅读清单。不滚雪球、不下载/OCR；产物是**摘要级速览**（明标"基于摘要、非全文接地报告"），不受"报告须全文接地"约束。要正式的全文接地综述用 standard/deep。
 - **standard 标准（默认）** — 阶段 0→7 全流程，滚雪球 1 轮，下载 + OCR + 概念矩阵 + 主题综述。
 - **deep 深研** — 多轮滚雪球至饱和；需要 PRISMA/meta 级严谨时把系统性综述**交给 `deep-research`**（不在此重复）。
 
@@ -60,7 +61,9 @@ uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" <子命令> 
 
 ## 工作目录
 
-在当前工作区建一个 `lit-review-<主题短横线slug>/`，内含 `pool.json`、`pdfs/`、`ocr/` 及最终产物（`review.md`、`reading-list.md`、`unacquired.md`、`matrix.md`）。后续所有 `litpool.py` 调用都用 `--pool "<该目录>/pool.json"`。落地位置默认在此工作区；用户要求归档时才在阶段 7 走 `--archive`。
+在当前工作区建**一个共享的 `lit-review/` 目录**，其下**每个调研项目一个 `<主题短横线slug>/` 子目录**——本次调研的工作目录（下文 `<工作目录>`，tool-map 里记作 `<wd>`）即 `lit-review/<主题slug>/`。同一工作区多次调研并列为 `lit-review/{<slug_1>, <slug_2>, …, <slug_n>}/`，互不干扰。
+
+该目录内含 `pool.json`、`pdfs/`（下载的 PDF）、`ocr/`（结构化全文 + OCR 全文）及最终产物（`review.md`、`reading-list.md`、`unacquired.md`、`matrix.md`）——**下载内容与调研报告都落在这个项目子目录下**。后续所有 `litpool.py` 调用都用 `--pool "<工作目录>/pool.json"`。用户要求归档时才在阶段 7 走 `--archive`。
 
 ## 工作流（严格按阶段顺序；每阶段满足**完成判据**才前进，gate 失败即停并报告）
 
@@ -96,15 +99,15 @@ uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" <子命令> 
    - 命中 **`*_xml`（JATS）、`*_html`、或浏览器渲染源（`*_browser`/science/pnas 等）** 且 `content_kind=fulltext` → **直接采用其 Markdown 作权威全文，不 OCR**。
    - 命中 **`*_pdf`**（paper-fetch 落到了自己的 PDF 兜底）、或只 `abstract_only`/`metadata_only`、或 fetch 失败 → 进第 3 步。
    - 判不清来源时，以能否拿到 `content_kind=fulltext` 的结构化 Markdown 为准：拿到即用；否则走第 3 步。
-3. **PDF 兜底 + OCR（唯一触发 OCR 的一档）** — 用 `scansci-pdf` 下真 PDF 到 `pdfs/`（付费墙走 `vpnsci_*`），再用 `mineru-ocr` 的 `ocr.py <pdf>` 转 Markdown 到 `ocr/`（公式/表格识别默认开）——MinerU 版面还原比 PyMuPDF 抽取干净。这份 OCR Markdown 作权威全文。
+3. **PDF 兜底 + OCR（唯一触发 OCR 的一档）** — 用 `scansci-pdf` 下真 PDF 到 `<工作目录>/pdfs/`（付费墙走 `vpnsci_*`），再用 `mineru-ocr` 的 `ocr.py "<pdf>" --output "<工作目录>/ocr/<id>.md"`（**显式指定输出到 `ocr/`**，结果落在 `<工作目录>/ocr/<id>/<id>.md`；`<id>` 用池中 citekey，公式/表格识别默认开）——MinerU 版面还原比 PyMuPDF 抽取干净。这份 OCR Markdown 作权威全文。
    - **无 `MINERU_API_KEY` 或 PDF 下不到** → 退回 paper-fetch 的 PDF 兜底 Markdown / PDF 文本层（标注质量），并提示"配置 `MINERU_API_KEY` 可得更干净的 PDF 全文"；仍不行 → abstract-only（优雅降级、不报错）。
 - 每篇 `litpool.py setpath --status acquired|abstract-only|failed --pdf ... --ocr ...`；失败记 `--reason paywall|no-fulltext|ocr-failed`。**`--ocr` 只在走了第 3 步 OCR 时填**。
 - **成本注记**：OCR **只在 PDF 兜底这一档**触发、只在 standard/deep；拿到 XML/HTML 源码的论文**不 OCR**（省 MinerU 配额、也更保真）。quick 档整档跳过阶段 4。
 - **绝不静默丢弃**：全部处理完后 `litpool.py unacquired --out "<工作目录>/unacquired.md"`，把"纳入但未获取"的文献连同失败原因 + 手动下载建议导出成清单。
-- **完成判据**：每个 included 条目要么 acquired（优先结构化源码；PDF 档带 OCR）/abstract-only，要么 failed 且已进 `unacquired.md`。
+- **完成判据**：每个 included 条目要么 acquired（全文，优先结构化源码；PDF 档带 OCR），要么 abstract-only/failed 且已进 `unacquired.md`（仅摘要/未获取者不可作报告引用，只作覆盖局限）。
 
 ### 阶段 5 · 证据抽取进概念矩阵（核心接地层；quick 模式简化为摘要级）
-- 读每篇已获取的全文/OCR，就**每个概念**抽一条证据：`litpool.py setcell --id <id> --concept <列> --claim "<该文在此维度的说法>" --quote "<原句>" --locator "<§/页/摘要>"`。
+- **只从 `acquisition=acquired` 的全文/OCR 抽证据**（abstract-only 条目不进矩阵作论据）：`litpool.py setcell --id <id> --concept <列> --claim "<该文在此维度的说法>" --quote "<全文原句>" --locator "<§/页>"`。
 - 需要新概念列时直接新增 concept 名即可（矩阵会自动扩列）。
 - 导出 `litpool.py matrix --out "<工作目录>/matrix.md"`。**写作阶段只看这张矩阵**，不回头凭记忆。
 - **完成判据**：included 集在协议概念列上关键单元格已填且带 locator；无"关键列全空"的覆盖漏洞。
@@ -117,11 +120,11 @@ uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" <子命令> 
 
 ### 阶段 7 · 打包 / 核验 / 可选归档（核心交付②）
 - 按 [templates/review-report.md](templates/review-report.md) 写 `review.md`，引用一律 `[@id]`；按 [templates/reading-list.md](templates/reading-list.md) 用 `litpool.py readinglist --out reading-list.md` 出注释书目。
-- **接地核验（gate）**：`litpool.py check --review "<工作目录>/review.md"` 必须通过（零孤儿引用）；不通过就改引用，别改判据。
+- **接地核验（gate）**：standard/deep 跑 `litpool.py check --review "<工作目录>/review.md" --require-fulltext` 必须通过（**零孤儿引用 + 零非全文引用**）；不通过就改引用（只有摘要的换成已获取全文的、或先补到全文），别改判据。（quick 用不带 `--require-fulltext` 的 `check`。）
 - 在综述末尾把 **未闭合缺口** 与 **`unacquired.md`** 一并作为"覆盖局限"显式列出。
 - **归档（仅当用户要求 `--archive`）**：对每篇 acquired 文献调 `literature-ingest` 入 Zotero + 生成 Obsidian 文献笔记，再用 `obsidian-vault` 以 wikilink/index 组织。
-- **完成判据**：`check` 通过；`review.md` + `reading-list.md` + `unacquired.md` + 语料齐备；（若归档）Zotero/Obsidian 已落地。
+- **完成判据**：`check --require-fulltext`（standard/deep）通过；`review.md` + `reading-list.md` + `unacquired.md` + 语料齐备；（若归档）Zotero/Obsidian 已落地。
 
 ## 完成判定
-- 走到阶段 7 且 `litpool.py check` 通过、三份产物 + 语料齐备，即视为本次调研结束。
+- 走到阶段 7 且 `litpool.py check --require-fulltext`（standard/deep）通过、三份产物 + 语料齐备，即视为本次调研结束。
 - 任一 gate 失败：停在该阶段，直接给结构化报告——卡在哪、为什么、下一步（含 `unacquired.md` 里可手动补的文献）。

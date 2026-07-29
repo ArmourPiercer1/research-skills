@@ -24,7 +24,8 @@ Commands (see `litpool.py <command> -h`):
     matrix      export the concept matrix (Markdown table)
     readinglist export an annotated reading list (Markdown)
     unacquired  export included-but-unacquired papers + reasons + manual hints
-    check       verify every [@id] citation in a review resolves to an included entry
+    check       verify every [@id] citation resolves to an included entry
+                (with --require-fulltext: also that its full text was acquired)
     stats       coverage per sub-question + counts (saturation signal)
     list        list entries (optionally filtered)
 """
@@ -381,20 +382,21 @@ def cmd_readinglist(args):
 def cmd_unacquired(args):
     pool = load_pool(args.pool)
     rows = [e for e in _included(pool)
-            if e["acquisition"] in ("failed", "pending")]
-    lines = ["# 未获取文献清单 (Unacquired — relevant but full text not obtained)", ""]
+            if e["acquisition"] in ("failed", "pending", "abstract-only")]
+    lines = ["# 未获取全文清单 (Unacquired — relevant but no full text)", ""]
     if not rows:
-        lines.append("_(全部纳入文献均已获取全文或摘要)_")
+        lines.append("_(全部纳入文献均已获取全文)_")
     else:
-        lines.append("下列文献经筛选判定为**相关/纳入**，但未能自动获取全文，"
-                     "供手动下载或调整检索：")
+        lines.append("下列文献经筛选判定为**相关/纳入**，但**未获取到全文**（含仅有摘要者），"
+                     "故**不可作正式报告引用**——供手动补全文或调整检索，并列入综述“覆盖局限”：")
         lines.append("")
         for e in rows:
             lines.append("## `[@{}]` {} — {}".format(
                 e["id"], e["title"] or "(无标题)", _cite(e)))
             ident = e.get("doi") or e.get("arxiv") or e.get("url") or "（无标识）"
             lines.append("- 标识: {}".format(ident))
-            lines.append("- 失败原因: {}".format(e.get("acq_reason") or "未记录"))
+            lines.append("- 状态: {} / {}".format(
+                e["acquisition"], e.get("acq_reason") or "未记录原因"))
             hint = e.get("url") or (
                 "https://doi.org/" + e["doi"] if e.get("doi") else "尝试关键词 + 机构 vpnsci 登录")
             lines.append("- 手动获取建议: {}".format(hint))
@@ -407,26 +409,48 @@ CITE_RE = re.compile(r"\[@([A-Za-z0-9_\-]+)\]")
 
 def cmd_check(args):
     pool = load_pool(args.pool)
+    by_id = {e["id"]: e for e in pool["entries"]}
     included_ids = {e["id"] for e in _included(pool)}
-    all_ids = {e["id"] for e in pool["entries"]}
+    all_ids = set(by_id)
     text = read_maybe_stdin(args.review)
     cited = CITE_RE.findall(text)
     cited_set = set(cited)
     orphans = sorted(c for c in cited_set if c not in included_ids)
     uncited = sorted(included_ids - cited_set)
+    # cited-but-not-full-text: included yet full text was not acquired
+    non_fulltext = []
+    if args.require_fulltext:
+        non_fulltext = sorted(
+            (c, by_id[c].get("acquisition") or "?")
+            for c in cited_set
+            if c in included_ids and by_id[c].get("acquisition") != "acquired")
     print("citations found: {} ({} unique)".format(len(cited), len(cited_set)))
     if orphans:
         print("\nORPHAN CITATIONS (cited but not an included pool entry):")
         for o in orphans:
             where = "excluded/known" if o in all_ids else "UNKNOWN — not in pool"
             print("  [@{}]  <- {}".format(o, where))
+    if non_fulltext:
+        print("\nNON-FULLTEXT CITATIONS (cited but full text not acquired — "
+              "report must be written from full text, not abstracts):")
+        for cid, acq in non_fulltext:
+            print("  [@{}]  <- acquisition={}".format(cid, acq))
     if uncited:
         print("\nincluded but never cited (informational):")
         print("  " + ", ".join(uncited))
+    problems = []
     if orphans:
-        sys.exit("\nFAIL: {} orphan citation(s) — every [@id] must resolve to an "
-                 "included pool entry.".format(len(orphans)))
-    print("\nOK: all citations resolve to included pool entries.")
+        problems.append("{} orphan citation(s)".format(len(orphans)))
+    if non_fulltext:
+        problems.append("{} non-fulltext citation(s)".format(len(non_fulltext)))
+    if problems:
+        req = "included, full-text-acquired" if args.require_fulltext else "included"
+        sys.exit("\nFAIL: {} — every [@id] must resolve to an {} pool entry.".format(
+            "; ".join(problems), req))
+    ok = "\nOK: all citations resolve to included pool entries."
+    if args.require_fulltext:
+        ok += " (full text acquired for every citation)"
+    print(ok)
 
 
 def cmd_stats(args):
@@ -539,6 +563,9 @@ def build_parser():
 
     s = sub.add_parser("check", help="verify [@id] citations resolve to included entries")
     s.add_argument("--review", required=True, help="review text (file, -, or inline)")
+    s.add_argument("--require-fulltext", action="store_true",
+                   help="also fail if any cited entry's full text was not acquired "
+                        "(acquisition != acquired) — report must be full-text-based")
     s.set_defaults(func=cmd_check)
 
     s = sub.add_parser("stats", help="counts + per-sub-question coverage")

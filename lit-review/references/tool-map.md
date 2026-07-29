@@ -53,11 +53,11 @@ uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" tag --pool "
    - 命中 **`*_pdf`**、或只 `abstract_only`/`metadata_only`、或失败 → 进第 3 步。判不清来源时以"是否拿到 `content_kind=fulltext` 结构化 Markdown"为准。
 3. **PDF 兜底 + OCR（唯一触发 OCR 的一档）**：
    - 下真 PDF：`mcp__scansci-pdf__scansci_pdf_download`（`identifier`=DOI/arXiv, `output_dir="<wd>/pdfs"`）；批量 `..._batch_download`；付费墙先 `..._vpnsci_set_school` + `..._vpnsci_login`，`use_vpnsci=true`。
-   - OCR：
+   - OCR（**`--output` 显式落到 `ocr/`**，别用默认的"落在 PDF 旁"）：
      ```powershell
-     uv run --no-project --with requests python "${HOME}/.claude/skills/mineru-ocr/ocr.py" "<pdf 绝对路径>" --language <en|ch>
+     uv run --no-project --with requests python "${HOME}/.claude/skills/mineru-ocr/ocr.py" "<pdf 绝对路径>" --language <en|ch> --output "<wd>/ocr/<id>.md"
      ```
-     输出 `<pdf目录>/<stem>_ocr/<stem>.md`（+ images/）→ 权威全文。需 `MINERU_API_KEY`（进程→注册表→`.env` 解析并注入子进程环境，绝不写进命令行/日志）。
+     结果落在 `<wd>/ocr/<id>/<id>.md`（+ `images/`）→ 权威全文（`<id>` 用池中 citekey）。需 `MINERU_API_KEY`（进程→注册表→`.env` 解析并注入子进程环境，绝不写进命令行/日志）。
    - **无 `MINERU_API_KEY` 或 PDF 下不到** → 退回 paper-fetch 的 PDF 兜底 Markdown / PDF 文本层（标质量、提示配置 key）；仍不行 → abstract-only（优雅降级）。
 
 登记：`litpool.py setpath --id <id> --status acquired|abstract-only|failed --pdf "<路径>" --ocr "<路径>"`（`--ocr` 仅第 3 步 OCR 时填）`[--reason paywall|no-fulltext|ocr-failed]`。
@@ -87,7 +87,7 @@ uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" tag --pool "
 | `matrix` | 导出概念矩阵(MD) | `--out` |
 | `readinglist` | 导出注释书目(MD) | `--out` |
 | `unacquired` | 导出"纳入但未获取"清单 + 原因 + 手动建议 | `--out` |
-| `check` | 核验综述里每个 `[@id]` 都命中 included 条目；有孤儿则非零退出 | `--review <文件/`-`/内联>` |
+| `check` | 核验综述每个 `[@id]` 命中 included 条目；`--require-fulltext` 追加要求其全文已获取（`acquisition=acquired`，非全文引用即失败）；有问题非零退出 | `--review <文件/`-`/内联>`；正式报告加 `--require-fulltext` |
 | `stats` | 计数 + 每子问题覆盖（GAP 标记） | — |
 | `list` | 列条目 | `--relevance`, `--acquisition` |
 
