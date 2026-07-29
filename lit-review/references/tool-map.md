@@ -47,6 +47,8 @@ uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" tag --pool "
 ## 阶段 4 · 获取全文（源码优先；仅 PDF 兜底才 OCR）
 **排序理由**：paper-fetch 对多数 publisher 返回**解析自 JATS/全文 XML 或全文 HTML（含浏览器渲染 DOM）的干净 Markdown**，保真度高于任何 PDF 抽取；解码/分栏/公式问题主要出在 **PDF 抽取**（PyMuPDF）。故能拿源码就用源码，PDF 才需 OCR 补救。仅 standard/deep 执行。
 
+> **扇出执行（上下文防火墙）**：长综述里下面 1–3 步 + 证据抽取**由每篇一个抽取子代理并行执行**（契约见 [extraction-subagent.md](extraction-subagent.md)），全文只进子代理上下文、写进 `<wd>/extract/<id>.json` sidecar；主控最后 `litpool.py ingest` 单写者归约。下面命令即子代理内部所用。
+
 1. **消歧 + 探可得性** — paper-fetch MCP：`mcp__paper-fetch__resolve_paper`（`query` 或 `title/authors/year`）；`mcp__paper-fetch__has_fulltext`（`query`）；多篇分诊 `mcp__paper-fetch__batch_check`（`queries`, `concurrency`）。
 2. **取结构化全文（首选）** — `mcp__paper-fetch__fetch_paper`（`query`=DOI/URL，`modes=['markdown']`，`save_markdown=true` 落 `ocr/`）。据返回的 **source/provenance 与 `content_kind`** 判定（source 命名见 `resource://paper-fetch/provider-catalog`）：
    - **`*_xml`（elsevier/plos/frontiers/copernicus）、`*_html`（springer/oxford/ieee/arxiv-html…）、浏览器渲染源（wiley/science/pnas/mdpi/acs/iop/aip/annualreviews/royalsociety/ams）** 且 `content_kind=fulltext` → **直接采用其 Markdown，不 OCR**。
@@ -84,6 +86,7 @@ uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" tag --pool "
 | `tag` | 筛选与质量 | `--id`, `--relevance unscreened\|maybe\|included\|excluded`, `--quality high\|med\|low`, `--reason <一词>` |
 | `setpath` | 获取状态 + 路径 | `--id`, `--status pending\|acquired\|failed\|abstract-only`, `--pdf`, `--ocr`, `--reason` |
 | `setcell` | 填概念矩阵单元格 | `--id`, `--concept`, `--claim`, `--quote`, `--locator` |
+| `ingest` | **单写者归约**：把 `<wd>/extract/*.json` 抽取 sidecar 一次性落库（acquisition/路径/summary/单元格；key-merge、校验畸形、幂等）——Stage 4–5 扇出后由主控**跑一次** | `--dir`（默认 `<pool 目录>/extract`）、`--json`、`--strict` |
 | `matrix` | 导出概念矩阵(MD) | `--out` |
 | `readinglist` | 导出注释书目(MD) | `--out` |
 | `unacquired` | 导出"纳入但未获取"清单 + 原因 + 手动建议 | `--out` |

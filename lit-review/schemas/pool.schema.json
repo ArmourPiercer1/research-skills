@@ -58,6 +58,7 @@
           "arxiv": {"type": "string"},
           "url": {"type": "string"},
           "abstract": {"type": "string"},
+          "summary": {"type": "string", "description": "full-text-grounded per-paper summary (~3-6 sentences), written by the extraction sub-agent at ingest time"},
           "sub_questions": {"type": "array", "items": {"type": "string"}},
           "provenance": {
             "type": "array",

@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://local/lit-review/extraction.schema.json",
+  "title": "lit-review per-paper extraction sidecar",
+  "description": "One file per included paper at <wd>/extract/<id>.json, written by an extraction sub-agent and applied to pool.json by `litpool.py ingest`. Field names mirror a pool entry so ingest is a direct field copy. NEVER put full text or long passages here: `quote` is a <=1-2 sentence grounding snippet, `summary` is a ~3-6 sentence full-text-grounded digest. This is the context firewall — only these distilled fields ever leave the sub-agent.",
+  "type": "object",
+  "required": ["id", "acquisition"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string", "description": "pool citekey; must match an existing included entry"},
+    "acquisition": {"type": "string", "enum": ["pending", "acquired", "failed", "abstract-only"],
+      "description": "honest status: acquired only if full text was obtained; abstract-only/failed otherwise"},
+    "acq_reason": {"type": "string", "description": "paywall / no-fulltext / ocr-failed when not acquired"},
+    "pdf_path": {"type": "string", "description": "<wd>/pdfs/... if a PDF was downloaded"},
+    "ocr_path": {"type": "string", "description": "authoritative full text on disk: fetch_paper markdown, or <wd>/ocr/<id>/<id>.md"},
+    "summary": {"type": "string", "description": "~3-6 sentence full-text-grounded digest: core contribution + relation to the research question / concept columns. Empty when not acquired. Lands in the pool + reading-list so the main agent has a per-paper holistic view (not just fragmented cells)."},
+    "source": {"type": "string", "description": "paper-fetch source id, e.g. elsevier_xml / *_pdf / *_browser. Provenance only; NOT applied to the pool in v1."},
+    "content_kind": {"type": "string", "enum": ["fulltext", "abstract_only", "metadata_only", ""],
+      "description": "what the winning source returned. Provenance only; NOT applied to the pool in v1."},
+    "concepts": {
+      "type": "object",
+      "description": "concept column -> evidence cell; copied verbatim into pool entry.concepts by ingest (key-merge). Empty when not acquired. Extract ONLY against the protocol's fixed concept columns.",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["claim"],
+        "additionalProperties": false,
+        "properties": {
+          "claim": {"type": "string", "description": "what this paper says on this concept (the sub-agent's synthesis, not a paste)"},
+          "quote": {"type": "string", "description": "<=1-2 sentence verbatim grounding snippet from the full text; NEVER a long passage"},
+          "locator": {"type": "string", "description": "section / p.N (e.g. §3.2, p.5)"}
+        }
+      }
+    }
+  }
+}

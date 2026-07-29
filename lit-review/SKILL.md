@@ -63,7 +63,7 @@ uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" <子命令> 
 
 在当前工作区建**一个共享的 `lit-review/` 目录**，其下**每个调研项目一个 `<主题短横线slug>/` 子目录**——本次调研的工作目录（下文 `<工作目录>`，tool-map 里记作 `<wd>`）即 `lit-review/<主题slug>/`。同一工作区多次调研并列为 `lit-review/{<slug_1>, <slug_2>, …, <slug_n>}/`，互不干扰。
 
-该目录内含 `pool.json`、`pdfs/`（下载的 PDF）、`ocr/`（结构化全文 + OCR 全文）及最终产物（`review.md`、`reading-list.md`、`unacquired.md`、`matrix.md`）——**下载内容与调研报告都落在这个项目子目录下**。后续所有 `litpool.py` 调用都用 `--pool "<工作目录>/pool.json"`。用户要求归档时才在阶段 7 走 `--archive`。
+该目录内含 `pool.json`、`pdfs/`（下载的 PDF）、`ocr/`（结构化全文 + OCR 全文）、`extract/`（每篇抽取 sidecar `<id>.json`）及最终产物（`review.md`、`reading-list.md`、`unacquired.md`、`matrix.md`）——**下载内容与调研报告都落在这个项目子目录下**。后续所有 `litpool.py` 调用都用 `--pool "<工作目录>/pool.json"`。用户要求归档时才在阶段 7 走 `--archive`。
 
 ## 工作流（严格按阶段顺序；每阶段满足**完成判据**才前进，gate 失败即停并报告）
 
@@ -91,30 +91,23 @@ uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" <子命令> 
 - **（仅 deep · 触点 B）** 可与滚雪球并行跑一轮 wos-research `standard` 作严谨数据库臂（先征询），命中 `--via wos` 入池——数据库检索 + 滚雪球的混合覆盖，见 [WoS 强化检索](#wos-boost)。
 - **完成判据**：最近一轮无新增 included（饱和），或预算到顶——两者先到即停。
 
-### 阶段 4 · 获取全文（源码优先；仅 PDF 兜底才 OCR；核心交付①；quick 模式跳过）
-对**最终 included 集**逐篇拿到**尽可能高保真的全文**——**优先结构化源码（JATS XML / 全文 HTML），只有落到 PDF 才 OCR**（优先级与精确命令见 [references/tool-map.md](references/tool-map.md)）。
-> **为什么这样排序**：paper-fetch 对多数 publisher 返回的是**解析自 JATS/全文 XML 或全文 HTML（含浏览器渲染 DOM）的干净 Markdown**——结构、章节、（XML 里的）公式都在，保真度高于任何 PDF 抽取。解码乱码、分栏错序、**公式损坏**主要出在 **PDF 文本抽取**（PyMuPDF 按视觉版面走）。故：**能拿到源码就用源码；PDF 才是需要 MinerU OCR 补救的那一档。**
-1. **消歧 + 探可得性** — `paper-fetch` 的 `resolve_paper`→`has_fulltext`。
-2. **取结构化全文（首选）** — `paper-fetch` `fetch_paper`（`modes=['markdown']`，`save_markdown=true` 落 `ocr/`）。看返回的 **source/provenance 与 `content_kind`**（source 命名见 `resource://paper-fetch/provider-catalog`）：
-   - 命中 **`*_xml`（JATS）、`*_html`、或浏览器渲染源（`*_browser`/science/pnas 等）** 且 `content_kind=fulltext` → **直接采用其 Markdown 作权威全文，不 OCR**。
-   - 命中 **`*_pdf`**（paper-fetch 落到了自己的 PDF 兜底）、或只 `abstract_only`/`metadata_only`、或 fetch 失败 → 进第 3 步。
-   - 判不清来源时，以能否拿到 `content_kind=fulltext` 的结构化 Markdown 为准：拿到即用；否则走第 3 步。
-3. **PDF 兜底 + OCR（唯一触发 OCR 的一档）** — 用 `scansci-pdf` 下真 PDF 到 `<工作目录>/pdfs/`（付费墙走 `vpnsci_*`），再用 `mineru-ocr` 的 `ocr.py "<pdf>" --output "<工作目录>/ocr/<id>.md"`（**显式指定输出到 `ocr/`**，结果落在 `<工作目录>/ocr/<id>/<id>.md`；`<id>` 用池中 citekey，公式/表格识别默认开）——MinerU 版面还原比 PyMuPDF 抽取干净。这份 OCR Markdown 作权威全文。
-   - **无 `MINERU_API_KEY` 或 PDF 下不到** → 退回 paper-fetch 的 PDF 兜底 Markdown / PDF 文本层（标注质量），并提示"配置 `MINERU_API_KEY` 可得更干净的 PDF 全文"；仍不行 → abstract-only（优雅降级、不报错）。
-- 每篇 `litpool.py setpath --status acquired|abstract-only|failed --pdf ... --ocr ...`；失败记 `--reason paywall|no-fulltext|ocr-failed`。**`--ocr` 只在走了第 3 步 OCR 时填**。
-- **成本注记**：OCR **只在 PDF 兜底这一档**触发、只在 standard/deep；拿到 XML/HTML 源码的论文**不 OCR**（省 MinerU 配额、也更保真）。quick 档整档跳过阶段 4。
-- **绝不静默丢弃**：全部处理完后 `litpool.py unacquired --out "<工作目录>/unacquired.md"`，把"纳入但未获取"的文献连同失败原因 + 手动下载建议导出成清单。
-- **完成判据**：每个 included 条目要么 acquired（全文，优先结构化源码；PDF 档带 OCR），要么 abstract-only/failed 且已进 `unacquired.md`（仅摘要/未获取者不可作报告引用，只作覆盖局限）。
+### 阶段 4 · 获取全文（每篇一个子代理并行；上下文防火墙；核心交付①；quick 跳过）
+对**最终 included 集**逐篇拿高保真全文——但**长综述不能由主控内联读全文**（N 篇全文塞进主控上下文 → 爆炸）。改为**每篇一个抽取子代理**，把全文阅读隔离到子代理里。
+- **扇出判据（standard/deep）**：included ≳5 篇 → 对**每篇** included 按 [references/extraction-subagent.md](references/extraction-subagent.md) 起一个子代理（Task/Agent 工具），**并发上限 4–6**；≤4 篇的小集可沿用内联（现有 `setpath`/`setcell`）。**quick 整档跳过**阶段 4–5。
+- **每个子代理在自己上下文内**跑源码优先阶梯（XML/HTML 直采不 OCR；仅 PDF 兜底才 mineru——阶梯与精确命令见 [tool-map.md 阶段 4](references/tool-map.md)），全文落 `<工作目录>/ocr/`、`<工作目录>/pdfs/<id>/`；把获取状态/路径 + 逐概念证据 + 一段全文级 `summary` 写进 sidecar `<工作目录>/extract/<id>.json`；**只回主控一行** `{"id","status","acquisition","n_cells"}`——主控**从不**收到全文/长引文。
+- **上下文防火墙**：主控峰值 = 元数据候选池 + 概念矩阵（claim/locator）+ 每篇 summary（都 compact），**从不累加 Σ 全文**；`matrix.md` 不含 `quote`、`ingest` 只回摘要 → 全文与长引文全程不进主控。
+- **完成判据**（不变）：每个 included 要么 acquired（全文，源码优先；PDF 档带 OCR），要么 abstract-only/failed——归约后由 `unacquired.md` 收口（仅摘要/未获取者不可作报告引用、只作覆盖局限）。
 
-### 阶段 5 · 证据抽取进概念矩阵（核心接地层；quick 模式简化为摘要级）
-- **只从 `acquisition=acquired` 的全文/OCR 抽证据**（abstract-only 条目不进矩阵作论据）：`litpool.py setcell --id <id> --concept <列> --claim "<该文在此维度的说法>" --quote "<全文原句>" --locator "<§/页>"`。
-- 需要新概念列时直接新增 concept 名即可（矩阵会自动扩列）。
-- 导出 `litpool.py matrix --out "<工作目录>/matrix.md"`。**写作阶段只看这张矩阵**，不回头凭记忆。
-- **完成判据**：included 集在协议概念列上关键单元格已填且带 locator；无"关键列全空"的覆盖漏洞。
+### 阶段 5 · 证据抽取 + 单写者归约（核心接地层；quick 简化为摘要级）
+- **抽取在子代理内完成**：每个子代理读**已获取全文**后，对**协议既有概念列**逐列抽 `{claim, quote(≤1–2 句原句), locator}`（无据留空、不虚构、**不擅自加列**），并写全文级 `summary`——都进它自己的 sidecar（契约见 [references/extraction-subagent.md](references/extraction-subagent.md)）。
+- **归约（唯一写者；主控跑一次）**：全部子代理结束后 `litpool.py ingest --pool "<工作目录>/pool.json" --dir "<工作目录>/extract"`，把 acquisition/路径/summary/单元格一次性落进 `pool.json`（单进程、原子保存、无竞态；key-merge 不动既有 cell、校验畸形 sidecar、幂等）。再 `litpool.py unacquired --out "<工作目录>/unacquired.md"` 与 `litpool.py matrix --out "<工作目录>/matrix.md"`。
+- **续跑 / 再滚**：sidecar 即 checkpoint——缺 sidecar 的 id 才重派、`ingest` 幂等；阶段 3 滚雪球再滚出新 included → 只对**新增 id**扇出、再 `ingest`。
+- **完成判据**（不变）：included 集在协议概念列的关键单元格已填且带 locator、**且只来自全文**；无"关键列全空"漏洞。
 
 ### 阶段 6 · 综合与反思
+- **据矩阵 + 每篇总结写作**：`matrix.md`（跨篇同维横读）与 `reading-list.md`（每篇 `summary`，单篇整体把握）互补成文；**必要时定位并读原文**——用 `Glob`/`Grep` 在 `<工作目录>/ocr/` 检索、`Read` 具体 `ocr/<id>/<id>.md` 核对/展开（按需少量，非全量）。
 - **逐列（按概念）横读**矩阵，写分主题综合；标出 共识 / 冲突 / 趋势 / **缺口**。
-- **反思**：是否有范围内、预算内的实质缺口或未加入新概念的空列？有则带新查询**回到阶段 1/3**再滚一轮；无则收口。
+- **反思**：是否有范围内、预算内的实质缺口或未加入新概念的空列？缺文献 → 带新查询**回到阶段 1/3**再滚一轮（新增 included 走增量抽取子代理 + `ingest`）；缺概念列 → 加列并对相关 included **补发抽取子代理**再 `ingest`；无则收口。
 - **（触点 C · 可选）** 若 `stats` 标出 GAP 子问题 / 矩阵空列，可对这些**具体缺口**发定向 WoS 检索（先征询；深度按场景自适应）——补缺之外，其 Q 可作**可辩护的饱和证据**写进阶段 7 的"覆盖局限"，命中 `--via wos` 入池，见 [WoS 强化检索](#wos-boost)。
 - **完成判据**：无新的、在范围内的实质缺口（概念饱和），或预算到顶。
 

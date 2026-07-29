@@ -21,6 +21,7 @@ Commands (see `litpool.py <command> -h`):
     tag         set relevance / quality / one-word exclusion reason
     setpath     record acquisition status + pdf/ocr paths
     setcell     fill one concept-matrix cell (claim + source quote + locator)
+    ingest      apply per-paper extraction sidecars to the pool (single writer)
     matrix      export the concept matrix (Markdown table)
     readinglist export an annotated reading list (Markdown)
     unacquired  export included-but-unacquired papers + reasons + manual hints
@@ -160,6 +161,7 @@ def new_entry(pool, rec, via, detail):
         "arxiv": rec.get("arxiv", ""),
         "url": rec.get("url", ""),
         "abstract": rec.get("abstract", ""),
+        "summary": rec.get("summary", ""),
         "sub_questions": list(rec.get("sub_questions") or []),
         "provenance": [{"via": via, "detail": detail}],
         "relevance": "unscreened",
@@ -324,6 +326,109 @@ def _cite(e):
     return "{} ({})".format(fam, e.get("year") or "n.d.")
 
 
+def _load_sidecars(args):
+    """Return a list of (label, obj_or_None, read_err_or_None)."""
+    if args.json:
+        data = json.loads(read_maybe_stdin(args.json))
+        recs = data if isinstance(data, list) else [data]
+        return [("--json[{}]".format(i), r, None) for i, r in enumerate(recs)]
+    d = args.dir or os.path.join(os.path.dirname(os.path.abspath(args.pool)), "extract")
+    if not os.path.isdir(d):
+        sys.exit("error: extraction dir not found: {}".format(d))
+    items = []
+    for name in sorted(os.listdir(d)):
+        if not name.endswith(".json"):
+            continue
+        try:
+            with open(os.path.join(d, name), "r", encoding="utf-8") as fh:
+                items.append((name, json.load(fh), None))
+        except (json.JSONDecodeError, OSError) as ex:
+            items.append((name, None, "invalid JSON: {}".format(ex)))
+    return items
+
+
+def _validate_ext(obj):
+    """Return an error string if the extraction sidecar is malformed, else None."""
+    if not isinstance(obj, dict):
+        return "not a JSON object"
+    if not (obj.get("id") or "").strip():
+        return "missing 'id'"
+    if obj.get("acquisition") not in ACQUISITION:
+        return "bad/missing acquisition (must be one of {})".format(ACQUISITION)
+    concepts = obj.get("concepts", {})
+    if not isinstance(concepts, dict):
+        return "'concepts' must be an object"
+    for cn, cell in concepts.items():
+        if not isinstance(cell, dict):
+            return "concept[{}] not an object".format(cn)
+        if not (cell.get("claim") or "").strip():
+            return "concept[{}] missing non-empty 'claim'".format(cn)
+    return None
+
+
+def _apply_ext(entry, obj):
+    """Apply one validated sidecar to an entry (key-merge cells). Returns #cells."""
+    entry["acquisition"] = obj["acquisition"]
+    for f in ("acq_reason", "pdf_path", "ocr_path", "summary"):
+        if obj.get(f) is not None:
+            entry[f] = obj[f]
+    entry.setdefault("concepts", {})
+    n = 0
+    for cn, cell in obj.get("concepts", {}).items():
+        entry["concepts"][cn] = {
+            "claim": cell["claim"],
+            "quote": cell.get("quote", "") or "",
+            "locator": cell.get("locator", "") or "",
+        }
+        n += 1
+    return n
+
+
+def cmd_ingest(args):
+    """Single-writer reducer: fold per-paper extraction sidecars into the pool.
+
+    Run ONCE by the orchestrator after the per-paper sub-agents finish. Reads
+    <wd>/extract/*.json (or --json), validates each, and applies acquisition +
+    paths + summary + concept cells in one load->apply-many->save pass. Idempotent.
+    """
+    pool = load_pool(args.pool)
+    applied, skipped, malformed, warned = [], [], [], []
+    items = _load_sidecars(args)
+    for label, obj, read_err in items:
+        if read_err:
+            malformed.append((label, read_err))
+            continue
+        err = _validate_ext(obj)
+        if err:
+            malformed.append((label, err))
+            continue
+        entry = find_entry(pool, obj["id"])
+        if entry is None:
+            skipped.append((obj["id"], "no pool entry"))
+            continue
+        if obj.get("concepts") and obj["acquisition"] != "acquired":
+            warned.append((obj["id"], "{} cell(s) but acquisition={}".format(
+                len(obj["concepts"]), obj["acquisition"])))
+        applied.append((obj["id"], obj["acquisition"], _apply_ext(entry, obj)))
+    save_pool(args.pool, pool)  # single writer, atomic os.replace
+    print("ingested {} sidecar(s): {} applied, {} skipped, {} malformed".format(
+        len(items), len(applied), len(skipped), len(malformed)))
+    for eid, acq, n in applied:
+        print("  applied {} (acq={}, {} cell(s))".format(eid, acq, n))
+    for eid, why in warned:
+        print("  WARN  {} <- {}".format(eid, why))
+    for eid, why in skipped:
+        print("  skipped {} <- {}".format(eid, why))
+    for lb, why in malformed:
+        print("  MALFORMED {} <- {}".format(lb, why))
+    tally = {a: 0 for a in ACQUISITION}
+    for e in pool["entries"]:
+        tally[e["acquisition"]] = tally.get(e["acquisition"], 0) + 1
+    print("acquisition now: " + " ".join("{}={}".format(a, tally[a]) for a in ACQUISITION))
+    if args.strict and (skipped or malformed):
+        sys.exit("\nFAIL(strict): {} skipped, {} malformed".format(len(skipped), len(malformed)))
+
+
 def cmd_matrix(args):
     pool = load_pool(args.pool)
     inc = _included(pool)
@@ -374,7 +479,10 @@ def cmd_readinglist(args):
             meta += " | DOI: {}".format(e["doi"])
         elif e.get("url"):
             meta += " | URL: {}".format(e["url"])
-        note = "- {}".format((e.get("abstract") or "").strip()[:400] or "（无摘要）")
+        note = "- {}".format(
+            (e.get("summary") or "").strip()[:800]
+            or (e.get("abstract") or "").strip()[:400]
+            or "（无摘要）")
         lines += [head, meta, note, ""]
     write_or_print(args.out, "\n".join(lines) + "\n")
 
@@ -548,6 +656,15 @@ def build_parser():
     s.add_argument("--quote", help="source quote (grounding)")
     s.add_argument("--locator", help="e.g. §3.2 p.5 or 摘要")
     s.set_defaults(func=cmd_setcell)
+
+    s = sub.add_parser("ingest",
+                       help="apply per-paper extraction sidecars to the pool "
+                            "(single-writer reducer for the Stage 4-5 fan-out)")
+    s.add_argument("--dir", help="dir of *.json extraction sidecars (default: <pool dir>/extract)")
+    s.add_argument("--json", help="alternatively JSON array/object of extraction records (inline/file/-)")
+    s.add_argument("--strict", action="store_true",
+                   help="exit non-zero if any sidecar is unknown-id or malformed")
+    s.set_defaults(func=cmd_ingest)
 
     s = sub.add_parser("matrix", help="export concept matrix (Markdown)")
     s.add_argument("--out", help="write to file (default: stdout)")

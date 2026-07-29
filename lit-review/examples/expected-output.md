@@ -9,6 +9,7 @@ lit-review/                            # 工作区下唯一的共享目录
     ├── pool.json          # 候选池（唯一真相源）
     ├── pdfs/              # scansci-pdf 下载的 PDF
     ├── ocr/               # paper-fetch 结构化全文 / mineru-ocr 转出的 Markdown
+    ├── extract/           # 每篇抽取 sidecar <id>.json（子代理写、litpool ingest 归约）
     ├── matrix.md          # 概念矩阵（litpool matrix）
     ├── reading-list.md    # 注释书目（litpool readinglist）
     ├── unacquired.md      # 纳入但未获取（litpool unacquired）
@@ -35,7 +36,9 @@ pool: 18 entries
 ```
 最后一轮滚雪球 `add` 报告 `1 new, 9 merged` → 接近**饱和**，且未超预算 → 停止扩展。
 
-## 阶段 4 · 获取 + 未获取清单
+## 阶段 4–5 · 扇出获取 + 抽取 + 归约
+对 13 篇 included **每篇起一个抽取子代理**（并发 4–6）：各自跑源码优先阶梯、读全文、写 `extract/<id>.json`（含 acquisition/路径/概念单元格/`summary`）——**全文只进子代理**。主控随后 `litpool.py ingest --dir extract/` 单写者归约进池，再出 `matrix.md`/`reading-list.md`/`unacquired.md`。
+
 `unacquired.md`（1 篇付费墙 failed + 2 篇仅摘要 abstract-only，**均不可作报告引用**；节选付费墙那篇）：
 ```markdown
 ## `[@chen2020]` Measuring and Relieving Over-smoothing — Chen (2020)

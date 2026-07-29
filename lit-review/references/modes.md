@@ -6,8 +6,8 @@
 | --- | --- | --- | --- |
 | 走的阶段 | 0(轻)→1→2→6(短)→7 | 0→1→2→3→4→5→6→7 | 同 standard，且阶段 3/6 多轮至饱和 |
 | 滚雪球（阶段 3） | 跳过 | 1 轮 | 多轮，直到饱和或预算到顶 |
-| 全文获取（阶段 4） | 跳过（仅摘要级） | 源码优先(XML/HTML)，仅 PDF 兜底才 OCR | 同 standard |
-| 证据抽取（阶段 5） | 摘要级要点，不建完整矩阵 | 完整概念矩阵（原句 + 定位） | 完整矩阵 + 更细维度 |
+| 全文获取（阶段 4） | 跳过（仅摘要级） | 每篇一个抽取子代理并行；源码优先、仅 PDF 才 OCR；主控 `ingest` 归约 | 同 standard |
+| 证据抽取（阶段 5） | 摘要级要点，不建完整矩阵 | 子代理内抽取 → sidecar → `ingest`：概念矩阵（原句+定位）+ 每篇 summary | 完整矩阵 + 更细维度 |
 | 典型预算 | max_sources≈10, iterations=0, queries≈6 | max_sources≈25, iterations=1, queries≈12 | max_sources≈60+, iterations≥3, queries≈25+ |
 | 主产物 | 阅读清单 + 短综合（3–5 段） | 语料 + 概念矩阵 + 结构化综述 | 同 standard，规模更大 |
 | 兜底 | — | — | 需 PRISMA/meta 时把系统性综述交给 `deep-research` |
