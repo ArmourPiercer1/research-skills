@@ -46,7 +46,7 @@ except Exception:
 RELEVANCE = ("unscreened", "maybe", "included", "excluded")
 QUALITY = ("", "high", "med", "low")
 ACQUISITION = ("pending", "acquired", "failed", "abstract-only")
-VIA = ("query", "seed", "backward", "forward", "similar", "manual")
+VIA = ("query", "seed", "backward", "forward", "similar", "manual", "wos")
 
 
 # --------------------------------------------------------------------------- #

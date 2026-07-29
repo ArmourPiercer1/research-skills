@@ -49,4 +49,13 @@
 - **说"未找到"**：证据缺失就显式标注，不补全。
 - **工具不可用即声明**：若某检索/下载工具不可用，明确声明限制，不用记忆里的链接冒充"检索所得"。
 
+## 五、WoS 强化检索的方法论依据（可选增强）
+
+`wos-research` 的三个触点（见 [SKILL.md「WoS 强化检索」](../SKILL.md#wos-boost)）不是另起炉灶，而是把三条检索学原理接到既有回路上：
+
+- **摸底 vs 系统检索（scoping vs comprehensive）** — 情报学与循证综述指南（Booth et al. 2022；Cochrane ch.4；EUnetHTA）一致区分二者：不熟悉领域时应**先做 scoping**（少量精准词、偏精确），目的是学术语、锚定种子、探量级，而非穷尽召回。这正是**触点 A 用 wos-research `quick` 档而非 `deep` 档**的理由——先建立领域理解，把"判断深度是否匹配"留到懂了之后（触点 C），而不是在还不懂时就深检。
+- **混合检索（database + snowballing）** — Mourão et al.(2020) 表明"数据库检索建种子 + 一轮前后向滚雪球"可达 90–100% 召回；Wohlin(2014) 强调多样高质量种子集是滚雪球成败关键。lit-review 现有 = 宽数据库（OpenAlex/S2）+ 滚雪球；WoS **触点 A/B** 补的是"严谨、相关性分级"的那条数据库臂，并给滚雪球提供更纯的种子（呼应 §二 Snowballing）。
+- **Q 作可辩护的饱和证据** — Booth(2010) 归纳的停止判据含 capture-recapture / gold-standard 对照。**触点 C** 收尾跑一遍严谨 WoS，若新增 included 极少，即以 wos-research 的检索质量系数 Q 给出一个**可写进"覆盖局限"的饱和数字**，补强 §二 Saturation 的第 ① 条（滚雪球饱和）。
+- 出处：Booth, A. (2010). *Int J Technol Assess Health Care*, 26(4), 431–435；Mourão, E., et al. (2020). *Information and Software Technology*, 123, 106294；Booth, A., Sutton, A., & Papaioannou, D. (2022). *Systematic Approaches to a Successful Literature Review* (3rd ed.), SAGE。
+
 > 环境注记：本机 `WebSearch`/`WebFetch` 可能被网关拦截；联网检索优先用 `mcp__deepseek_search__research`（实测可用）。学术检索主用 OpenAlex / Semantic Scholar / 引用图谱 MCP，本就比通用网页搜索更接地。

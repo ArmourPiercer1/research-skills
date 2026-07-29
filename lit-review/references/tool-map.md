@@ -17,6 +17,23 @@
 uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" add --pool "<wd>/pool.json" --json results.json --via query --detail "openalex:<查询>"
 ```
 
+## <a id="wos"></a>WoS 强化检索（可选增强 · wos-research skill）
+
+需装 `wos-research`（`WOS_API_KEY` + SPECTER2 + Python 3.11/3.12）；缺则跳过、回落默认发现层。触点 A/B/C 与档位见 [SKILL.md「WoS 强化检索」](../SKILL.md#wos-boost)。**先征询再触发**（WoS Starter 5000 req/day）。
+
+wos-research 在自己的工作目录 `wos-research-<slug>/` 跑检索（轻量摸底可只跑其 `wos_search.py` + `relevance.py`，重量审计走整套 skill），产出一份分级记录 JSON（含 `title/authors/year/doi/abstract/relevance_score/times_cited`）后，import 进本池并映射筛选标签：
+
+```powershell
+# 1) import：一律 --via wos（一等来源，便于审计各臂贡献），具体 query/轮次进 --detail
+uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" add --pool "<wd>/pool.json" --json wos_results.json --via wos --detail "wos:<档位>:<TS=query>"
+# 2) 据相关性分映射本池标签（τ = wos 档位阈值：quick .50 / standard .60 / deep .65）
+#    relevance_score ≥ τ → included；否则 maybe/excluded；times_cited → 质量档
+uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" tag --pool "<wd>/pool.json" --id <id> --relevance included --quality <high|med|low>
+```
+
+- **信号映射（不扩 entries schema）**：`relevance_score≥τ→relevance`、`times_cited→quality` 在 import 时一次性映射；连续分/精确引用数**不落本池**，权威副本留在 `wos-research-<slug>/` 的 `pool.json` + `quality.md`，靠 `via=wos` + `detail` 可回溯。
+- **去重**：带 DOI 的 WoS 记录经 `add` 与既有 OpenAlex/S2 条目正确合并（追加 provenance，不重复）；有 UT 无 DOI 者按标题去重。
+
 ## 阶段 3 · 引用滚雪球（需 DOI）
 | 方向 | 工具 | 说明 |
 | --- | --- | --- |

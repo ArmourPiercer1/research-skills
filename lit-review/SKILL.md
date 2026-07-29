@@ -37,6 +37,27 @@ uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" <子命令> 
 - **standard 标准（默认）** — 阶段 0→7 全流程，滚雪球 1 轮，下载 + OCR + 概念矩阵 + 主题综述。
 - **deep 深研** — 多轮滚雪球至饱和；需要 PRISMA/meta 级严谨时把系统性综述**交给 `deep-research`**（不在此重复）。
 
+> **WoS 强化检索**（可选增强）按档位缩放：quick=仅摸底 / standard=摸底+补缺 / deep=全触点，详见下节。
+
+## <a id="wos-boost"></a>WoS 强化检索（可选增强 · 需 wos-research）
+
+发现层默认是 OpenAlex + Semantic Scholar（宽召回）+ Zotero 引用图谱（滚雪球）。装了 `wos-research` skill（需 `WOS_API_KEY` + SPECTER2 权重 + Python 3.11/3.12）时，可把它这台"相关性反馈驱动、带集合级检索质量系数 Q"的严谨 WoS 引擎挂进回路，补齐一条**严谨、可迭代、相关性分级的数据库臂**。它是**可选增强**：缺 key / 缺权重 / 解释器不符时，**静默回落**到默认发现层、不报错（依据见 [references/methodology.md](references/methodology.md) §五）。
+
+**三个触点（挂在既有阶段上，不新增阶段）：**
+- **A · 阶段 0–1 摸底**：跑 wos-research **`quick` 档**，校准**术语/景观**、探"是否已有综述"、产出**相关性分级的优质种子集**回灌阶段 1/3。用摸底档而非深检档——目的是在你还不了解领域时先建立理解，而不是此刻追求完整（这正化解"启动即深检、判断不了深度匹配"的顾虑）。
+- **B · 阶段 3 并行数据库臂（仅 deep）**：与 Zotero 滚雪球并行跑一轮 wos-research **`standard`**，兑现"数据库检索 + 滚雪球"的混合策略（更高召回）。
+- **C · 阶段 6 定向补缺 + 饱和审计**：当 `litpool.py stats` 标出 GAP 子问题 / 概念矩阵空列时，对**这些具体缺口**发定向 WoS 检索。此刻你已懂领域、能判断深度是否匹配；WoS 的 Q 还可作**可辩护的饱和证据**（新增 included 极少即印证饱和）。深度**按场景自适应**：standard 默认一轮 WoS + 一次 Q；deep 或用户明确要更严时走完整收敛 skill。
+
+| mode | WoS 触点 |
+| --- | --- |
+| quick | 仅 A（极轻摸底） |
+| standard | A + C |
+| deep | A + B + C |
+
+**触发纪律**：每个触点**先征询再触发**——先说明拟用的 query / 档位 / 预算（WoS Starter 有 5000 req/day 配额），用户确认后再发。
+
+**结果入池**：wos-research 在自己的 `wos-research-<slug>/` 工作目录跑、维护自己的 pool 与 Q 审计；lit-review 只把其分级结果 import 进本池——`litpool.py add --json <wos结果> --via wos`，再据相关性分映射筛选标签（`relevance_score≥τ → tag --relevance included`；`times_cited → --quality`）。连续分留在 wos 池，靠 `via=wos` + `detail` 可回溯。精确命令见 [references/tool-map.md](references/tool-map.md#wos)。
+
 ## 工作目录
 
 在当前工作区建一个 `lit-review-<主题短横线slug>/`，内含 `pool.json`、`pdfs/`、`ocr/` 及最终产物（`review.md`、`reading-list.md`、`unacquired.md`、`matrix.md`）。后续所有 `litpool.py` 调用都用 `--pool "<该目录>/pool.json"`。落地位置默认在此工作区；用户要求归档时才在阶段 7 走 `--archive`。
@@ -44,13 +65,13 @@ uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" <子命令> 
 ## 工作流（严格按阶段顺序；每阶段满足**完成判据**才前进，gate 失败即停并报告）
 
 ### 阶段 0 · 立题与协议
-- 与用户把模糊主题澄清成：**聚焦问题 + 3–5 个子问题 + 概念（矩阵初始列）+ 纳入/排除标准 + 预算(max_sources / max_snowball_iterations / max_queries) + 模式**。可用 `mcp__deepseek_search__research` 快速摸清主题边界与术语。
+- 与用户把模糊主题澄清成：**聚焦问题 + 3–5 个子问题 + 概念（矩阵初始列）+ 纳入/排除标准 + 预算(max_sources / max_snowball_iterations / max_queries) + 模式**。可用 `mcp__deepseek_search__research` 快速摸清主题边界与术语。（装了 wos-research 时，可选做 **WoS 摸底 · 触点 A**：先征询再触发，见 [WoS 强化检索](#wos-boost)。）
 - 把这份 mini-protocol 用 `litpool.py init --topic "..." --protocol-json '{...}'` 写入候选池（字段见 [schemas/pool.schema.json](schemas/pool.schema.json)）。
 - **Gate（standard/deep）**：把协议回显给用户，确认范围后再检索。
 - **完成判据**：`pool.json` 已建，协议含 聚焦问题 + ≥3 子问题 + ≥2 概念列 + 纳入标准 + 预算。
 
 ### 阶段 1 · 种子检索
-- 逐个子问题设计 2–5 条查询，跨库取**多样化**种子集：OpenAlex（`scansci_pdf_search`）+ Semantic Scholar（`search_semantic_scholar`）；灰文献/工程主题可加 `mcp__deepseek_search__research`。精确调用见 [references/tool-map.md](references/tool-map.md)。
+- 逐个子问题设计 2–5 条查询，跨库取**多样化**种子集：OpenAlex（`scansci_pdf_search`）+ Semantic Scholar（`search_semantic_scholar`）；灰文献/工程主题可加 `mcp__deepseek_search__research`。精确调用见 [references/tool-map.md](references/tool-map.md)。触点 A 的 WoS 分级种子（若已跑）在此 `--via wos` 入池并映射筛选标签（见 [WoS 强化检索](#wos-boost)）。
 - 每批结果 `litpool.py add --via query --detail "<库:查询>"`（整理成 JSON 数组用 `--json` 批量）。
 - **完成判据**：每个子问题都有种子命中；池规模约 5–15；`add` 输出的 new/merged 计数已记录（作后续饱和基线）。
 
@@ -64,6 +85,7 @@ uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" <子命令> 
 - 对每个 **included 且有 DOI** 的条目，沿引用图三向扩展：后向 `get_references`、前向 `get_citations`、相似 `find_related`（zotero MCP）。
 - 新命中用**阶段 2 同一套标准**即时筛，入池标 `--via backward|forward|similar --detail "from <种子id>"`。
 - **迭代停止（饱和）**：当一整轮扩展的 `add` 报告新增≈0，或触及 `max_snowball_iterations` / `max_sources`。`litpool.py stats` 查覆盖与增量。
+- **（仅 deep · 触点 B）** 可与滚雪球并行跑一轮 wos-research `standard` 作严谨数据库臂（先征询），命中 `--via wos` 入池——数据库检索 + 滚雪球的混合覆盖，见 [WoS 强化检索](#wos-boost)。
 - **完成判据**：最近一轮无新增 included（饱和），或预算到顶——两者先到即停。
 
 ### 阶段 4 · 获取全文 + OCR（核心交付①；quick 模式跳过）
@@ -84,6 +106,7 @@ uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" <子命令> 
 ### 阶段 6 · 综合与反思
 - **逐列（按概念）横读**矩阵，写分主题综合；标出 共识 / 冲突 / 趋势 / **缺口**。
 - **反思**：是否有范围内、预算内的实质缺口或未加入新概念的空列？有则带新查询**回到阶段 1/3**再滚一轮；无则收口。
+- **（触点 C · 可选）** 若 `stats` 标出 GAP 子问题 / 矩阵空列，可对这些**具体缺口**发定向 WoS 检索（先征询；深度按场景自适应）——补缺之外，其 Q 可作**可辩护的饱和证据**写进阶段 7 的"覆盖局限"，命中 `--via wos` 入池，见 [WoS 强化检索](#wos-boost)。
 - **完成判据**：无新的、在范围内的实质缺口（概念饱和），或预算到顶。
 
 ### 阶段 7 · 打包 / 核验 / 可选归档（核心交付②）
