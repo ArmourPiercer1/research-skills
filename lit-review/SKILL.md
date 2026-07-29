@@ -5,7 +5,7 @@ description: 端到端文献调研编排入口——把一个主题做成"下载
 
 # lit-review
 
-把一个研究主题，做成两个一等交付物：**① 经下载 + OCR 的真实文献语料**，**② 基于该语料、每条引用都可核验的结构化综述**。
+把一个研究主题，做成两个一等交付物：**① 真实获取的文献语料（结构化源码优先，PDF 才 OCR）**，**② 基于该语料、每条引用都可核验的结构化综述**。
 
 本 skill 只做**编排**：真正的检索、下载、OCR、入库都**复用现有 skill 与 MCP 工具**（映射见 [references/tool-map.md](references/tool-map.md)）。你的职责是把它们串成这条回路——
 
@@ -88,14 +88,20 @@ uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" <子命令> 
 - **（仅 deep · 触点 B）** 可与滚雪球并行跑一轮 wos-research `standard` 作严谨数据库臂（先征询），命中 `--via wos` 入池——数据库检索 + 滚雪球的混合覆盖，见 [WoS 强化检索](#wos-boost)。
 - **完成判据**：最近一轮无新增 included（饱和），或预算到顶——两者先到即停。
 
-### 阶段 4 · 获取全文 + OCR（核心交付①；quick 模式跳过）
-对**最终 included 集**逐篇拿到可读全文（优先级与精确命令见 [references/tool-map.md](references/tool-map.md)）：
-1. 先 `paper-fetch`（`resolve_paper`→`has_fulltext`→`fetch_paper`）把正文抓进上下文；
-2. 抓不到则 `scansci-pdf` 下 PDF 到 `pdfs/`（付费墙走 `vpnsci_*`）；
-3. 扫描件/图像 PDF → `mineru-ocr` 的 `ocr.py` 转 Markdown 到 `ocr/`。
-- 每篇 `litpool.py setpath --status acquired|abstract-only|failed --pdf ... --ocr ...`；失败记 `--reason paywall|no-fulltext|ocr-failed`。
+### 阶段 4 · 获取全文（源码优先；仅 PDF 兜底才 OCR；核心交付①；quick 模式跳过）
+对**最终 included 集**逐篇拿到**尽可能高保真的全文**——**优先结构化源码（JATS XML / 全文 HTML），只有落到 PDF 才 OCR**（优先级与精确命令见 [references/tool-map.md](references/tool-map.md)）。
+> **为什么这样排序**：paper-fetch 对多数 publisher 返回的是**解析自 JATS/全文 XML 或全文 HTML（含浏览器渲染 DOM）的干净 Markdown**——结构、章节、（XML 里的）公式都在，保真度高于任何 PDF 抽取。解码乱码、分栏错序、**公式损坏**主要出在 **PDF 文本抽取**（PyMuPDF 按视觉版面走）。故：**能拿到源码就用源码；PDF 才是需要 MinerU OCR 补救的那一档。**
+1. **消歧 + 探可得性** — `paper-fetch` 的 `resolve_paper`→`has_fulltext`。
+2. **取结构化全文（首选）** — `paper-fetch` `fetch_paper`（`modes=['markdown']`，`save_markdown=true` 落 `ocr/`）。看返回的 **source/provenance 与 `content_kind`**（source 命名见 `resource://paper-fetch/provider-catalog`）：
+   - 命中 **`*_xml`（JATS）、`*_html`、或浏览器渲染源（`*_browser`/science/pnas 等）** 且 `content_kind=fulltext` → **直接采用其 Markdown 作权威全文，不 OCR**。
+   - 命中 **`*_pdf`**（paper-fetch 落到了自己的 PDF 兜底）、或只 `abstract_only`/`metadata_only`、或 fetch 失败 → 进第 3 步。
+   - 判不清来源时，以能否拿到 `content_kind=fulltext` 的结构化 Markdown 为准：拿到即用；否则走第 3 步。
+3. **PDF 兜底 + OCR（唯一触发 OCR 的一档）** — 用 `scansci-pdf` 下真 PDF 到 `pdfs/`（付费墙走 `vpnsci_*`），再用 `mineru-ocr` 的 `ocr.py <pdf>` 转 Markdown 到 `ocr/`（公式/表格识别默认开）——MinerU 版面还原比 PyMuPDF 抽取干净。这份 OCR Markdown 作权威全文。
+   - **无 `MINERU_API_KEY` 或 PDF 下不到** → 退回 paper-fetch 的 PDF 兜底 Markdown / PDF 文本层（标注质量），并提示"配置 `MINERU_API_KEY` 可得更干净的 PDF 全文"；仍不行 → abstract-only（优雅降级、不报错）。
+- 每篇 `litpool.py setpath --status acquired|abstract-only|failed --pdf ... --ocr ...`；失败记 `--reason paywall|no-fulltext|ocr-failed`。**`--ocr` 只在走了第 3 步 OCR 时填**。
+- **成本注记**：OCR **只在 PDF 兜底这一档**触发、只在 standard/deep；拿到 XML/HTML 源码的论文**不 OCR**（省 MinerU 配额、也更保真）。quick 档整档跳过阶段 4。
 - **绝不静默丢弃**：全部处理完后 `litpool.py unacquired --out "<工作目录>/unacquired.md"`，把"纳入但未获取"的文献连同失败原因 + 手动下载建议导出成清单。
-- **完成判据**：每个 included 条目要么 acquired/abstract-only，要么 failed 且已进 `unacquired.md`。
+- **完成判据**：每个 included 条目要么 acquired（优先结构化源码；PDF 档带 OCR）/abstract-only，要么 failed 且已进 `unacquired.md`。
 
 ### 阶段 5 · 证据抽取进概念矩阵（核心接地层；quick 模式简化为摘要级）
 - 读每篇已获取的全文/OCR，就**每个概念**抽一条证据：`litpool.py setcell --id <id> --concept <列> --claim "<该文在此维度的说法>" --quote "<原句>" --locator "<§/页/摘要>"`。

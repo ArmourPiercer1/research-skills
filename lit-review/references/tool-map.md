@@ -44,20 +44,23 @@ uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" tag --pool "
 入池标出处：`litpool.py add ... --via backward|forward|similar --detail "from <种子id>"`。
 每轮后 `litpool.py stats` 看新增；新增≈0 即**饱和**。
 
-## 阶段 4 · 获取全文 + OCR（按优先级逐篇尝试）
-1. **抓正文进上下文（首选）** — paper-fetch MCP：
-   - 标题先消歧 `mcp__paper-fetch__resolve_paper`（`query` 或 `title/authors/year`）；
-   - 低成本判可读性 `mcp__paper-fetch__has_fulltext`（`query`）；
-   - 取正文 `mcp__paper-fetch__fetch_paper`（`query`=DOI/URL，`modes=['markdown']`，`save_markdown=true` 落到 `ocr/` 亦可）；
-   - 多篇分诊 `mcp__paper-fetch__batch_check`（`queries`, `concurrency`）。
-2. **下 PDF 到磁盘** — scansci-pdf MCP：`mcp__scansci-pdf__scansci_pdf_download`（`identifier`=DOI/arXiv, `output_dir="<wd>/pdfs"`）；批量 `..._batch_download`（`identifiers`）；付费墙先 `..._vpnsci_set_school` + `..._vpnsci_login`，下载时 `use_vpnsci=true`。
-3. **OCR 扫描件/图像 PDF** — mineru-ocr 脚本：
-   ```powershell
-   uv run --no-project --with requests python "${HOME}/.claude/skills/mineru-ocr/ocr.py" "<pdf 绝对路径>" --language <en|ch>
-   ```
-   输出 `<pdf目录>/<stem>_ocr/<stem>.md`（+ images/）。需 `MINERU_API_KEY`（进程→注册表→`.env` 解析并注入子进程环境，绝不写进命令行/日志）。
+## 阶段 4 · 获取全文（源码优先；仅 PDF 兜底才 OCR）
+**排序理由**：paper-fetch 对多数 publisher 返回**解析自 JATS/全文 XML 或全文 HTML（含浏览器渲染 DOM）的干净 Markdown**，保真度高于任何 PDF 抽取；解码/分栏/公式问题主要出在 **PDF 抽取**（PyMuPDF）。故能拿源码就用源码，PDF 才需 OCR 补救。仅 standard/deep 执行。
 
-登记：`litpool.py setpath --id <id> --status acquired|abstract-only|failed --pdf "<路径>" --ocr "<路径>" [--reason paywall|no-fulltext|ocr-failed]`。
+1. **消歧 + 探可得性** — paper-fetch MCP：`mcp__paper-fetch__resolve_paper`（`query` 或 `title/authors/year`）；`mcp__paper-fetch__has_fulltext`（`query`）；多篇分诊 `mcp__paper-fetch__batch_check`（`queries`, `concurrency`）。
+2. **取结构化全文（首选）** — `mcp__paper-fetch__fetch_paper`（`query`=DOI/URL，`modes=['markdown']`，`save_markdown=true` 落 `ocr/`）。据返回的 **source/provenance 与 `content_kind`** 判定（source 命名见 `resource://paper-fetch/provider-catalog`）：
+   - **`*_xml`（elsevier/plos/frontiers/copernicus）、`*_html`（springer/oxford/ieee/arxiv-html…）、浏览器渲染源（wiley/science/pnas/mdpi/acs/iop/aip/annualreviews/royalsociety/ams）** 且 `content_kind=fulltext` → **直接采用其 Markdown，不 OCR**。
+   - 命中 **`*_pdf`**、或只 `abstract_only`/`metadata_only`、或失败 → 进第 3 步。判不清来源时以"是否拿到 `content_kind=fulltext` 结构化 Markdown"为准。
+3. **PDF 兜底 + OCR（唯一触发 OCR 的一档）**：
+   - 下真 PDF：`mcp__scansci-pdf__scansci_pdf_download`（`identifier`=DOI/arXiv, `output_dir="<wd>/pdfs"`）；批量 `..._batch_download`；付费墙先 `..._vpnsci_set_school` + `..._vpnsci_login`，`use_vpnsci=true`。
+   - OCR：
+     ```powershell
+     uv run --no-project --with requests python "${HOME}/.claude/skills/mineru-ocr/ocr.py" "<pdf 绝对路径>" --language <en|ch>
+     ```
+     输出 `<pdf目录>/<stem>_ocr/<stem>.md`（+ images/）→ 权威全文。需 `MINERU_API_KEY`（进程→注册表→`.env` 解析并注入子进程环境，绝不写进命令行/日志）。
+   - **无 `MINERU_API_KEY` 或 PDF 下不到** → 退回 paper-fetch 的 PDF 兜底 Markdown / PDF 文本层（标质量、提示配置 key）；仍不行 → abstract-only（优雅降级）。
+
+登记：`litpool.py setpath --id <id> --status acquired|abstract-only|failed --pdf "<路径>" --ocr "<路径>"`（`--ocr` 仅第 3 步 OCR 时填）`[--reason paywall|no-fulltext|ocr-failed]`。
 收尾：`litpool.py unacquired --out "<wd>/unacquired.md"`。
 
 ## 阶段 7 · 归档（仅 `--archive`；作为 skill 调用）
