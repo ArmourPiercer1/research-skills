@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://local/literature-synthesis/argument-map.schema.json",
+  "title": "argument map",
+  "description": "For decision_review (and any comparison-style review): maps the decision's criteria onto the alternatives, binding each alternative's supporting and risk points to claim_ids in the claim ledger. Written by the synthesis sub-agent to <wd>/synthesis/argument-map.json. `synth.py check` verifies every referenced claim_id exists in the ledger.",
+  "type": "object",
+  "required": ["decision", "alternatives"],
+  "additionalProperties": true,
+  "properties": {
+    "decision": {"type": "string", "description": "the engineering decision this map supports"},
+    "criteria": {"type": "array", "items": {"type": "string"}, "description": "the comparison axes, e.g. 接口适配成本 / 高维评价效率 / 含噪鲁棒性"},
+    "alternatives": {
+      "type": "object",
+      "description": "alternative name -> its supporting and risk claims",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "supports": {"type": "array", "items": {"type": "string"}, "description": "claim_ids that favor this alternative"},
+          "risks": {"type": "array", "items": {"type": "string"}, "description": "claim_ids that count against it"}
+        }
+      }
+    }
+  }
+}

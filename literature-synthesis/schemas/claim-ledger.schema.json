@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://local/literature-synthesis/claim-ledger.schema.json",
+  "title": "claim ledger",
+  "description": "The argument backbone written by the synthesis sub-agent to <wd>/synthesis/claim-ledger.json. Instead of writing prose straight from the concept matrix, evidence units are first organized into CLAIMS with an explicit strength, resolved supporting/contradicting/qualifying evidence ids, and a clean separation of literature evidence vs project observations vs inference. `synth.py check` validates every evidence id resolves to a real acquired unit and that strength is calibrated (a strong claim needs >=2 direct units from >=2 distinct pool ids).",
+  "type": "object",
+  "required": ["claims"],
+  "additionalProperties": true,
+  "properties": {
+    "meta": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "review_type": {"type": "string"},
+        "generated_by": {"type": "string"},
+        "independence_caveat": {"type": "string", "description": "stamped when strong-claim independence is only pool-id-proxied (Work model deferred)"}
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["claim_id", "statement", "strength"],
+        "additionalProperties": false,
+        "properties": {
+          "claim_id": {"type": "string", "description": "e.g. C-001"},
+          "statement": {"type": "string"},
+          "claim_class": {
+            "type": "string",
+            "description": "e.g. literature_fact / engineering_assessment / project_observation / testable_hypothesis — governs which claim_scope bucket it falls in"
+          },
+          "scope": {"type": "string", "description": "the conditions under which the claim holds; preserved from evidence settings/assumptions"},
+          "strength": {
+            "type": "string",
+            "enum": ["strong", "moderate", "tentative", "speculative"],
+            "description": "strong = multiple independent direct evidence; moderate = few direct or transfer; tentative = mainly analogy/project; speculative = testable hypothesis, no direct evidence yet"
+          },
+          "supporting_evidence": {"type": "array", "items": {"type": "string"}, "description": "evidence_ids from evidence-ledger.jsonl (literature only)"},
+          "contradicting_evidence": {"type": "array", "items": {"type": "string"}},
+          "qualifying_evidence": {"type": "array", "items": {"type": "string"}, "description": "evidence that conditions/limits the claim"},
+          "project_observations": {"type": "array", "items": {"type": "string"}, "description": "P-ids from project-observations.json — NEVER mixed into supporting_evidence"},
+          "inference_steps": {"type": "array", "items": {"type": "string"}, "description": "explicit engineering-inference chain when the claim is a project-side deduction"},
+          "uncertainty": {"type": "string", "description": "what remains unverified"}
+        }
+      }
+    }
+  }
+}

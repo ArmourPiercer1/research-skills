@@ -1,0 +1,73 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://local/lit-review/run-manifest.schema.json",
+  "title": "lit-review run manifest",
+  "description": "Observability record written to <wd>/run-manifest.json by `litpool.py manifest`. Its purpose (roadmap Phase 0) is to answer, after the fact, exactly which skill versions, models, tools, mode, gates and fallbacks a given run used — so a quality regression can be attributed to skill-vs-harness. This is a RECORD, not an enforcement mechanism; enforcement is scripts returning non-zero + the SKILL.md fail-closed discipline.",
+  "type": "object",
+  "required": ["run_id", "created", "mode"],
+  "additionalProperties": true,
+  "properties": {
+    "run_id": {"type": "string", "description": "e.g. 20260731-164500-<slug>"},
+    "created": {"type": "string", "description": "ISO-8601 UTC"},
+    "finalized": {"type": ["string", "null"], "description": "ISO-8601 UTC when the run reached Stage 7 completion, else null"},
+    "repository_commit": {"type": "string", "description": "best-effort git HEAD of the skills repo/deploy; '' if unavailable"},
+    "mode": {"type": "string", "enum": ["quick", "standard", "deep"]},
+    "review_type": {"type": "string"},
+    "skill_versions": {
+      "type": "object",
+      "description": "name -> version/commit string, best-effort",
+      "additionalProperties": {"type": "string"}
+    },
+    "models": {
+      "type": "object",
+      "description": "role -> model id as reported; 'unknown' when the agent cannot introspect",
+      "additionalProperties": true,
+      "properties": {
+        "controller": {"type": "string"},
+        "extractor": {"type": "string"},
+        "synthesizer": {"type": "string"},
+        "writer": {"type": "string"},
+        "auditor": {"type": "string"}
+      }
+    },
+    "tool_availability": {
+      "type": "object",
+      "description": "which acquisition/search tools the agent actually observed as usable this run",
+      "additionalProperties": true,
+      "properties": {
+        "wos": {"type": "boolean"},
+        "paper_fetch": {"type": "boolean"},
+        "scansci": {"type": "boolean"},
+        "mineru": {"type": "boolean"}
+      }
+    },
+    "gates": {
+      "type": "array",
+      "description": "each gate command run + its exit code (Phase 0: save all gate exit codes)",
+      "items": {
+        "type": "object",
+        "required": ["name", "exit_code"],
+        "additionalProperties": true,
+        "properties": {
+          "name": {"type": "string", "description": "e.g. evidence.validate / litpool.check / synth.check / audit.gate"},
+          "exit_code": {"type": "integer"},
+          "at": {"type": "string", "description": "ISO-8601 UTC"}
+        }
+      }
+    },
+    "fallbacks_triggered": {
+      "type": "array",
+      "description": "every graceful degradation, so silent downgrade is visible after the fact",
+      "items": {
+        "type": "object",
+        "required": ["what"],
+        "additionalProperties": true,
+        "properties": {
+          "stage": {"type": "string"},
+          "what": {"type": "string", "description": "e.g. 'mineru key missing -> paper-fetch pdf markdown', 'subagent no MCP -> inline fetch'"},
+          "reason": {"type": "string"}
+        }
+      }
+    }
+  }
+}

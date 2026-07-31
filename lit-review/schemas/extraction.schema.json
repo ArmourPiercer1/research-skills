@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://local/lit-review/extraction.schema.json",
-  "title": "lit-review per-paper extraction sidecar",
-  "description": "One file per included paper at <wd>/extract/<id>.json, written by an extraction sub-agent and applied to pool.json by `litpool.py ingest`. Field names mirror a pool entry so ingest is a direct field copy. NEVER put full text or long passages here: `quote` is a <=1-2 sentence grounding snippet, `summary` is a ~3-6 sentence full-text-grounded digest. This is the context firewall — only these distilled fields ever leave the sub-agent.",
+  "title": "lit-review per-paper extraction sidecar (v1 — DEPRECATED)",
+  "description": "DEPRECATED / v1. Superseded by evidence-extraction/schemas/evidence.schema.json (v2), whose concept cells are LISTS of evidence units with claim_type/directness/assumptions/limitations. `litpool.py ingest` still accepts this v1 dict-cell shape for back-compat. One file per included paper at <wd>/extract/<id>.json. NEVER put full text or long passages here: `quote` is a <=1-2 sentence grounding snippet, `summary` is a ~3-6 sentence full-text-grounded digest. This is the context firewall — only these distilled fields ever leave the sub-agent.",
   "type": "object",
   "required": ["id", "acquisition"],
   "additionalProperties": false,

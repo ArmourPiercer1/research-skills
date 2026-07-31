@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://local/review-auditor/audit.schema.json",
+  "title": "review audit report",
+  "description": "The merged audit verdict written to <wd>/audit/audit.json by `audit.py gate`. It combines the deterministic scan (citation/marker/strong-claim/high-risk-language/scope/coverage checks) with the independent auditor sub-agent's semantic claim-evidence findings. The gate exits non-zero unless status=pass. On pass, `audit.py strip` produces the clean review.md — so a clean report is unobtainable without passing audit.",
+  "type": "object",
+  "required": ["status", "summary", "violations"],
+  "additionalProperties": true,
+  "properties": {
+    "status": {"type": "string", "enum": ["pass", "fail"]},
+    "summary": {
+      "type": "object",
+      "required": ["high", "medium", "low"],
+      "additionalProperties": false,
+      "properties": {
+        "high": {"type": "integer", "minimum": 0},
+        "medium": {"type": "integer", "minimum": 0},
+        "low": {"type": "integer", "minimum": 0}
+      }
+    },
+    "gates": {
+      "type": "object",
+      "description": "the deterministic hard-gate booleans (all must pass, §9.3/§16)",
+      "additionalProperties": true,
+      "properties": {
+        "orphan_citations": {"type": "integer", "description": "must be 0"},
+        "non_fulltext_core_citations": {"type": "integer", "description": "must be 0"},
+        "unsupported_strong_claims": {"type": "integer", "description": "must be 0"},
+        "comparatives_unaudited": {"type": "integer", "description": "high-risk-language hits without an adjudicated marker; must be 0"},
+        "coverage_limitations_present": {"type": "boolean", "description": "must be true"},
+        "high_severity_unresolved": {"type": "integer", "description": "sub-agent high-severity findings; must be 0"}
+      }
+    },
+    "violations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "severity", "message"],
+        "additionalProperties": true,
+        "properties": {
+          "claim_id": {"type": "string"},
+          "section": {"type": "string"},
+          "type": {
+            "type": "string",
+            "description": "e.g. orphan-citation / non-fulltext-citation / unsupported-strong-claim / comparative-unaudited / overgeneralization / missing-qualifier / reverse-entailment / project-as-literature / missing-coverage-limitations"
+          },
+          "severity": {"type": "string", "enum": ["high", "medium", "low"]},
+          "message": {"type": "string"},
+          "required_action": {"type": "string"},
+          "source": {"type": "string", "enum": ["deterministic", "subagent"], "description": "which layer raised it"}
+        }
+      }
+    }
+  }
+}

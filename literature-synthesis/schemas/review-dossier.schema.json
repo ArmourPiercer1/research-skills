@@ -1,0 +1,115 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://local/literature-synthesis/review-dossier.schema.json",
+  "title": "review dossier",
+  "description": "The review-writer's ONLY input. A self-contained, section-ordered projection of the validated claim ledger + argument map, assembled by `synth.py dossier`. The writer must not add facts, citations, or change strength — everything it may write is here. It carries short (<=1-2 sentence) grounding quotes + locators so the writer can place [@id] citations, but NEVER full text (firewall).",
+  "type": "object",
+  "required": ["header", "claims"],
+  "additionalProperties": true,
+  "properties": {
+    "header": {
+      "type": "object",
+      "required": ["review_type"],
+      "additionalProperties": true,
+      "properties": {
+        "review_type": {"type": "string"},
+        "purpose": {"type": "string"},
+        "audience": {"type": "array", "items": {"type": "string"}},
+        "question": {"type": "string"},
+        "sub_questions": {"type": "array", "items": {"type": "string"}},
+        "claim_scope": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "allowed": {"type": "array", "items": {"type": "string"}},
+            "disallowed": {"type": "array", "items": {"type": "string"}}
+          }
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "description": "template-ordered sections, each listing the claim_ids that belong in it",
+      "items": {
+        "type": "object",
+        "required": ["title", "claim_ids"],
+        "additionalProperties": true,
+        "properties": {
+          "title": {"type": "string"},
+          "claim_ids": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "claims": {
+      "type": "array",
+      "description": "compact per-claim record the writer writes from",
+      "items": {
+        "type": "object",
+        "required": ["claim_id", "statement", "strength"],
+        "additionalProperties": true,
+        "properties": {
+          "claim_id": {"type": "string"},
+          "statement": {"type": "string"},
+          "strength": {"type": "string", "enum": ["strong", "moderate", "tentative", "speculative"]},
+          "claim_class": {"type": "string"},
+          "scope": {"type": "string"},
+          "uncertainty": {"type": "string"},
+          "citations": {
+            "type": "array",
+            "description": "the pool [@id]s + short grounding the writer places in text",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "pool_id": {"type": "string"},
+                "evidence_id": {"type": "string"},
+                "locator": {"type": "string"},
+                "quote": {"type": "string", "description": "<=1-2 sentence anchor"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "description": "decision_review only — the comparison table folded into the dossier; every cell binds a claim_id (writer may not invent cells)",
+      "additionalProperties": true,
+      "properties": {
+        "criteria": {"type": "array", "items": {"type": "string"}},
+        "alternatives": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "cells": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "properties": {
+                    "criterion": {"type": "string"},
+                    "claim_id": {"type": "string"},
+                    "value": {"type": "string"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "coverage_limitations": {
+      "type": "object",
+      "description": "what the writer must disclose in the 覆盖局限 section",
+      "additionalProperties": true,
+      "properties": {
+        "unacquired_ids": {"type": "array", "items": {"type": "string"}},
+        "abstract_only_ids": {"type": "array", "items": {"type": "string"}},
+        "gap_notes": {"type": "array", "items": {"type": "string"}},
+        "independence_caveat": {"type": "string"}
+      }
+    }
+  }
+}

@@ -56,7 +56,18 @@
 
 - **摸底 vs 系统检索（scoping vs comprehensive）** — 情报学与循证综述指南（Booth et al. 2022；Cochrane ch.4；EUnetHTA）一致区分二者：不熟悉领域时应**先做 scoping**（少量精准词、偏精确），目的是学术语、锚定种子、探量级，而非穷尽召回。这正是**触点 A 用 wos-research `quick` 档而非 `deep` 档**的理由——先建立领域理解，把"判断深度是否匹配"留到懂了之后（触点 C），而不是在还不懂时就深检。
 - **混合检索（database + snowballing）** — Mourão et al.(2020) 表明"数据库检索建种子 + 一轮前后向滚雪球"可达 90–100% 召回；Wohlin(2014) 强调多样高质量种子集是滚雪球成败关键。lit-review 现有 = 宽数据库（OpenAlex/S2）+ 滚雪球；WoS **触点 A/B** 补的是"严谨、相关性分级"的那条数据库臂，并给滚雪球提供更纯的种子（呼应 §二 Snowballing）。
-- **Q 作可辩护的饱和证据** — Booth(2010) 归纳的停止判据含 capture-recapture / gold-standard 对照。**触点 C** 收尾跑一遍严谨 WoS，若新增 included 极少，即以 wos-research 的检索质量系数 Q 给出一个**可写进"覆盖局限"的饱和数字**，补强 §二 Saturation 的第 ① 条（滚雪球饱和）。
+- **Q 是精度/主题一致性代理，不是召回或饱和** — wos-research 的 Q（`0.35·topk + 0.30·share + 0.25·centroid + 0.10·jaccard`，无标签）度量的是**结果集主题一致性/精度**，**不能**代表召回率或领域完备性（高 Q 可能只是查询过窄、文献同质、漏掉另一套术语）。故 **触点 C** 里 Q 只作两用：判查询是否漂移、给"这批检索有多聚焦"一个可辩护的数字。真正的**饱和信号是滚雪球/数据库臂的边际新增 included ≈ 0**（§二 Saturation ①）——Q 至多在覆盖局限里佐证"这条臂主题聚焦"，**绝不**据单一 Q 声称"已检索完整/达到召回/领域饱和"。（这正是路线图 §4 要求把 Q 与 coverage 分开的点。）
 - 出处：Booth, A. (2010). *Int J Technol Assess Health Care*, 26(4), 431–435；Mourão, E., et al. (2020). *Information and Software Technology*, 123, 106294；Booth, A., Sutton, A., & Papaioannou, D. (2022). *Systematic Approaches to a Successful Literature Review* (3rd ed.), SAGE。
+
+## 六、证据链与综述类型（质量升级的方法论依据）
+
+把"检索接地"往前推一层——不止**引用**要接地，**结论**也要接地、且**强度可校准、来源可分离、成稿可审计**。这是本轮质量升级的方法论主线（对应路线图 §5–§9），落成"证据账本 → 论点账本 → 独立审计"链：
+
+- **证据账本（evidence ledger）** — 把 Webster–Watson 概念矩阵的单元格从"一句 claim"细化为**多条带 `claim_type / directness / assumptions / limitations / setting` 的证据单元**。理由：过度压缩会丢掉方法适用条件、样本/基线、理论假设、正反结果——而"把某设定下成立说成普遍成立"正是最常见的越界。保留这些字段，下游才判得了"这条证据能撑多强的结论"。
+- **论点账本（claim ledger）+ 强度校准** — 综合不再"从矩阵直接写文章"，而先把证据组织成 claim，按证据**定级**（strong 需多条独立直接证据；间接/单源/二手/作者观点撑不起 strong），并把**文献证据 / 项目观察 / 工程推断 / 待验证假设**分四通道。理由：区分"文献说的"与"我推断的"是研究诚实性的底线；强度校准让"可能"不被写成"显著优于"。
+- **独立审计（review-auditor）** — 写作与审计**不共享思维链**（独立子代理），逐句核验引用证据是否真支撑论断、是否缺限定、范围是否被放大，并对高风险比较词强制额外审计。理由：自己写、自己查抓不出自己的越界；一道结构上独立的关卡才挡得住 §15 那类过强结论。
+- **综述类型（review type）** — quick/standard/deep 只表**工作量**，不表**方法学类型与用途**。同一主题，为决策选型 vs 为引言综述 vs 为申请找缺口，应有不同结构与不同"可下什么结论"的边界（`claim_scope`）。故立题即定 `review_type` 并在报告头声明用途——避免"用领域级口吻表达项目级判断""以综述形式输出技术决策备忘"。
+- **可观测性与 fail-closed** — 关键约束若只写在 skill 自然语言里，会因上下文压缩/子代理换模型/gate 未跑而静默失效。故每道闸由**脚本非零退出**兜底、每次运行写 `run-manifest.json` 记 skill commit/模型/工具/gate 退出码/fallback——事后可归因是 skill 还是 harness 出问题（路线图 §10 Phase 0）。
+- 出处：Webster & Watson (2002) 概念矩阵；Booth et al. (2022) 证据分级与 appraisal；本链的工程化（确定性脚本闸 + 类型化磁盘接缝 + 独立审计上下文）是本仓库对这些方法的落地。
 
 > 环境注记：本机 `WebSearch`/`WebFetch` 可能被网关拦截；联网检索优先用 `mcp__deepseek_search__research`（实测可用）。学术检索主用 OpenAlex / Semantic Scholar / 引用图谱 MCP，本就比通用网页搜索更接地。

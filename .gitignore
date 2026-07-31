@@ -67,3 +67,6 @@ __pycache__/
 
 # references (top-level scratch only; NOT a skill's own <skill>/references/ docs)
 /references/
+
+# documents
+/docs/

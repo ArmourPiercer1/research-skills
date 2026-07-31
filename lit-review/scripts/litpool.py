@@ -22,12 +22,14 @@ Commands (see `litpool.py <command> -h`):
     setpath     record acquisition status + pdf/ocr paths
     setcell     fill one concept-matrix cell (claim + source quote + locator)
     ingest      apply per-paper extraction sidecars to the pool (single writer)
-    matrix      export the concept matrix (Markdown table)
+                (v2 evidence-unit lists -> compact pool cell + evidence-ledger.jsonl)
+    matrix      export the concept matrix (Markdown table; --view evidence for units)
     readinglist export an annotated reading list (Markdown)
     unacquired  export included-but-unacquired papers + reasons + manual hints
     check       verify every [@id] citation resolves to an included entry
                 (with --require-fulltext: also that its full text was acquired)
     stats       coverage per sub-question + counts (saturation signal)
+    manifest    write/update run-manifest.json (observability; roadmap Phase 0)
     list        list entries (optionally filtered)
 """
 
@@ -49,6 +51,13 @@ RELEVANCE = ("unscreened", "maybe", "included", "excluded")
 QUALITY = ("", "high", "med", "low")
 ACQUISITION = ("pending", "acquired", "failed", "abstract-only")
 VIA = ("query", "seed", "backward", "forward", "similar", "manual", "wos")
+# evidence-ledger v2 (see ../../evidence-extraction/schemas/evidence.schema.json)
+CLAIM_TYPES = ("theoretical", "empirical", "methodological", "benchmark",
+               "case_study", "survey_statement", "author_opinion",
+               "secondary_citation", "project_observation")
+DIRECTNESS = ("direct", "partially_direct", "transfer", "analogy", "background_only")
+_DIRECTNESS_ORDER = {"direct": 4, "partially_direct": 3, "transfer": 2,
+                     "analogy": 1, "background_only": 0}
 
 
 # --------------------------------------------------------------------------- #
@@ -326,6 +335,14 @@ def _cite(e):
     return "{} ({})".format(fam, e.get("year") or "n.d.")
 
 
+def _directness_rank(d):
+    return _DIRECTNESS_ORDER.get(d or "", 0)
+
+
+def _slug_concept(cn):
+    return re.sub(r"[^a-z0-9]+", "-", (cn or "").lower()).strip("-")[:16] or "c"
+
+
 def _load_sidecars(args):
     """Return a list of (label, obj_or_None, read_err_or_None)."""
     if args.json:
@@ -348,7 +365,14 @@ def _load_sidecars(args):
 
 
 def _validate_ext(obj):
-    """Return an error string if the extraction sidecar is malformed, else None."""
+    """Return an error string if the extraction sidecar is malformed, else None.
+
+    Accepts BOTH shapes: a v2 concept column is a LIST of evidence units (each
+    with claim/claim_type/directness, theoretical=>assumptions, acquired=>locator);
+    a legacy v1 column is a single {claim,quote,locator} dict. The authoritative
+    gate is evidence-extraction/scripts/evidence.py validate; this is a lighter
+    last-line defense so `ingest` never pollutes the pool with malformed cells.
+    """
     if not isinstance(obj, dict):
         return "not a JSON object"
     if not (obj.get("id") or "").strip():
@@ -358,16 +382,39 @@ def _validate_ext(obj):
     concepts = obj.get("concepts", {})
     if not isinstance(concepts, dict):
         return "'concepts' must be an object"
+    acquired = obj.get("acquisition") == "acquired"
     for cn, cell in concepts.items():
-        if not isinstance(cell, dict):
-            return "concept[{}] not an object".format(cn)
-        if not (cell.get("claim") or "").strip():
-            return "concept[{}] missing non-empty 'claim'".format(cn)
+        if isinstance(cell, list):  # v2 evidence-unit list
+            for i, u in enumerate(cell):
+                where = "concept[{}][{}]".format(cn, i)
+                if not isinstance(u, dict):
+                    return where + " not an object"
+                if not (u.get("claim") or "").strip():
+                    return where + " missing non-empty 'claim'"
+                if u.get("claim_type") not in CLAIM_TYPES:
+                    return where + " bad/missing claim_type"
+                if u.get("directness") not in DIRECTNESS:
+                    return where + " bad/missing directness"
+                if u.get("claim_type") == "theoretical" and not (u.get("assumptions") or []):
+                    return where + " theoretical claim requires non-empty assumptions"
+                if acquired and not (u.get("locator") or "").strip():
+                    return where + " acquired evidence requires a locator"
+        elif isinstance(cell, dict):  # v1 back-compat
+            if not (cell.get("claim") or "").strip():
+                return "concept[{}] missing non-empty 'claim'".format(cn)
+        else:
+            return "concept[{}] must be an object (v1) or list (v2)".format(cn)
     return None
 
 
-def _apply_ext(entry, obj):
-    """Apply one validated sidecar to an entry (key-merge cells). Returns #cells."""
+def _apply_ext(entry, obj, ledger=None):
+    """Apply one validated sidecar to an entry. Returns #concept columns applied.
+
+    v2 list cells are projected to ONE compact pool cell (most-direct unit wins,
+    plus directness/claim_type/evidence_ids/n) and every unit is appended to the
+    ledger buffer; v1 dict cells fall through unchanged. Only named columns are
+    touched (key-merge) — relevance/quality/provenance/metadata are never moved.
+    """
     entry["acquisition"] = obj["acquisition"]
     for f in ("acq_reason", "pdf_path", "ocr_path", "summary"):
         if obj.get(f) is not None:
@@ -375,12 +422,39 @@ def _apply_ext(entry, obj):
     entry.setdefault("concepts", {})
     n = 0
     for cn, cell in obj.get("concepts", {}).items():
-        entry["concepts"][cn] = {
-            "claim": cell["claim"],
-            "quote": cell.get("quote", "") or "",
-            "locator": cell.get("locator", "") or "",
-        }
-        n += 1
+        if isinstance(cell, list):
+            if not cell:  # empty list = column not addressed by this paper
+                continue
+            primary = max(cell, key=lambda u: _directness_rank(u.get("directness")))
+            entry["concepts"][cn] = {
+                "claim": primary.get("claim", ""),
+                "quote": primary.get("quote", "") or "",
+                "locator": primary.get("locator", "") or "",
+                "directness": primary.get("directness", ""),
+                "claim_type": primary.get("claim_type", ""),
+                "evidence_ids": [u.get("evidence_id") for u in cell if u.get("evidence_id")],
+                "n": len(cell),
+            }
+            if ledger is not None:
+                for u in cell:
+                    row = {"id": obj["id"], "concept": cn}
+                    row.update(u)
+                    ledger.append(row)
+            n += 1
+        elif isinstance(cell, dict):
+            entry["concepts"][cn] = {
+                "claim": cell["claim"],
+                "quote": cell.get("quote", "") or "",
+                "locator": cell.get("locator", "") or "",
+            }
+            if ledger is not None:
+                ledger.append({
+                    "id": obj["id"], "concept": cn,
+                    "evidence_id": "E-{}-{}".format(obj["id"], _slug_concept(cn)),
+                    "claim": cell["claim"], "quote": cell.get("quote", "") or "",
+                    "locator": cell.get("locator", "") or "",
+                })
+            n += 1
     return n
 
 
@@ -393,6 +467,7 @@ def cmd_ingest(args):
     """
     pool = load_pool(args.pool)
     applied, skipped, malformed, warned = [], [], [], []
+    ledger = []
     items = _load_sidecars(args)
     for label, obj, read_err in items:
         if read_err:
@@ -407,20 +482,32 @@ def cmd_ingest(args):
             skipped.append((obj["id"], "no pool entry"))
             continue
         if obj.get("concepts") and obj["acquisition"] != "acquired":
-            warned.append((obj["id"], "{} cell(s) but acquisition={}".format(
+            warned.append((obj["id"], "{} column(s) but acquisition={}".format(
                 len(obj["concepts"]), obj["acquisition"])))
-        applied.append((obj["id"], obj["acquisition"], _apply_ext(entry, obj)))
+        applied.append((obj["id"], obj["acquisition"], _apply_ext(entry, obj, ledger)))
+    pool.setdefault("meta", {})["schema_version"] = 2
     save_pool(args.pool, pool)  # single writer, atomic os.replace
+    # emit the flattened evidence ledger next to the pool (single writer, jsonl)
+    ledger_path = ""
+    if applied:
+        edir = os.path.join(os.path.dirname(os.path.abspath(args.pool)), "evidence")
+        os.makedirs(edir, exist_ok=True)
+        ledger_path = os.path.join(edir, "evidence-ledger.jsonl")
+        with open(ledger_path, "w", encoding="utf-8") as fh:
+            for row in ledger:
+                fh.write(json.dumps(row, ensure_ascii=False) + "\n")
     print("ingested {} sidecar(s): {} applied, {} skipped, {} malformed".format(
         len(items), len(applied), len(skipped), len(malformed)))
     for eid, acq, n in applied:
-        print("  applied {} (acq={}, {} cell(s))".format(eid, acq, n))
+        print("  applied {} (acq={}, {} column(s))".format(eid, acq, n))
     for eid, why in warned:
         print("  WARN  {} <- {}".format(eid, why))
     for eid, why in skipped:
         print("  skipped {} <- {}".format(eid, why))
     for lb, why in malformed:
         print("  MALFORMED {} <- {}".format(lb, why))
+    if ledger_path:
+        print("wrote {} ({} evidence unit(s))".format(ledger_path, len(ledger)))
     tally = {a: 0 for a in ACQUISITION}
     for e in pool["entries"]:
         tally[e["acquisition"]] = tally.get(e["acquisition"], 0) + 1
@@ -429,7 +516,42 @@ def cmd_ingest(args):
         sys.exit("\nFAIL(strict): {} skipped, {} malformed".format(len(skipped), len(malformed)))
 
 
+def _matrix_evidence(args):
+    """Evidence view: one row per evidence unit, read from evidence-ledger.jsonl.
+
+    The pool stores only the compact projection, so the per-unit view comes from
+    the ledger emitted by `ingest`. Still renders claim + locator, NEVER quote.
+    """
+    ledger = os.path.join(os.path.dirname(os.path.abspath(args.pool)),
+                          "evidence", "evidence-ledger.jsonl")
+    lines = ["# 概念矩阵 · 证据视图 (Evidence View)", ""]
+    if not os.path.exists(ledger):
+        lines.append("_(尚无 evidence-ledger.jsonl — 先跑 `litpool.py ingest`)_")
+        write_or_print(args.out, "\n".join(lines) + "\n")
+        return
+    rows = []
+    with open(ledger, "r", encoding="utf-8") as fh:
+        for ln in fh:
+            ln = ln.strip()
+            if ln:
+                rows.append(json.loads(ln))
+    if not rows:
+        lines.append("_(证据账本为空)_")
+    else:
+        lines += ["| id | 概念 | claim_type | directness | 论断 | 定位 |",
+                  "| --- | --- | --- | --- | --- | --- |"]
+        for r in sorted(rows, key=lambda x: (x.get("id", ""), x.get("concept", ""))):
+            claim = (r.get("claim") or "").replace("\n", " ").replace("|", "\\|")
+            lines.append("| `[@{}]` | {} | {} | {} | {} | {} |".format(
+                r.get("id", ""), (r.get("concept") or "").replace("|", "\\|"),
+                r.get("claim_type") or "—", r.get("directness") or "—",
+                claim or "—", (r.get("locator") or "—").replace("|", "\\|")))
+    write_or_print(args.out, "\n".join(lines) + "\n")
+
+
 def cmd_matrix(args):
+    if getattr(args, "view", "default") == "evidence":
+        return _matrix_evidence(args)
     pool = load_pool(args.pool)
     inc = _included(pool)
     # columns: protocol concepts first, then any extra concepts seen on entries
@@ -513,6 +635,17 @@ def cmd_unacquired(args):
 
 
 CITE_RE = re.compile(r"\[@([A-Za-z0-9_\-]+)\]")
+# robust citation extraction: every @key inside a bracket group, so pandoc
+# multi-cites like [@a; @b] and [see @a, p.5] are all caught (not just [@a]).
+_CITE_GROUP = re.compile(r"\[([^\]]*?@[^\]]*?)\]")
+_CITE_KEY = re.compile(r"@([A-Za-z0-9_\-]+)")
+
+
+def _cites(text):
+    ids = []
+    for g in _CITE_GROUP.findall(text):
+        ids += _CITE_KEY.findall(g)
+    return ids
 
 
 def cmd_check(args):
@@ -521,7 +654,7 @@ def cmd_check(args):
     included_ids = {e["id"] for e in _included(pool)}
     all_ids = set(by_id)
     text = read_maybe_stdin(args.review)
-    cited = CITE_RE.findall(text)
+    cited = _cites(text)
     cited_set = set(cited)
     orphans = sorted(c for c in cited_set if c not in included_ids)
     uncited = sorted(included_ids - cited_set)
@@ -559,6 +692,83 @@ def cmd_check(args):
     if args.require_fulltext:
         ok += " (full text acquired for every citation)"
     print(ok)
+
+
+def _run_id(topic):
+    ts = re.sub(r"[:TZ\-]", "", now_iso())        # 20260731164500
+    ts = ts[:8] + "-" + ts[8:14]                    # 20260731-164500
+    slug = re.sub(r"[^a-z0-9]+", "-", (topic or "run").lower()).strip("-")[:24] or "run"
+    return ts + "-" + slug
+
+
+def _git_head():
+    import subprocess
+    for d in (os.path.dirname(os.path.abspath(__file__)), os.getcwd()):
+        try:
+            out = subprocess.run(["git", "-C", d, "rev-parse", "HEAD"],
+                                 capture_output=True, text=True, timeout=5)
+            if out.returncode == 0:
+                return out.stdout.strip()
+        except Exception:
+            pass
+    return ""
+
+
+def _deep_merge(dst, src):
+    for k, v in src.items():
+        if isinstance(v, dict) and isinstance(dst.get(k), dict):
+            _deep_merge(dst[k], v)
+        else:
+            dst[k] = v
+    return dst
+
+
+def cmd_manifest(args):
+    """Write/update <wd>/run-manifest.json — the run's observability record.
+
+    Not an enforcement mechanism (we can't modify the Claude Code harness); it
+    RECORDS what actually happened — skill commit, models, tool availability,
+    mode, each gate's exit code, and every fallback — so a quality regression can
+    be attributed to skill-vs-harness after the fact (roadmap Phase 0).
+    """
+    mpath = args.out or os.path.join(
+        os.path.dirname(os.path.abspath(args.pool)), "run-manifest.json")
+    m = {}
+    if os.path.exists(mpath):
+        try:
+            with open(mpath, "r", encoding="utf-8") as fh:
+                m = json.load(fh)
+        except (json.JSONDecodeError, OSError):
+            m = {}
+    if args.init or not m:
+        meta = load_pool(args.pool)["meta"] if os.path.exists(args.pool) else {}
+        proto = meta.get("protocol", {})
+        m.setdefault("run_id", _run_id(meta.get("topic", "")))
+        m.setdefault("created", now_iso())
+        m.setdefault("finalized", None)
+        m.setdefault("repository_commit", _git_head())
+        m.setdefault("mode", proto.get("mode", ""))
+        m.setdefault("review_type", proto.get("review_type", ""))
+        m.setdefault("skill_versions", {})
+        m.setdefault("models", {})
+        m.setdefault("tool_availability", {})
+        m.setdefault("gates", [])
+        m.setdefault("fallbacks_triggered", [])
+    if args.json:
+        _deep_merge(m, json.loads(read_maybe_stdin(args.json)))
+    if args.gate:
+        name, _, code = args.gate.partition(":")
+        m.setdefault("gates", []).append(
+            {"name": name, "exit_code": int(code or 0), "at": now_iso()})
+    if args.fallback:
+        m.setdefault("fallbacks_triggered", []).append(
+            {"what": args.fallback, "at": now_iso()})
+    if args.finalize:
+        m["finalized"] = now_iso()
+    with open(mpath, "w", encoding="utf-8") as fh:
+        json.dump(m, fh, ensure_ascii=False, indent=2)
+    print("manifest {} -> {} (run_id: {})".format(
+        "finalized" if args.finalize else "updated", mpath, m.get("run_id", "?")))
 
 
 def cmd_stats(args):
@@ -668,6 +878,9 @@ def build_parser():
 
     s = sub.add_parser("matrix", help="export concept matrix (Markdown)")
     s.add_argument("--out", help="write to file (default: stdout)")
+    s.add_argument("--view", choices=["default", "evidence"], default="default",
+                   help="default = one cell per concept; evidence = one row per "
+                        "evidence unit (from evidence-ledger.jsonl)")
     s.set_defaults(func=cmd_matrix)
 
     s = sub.add_parser("readinglist", help="export annotated reading list")
@@ -692,6 +905,15 @@ def build_parser():
     s.add_argument("--relevance", choices=RELEVANCE)
     s.add_argument("--acquisition", choices=ACQUISITION)
     s.set_defaults(func=cmd_list)
+
+    s = sub.add_parser("manifest", help="write/update the run-manifest.json (observability)")
+    s.add_argument("--init", action="store_true", help="create/seed the manifest at Stage 0")
+    s.add_argument("--finalize", action="store_true", help="stamp finalized time at Stage 7")
+    s.add_argument("--json", help="fields to merge (inline/file/-): models, tool_availability, ...")
+    s.add_argument("--gate", help="record a gate result as 'name:exit_code'")
+    s.add_argument("--fallback", help="record a fallback/degradation description")
+    s.add_argument("--out", help="manifest path (default: <pool dir>/run-manifest.json)")
+    s.set_defaults(func=cmd_manifest)
     return p
 
 

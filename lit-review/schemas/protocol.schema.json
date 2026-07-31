@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://local/lit-review/protocol.schema.json",
+  "title": "lit-review Stage-0 protocol",
+  "description": "The Phase-0 mini-protocol stored at pool.meta.protocol (see pool.schema.json). This file documents the FULL protocol shape, including the review-type / purpose / audience / claim-scope fields added by the quality-chain upgrade. litpool.py stores this object verbatim (cmd_init) and never validates it in code, so this schema is a contract, not a runtime gate. meta.protocol keeps additionalProperties:true for forward compatibility.",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "question": {"type": "string", "description": "the single focused research question"},
+    "sub_questions": {"type": "array", "items": {"type": "string"}, "description": "3-5 sub-questions"},
+    "concepts": {"type": "array", "items": {"type": "string"}, "description": "initial concept-matrix columns (Webster-Watson)"},
+    "inclusion": {"type": "array", "items": {"type": "string"}},
+    "exclusion": {"type": "array", "items": {"type": "string"}},
+    "preferred_sources": {"type": "array", "items": {"type": "string"}},
+    "time_window": {"type": "string"},
+    "language": {"type": "string"},
+    "budget": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "max_sources": {"type": "integer"},
+        "max_snowball_iterations": {"type": "integer"},
+        "max_queries": {"type": "integer"}
+      }
+    },
+    "mode": {"type": "string", "enum": ["quick", "standard", "deep"], "description": "effort/depth tier — scales snowball rounds, acquisition, extraction depth, budget"},
+
+    "review_type": {
+      "type": "string",
+      "enum": ["narrative_review", "scoping_review", "systematic_mapping", "decision_review", "state_of_the_art"],
+      "description": "methodological GENRE + purpose of the review (orthogonal to mode's effort tier). Determines report structure, allowed claim kinds, and the review-writer template. Declared in Stage 0 and echoed in the report header."
+    },
+    "purpose": {"type": "string", "description": "why this review is written, e.g. '为 eoopt 阶段 3 选择流形切向黑箱优化器'"},
+    "audience": {"type": "array", "items": {"type": "string"}, "description": "who the report is for, e.g. ['项目负责人','算法开发人员']"},
+    "expected_output": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "genre": {"type": "string", "description": "e.g. technical_decision_review, topic_survey"},
+        "language": {"type": "string", "description": "e.g. zh-CN"},
+        "target_length": {"type": ["integer", "string"], "description": "target chars/words"}
+      }
+    },
+    "claim_scope": {
+      "type": "object",
+      "description": "what kinds of claims the report may/‑may‑not make. Audited by review-auditor (genre + scope audit).",
+      "additionalProperties": true,
+      "properties": {
+        "allowed": {"type": "array", "items": {"type": "string"}, "description": "e.g. ['文献事实','项目观察','工程推断']"},
+        "disallowed": {"type": "array", "items": {"type": "string"}, "description": "e.g. ['未标注的领域完备性声明','无证据的最优性声明']"}
+      }
+    },
+    "decision_context": {
+      "type": "object",
+      "description": "decision_review only — the engineering decision the review supports",
+      "additionalProperties": true,
+      "properties": {
+        "system": {"type": "string"},
+        "phase": {"type": ["string", "integer"]},
+        "alternatives": {"type": "array", "items": {"type": "string"}, "description": "the candidate options being compared"}
+      }
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://local/evidence-extraction/evidence.schema.json",
+  "title": "evidence extraction sidecar (v2)",
+  "description": "One per included paper, written by a per-paper extraction sub-agent to <wd>/extract/<id>.json. Supersedes lit-review/schemas/extraction.schema.json (v1). The change from v1: each concept column now holds a LIST of evidence units (not one cell), and every unit carries claim_type / directness / scope / assumptions / limitations so downstream synthesis can calibrate claim strength and preserve conditions. CONTEXT FIREWALL: only these distilled fields ever leave the sub-agent — never full text; `quote` is a <=1-2 sentence grounding anchor, never a long passage. The orchestrator's `litpool.py ingest` reduces these sidecars into the pool (a compact projection) and emits evidence/evidence-ledger.jsonl. `evidence.py validate` is the authoritative fail-closed gate over this schema.",
+  "type": "object",
+  "required": ["schema_version", "id", "acquisition"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": 2},
+    "id": {"type": "string", "description": "pool citekey; the [@id] used in the review and the sidecar filename stem"},
+    "acquisition": {"type": "string", "enum": ["pending", "acquired", "failed", "abstract-only"]},
+    "acq_reason": {"type": "string", "description": "paywall / no-fulltext / ocr-failed when not acquired"},
+    "pdf_path": {"type": "string"},
+    "ocr_path": {"type": "string", "description": "path to the authoritative full text (structured markdown or OCR)"},
+    "source": {"type": "string", "description": "provenance of the full text, e.g. elsevier_xml / springer_html / *_pdf (see paper-fetch provider-catalog). Recorded for audit; not applied to the pool."},
+    "content_kind": {"type": "string", "enum": ["fulltext", "abstract_only", "metadata_only"], "description": "what paper-fetch actually returned"},
+    "summary": {"type": "string", "description": "full-text-grounded ~3-6 sentence digest: core contribution + relation to the research question / concept columns. Lets the controller grasp the whole paper, not just fragmented cells."},
+    "concepts": {
+      "type": "object",
+      "description": "concept column name -> LIST of evidence units. Only the protocol's fixed concept columns (cross-paper comparability). A paper not touching a column omits it or gives an empty list.",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["claim", "claim_type", "directness"],
+          "additionalProperties": false,
+          "properties": {
+            "evidence_id": {"type": "string", "description": "per-paper namespaced id E-<pool id>-NN (locally assigned; collision-free under parallel fan-out)"},
+            "claim": {"type": "string", "description": "what this paper asserts/finds on this concept"},
+            "claim_type": {
+              "type": "string",
+              "enum": ["theoretical", "empirical", "methodological", "benchmark", "case_study", "survey_statement", "author_opinion", "secondary_citation", "project_observation"],
+              "description": "kind of claim; secondary_citation/author_opinion/survey_statement may NOT solely support a strong synthesis claim (see review-auditor/strength rules)"
+            },
+            "evidence_type": {"type": "string", "description": "optional finer detail, e.g. complexity_result / ablation / proof"},
+            "directness": {
+              "type": "string",
+              "enum": ["direct", "partially_direct", "transfer", "analogy", "background_only"],
+              "description": "how directly this evidence answers the concept/sub-question; indirect evidence cannot alone justify a strong claim"
+            },
+            "setting": {
+              "type": "object",
+              "description": "the conditions under which the claim holds (problem class, manifold type, dimension, noise, constraints, ...)",
+              "additionalProperties": true
+            },
+            "assumptions": {"type": "array", "items": {"type": "string"}, "description": "REQUIRED non-empty for claim_type=theoretical"},
+            "limitations": {"type": "array", "items": {"type": "string"}, "description": "author-stated or evident scope limits; keep theoretical results' boundaries"},
+            "result": {
+              "type": "object",
+              "description": "quantitative result when applicable",
+              "additionalProperties": true,
+              "properties": {
+                "metric": {"type": "string"},
+                "value": {"type": "string"},
+                "comparison": {"type": "string", "description": "baseline compared against"}
+              }
+            },
+            "quote": {"type": "string", "description": "<=1-2 sentence VERBATIM grounding anchor from the full text — NEVER a long passage (firewall)"},
+            "locator": {"type": "string", "description": "§section / p.N / Theorem k — required for acquired units"},
+            "extractor_confidence": {"type": "number", "minimum": 0, "maximum": 1}
+          },
+          "if": {"properties": {"claim_type": {"const": "theoretical"}}},
+          "then": {"properties": {"assumptions": {"type": "array", "minItems": 1}}, "required": ["assumptions"]}
+        }
+      }
+    },
+    "emergent_findings": {
+      "type": "array",
+      "description": "important dimensions NOT in the protocol concept columns. The sub-agent does NOT add columns itself; it records candidates here for the controller to cluster and decide at the Stage-6 reflection.",
+      "items": {
+        "type": "object",
+        "required": ["candidate_concept", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "candidate_concept": {"type": "string"},
+          "importance": {"type": "number", "minimum": 0, "maximum": 1},
+          "reason": {"type": "string"},
+          "evidence_ids": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    }
+  }
+}

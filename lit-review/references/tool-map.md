@@ -47,7 +47,7 @@ uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" tag --pool "
 ## 阶段 4 · 获取全文（源码优先；仅 PDF 兜底才 OCR）
 **排序理由**：paper-fetch 对多数 publisher 返回**解析自 JATS/全文 XML 或全文 HTML（含浏览器渲染 DOM）的干净 Markdown**，保真度高于任何 PDF 抽取；解码/分栏/公式问题主要出在 **PDF 抽取**（PyMuPDF）。故能拿源码就用源码，PDF 才需 OCR 补救。仅 standard/deep 执行。
 
-> **扇出执行（上下文防火墙）**：长综述里下面 1–3 步 + 证据抽取**由每篇一个抽取子代理并行执行**（契约见 [extraction-subagent.md](extraction-subagent.md)），全文只进子代理上下文、写进 `<wd>/extract/<id>.json` sidecar；主控最后 `litpool.py ingest` 单写者归约。下面命令即子代理内部所用。
+> **扇出执行（委托 evidence-extraction · 上下文防火墙）**：长综述里下面 1–3 步 + v2 证据抽取**由每篇一个抽取子代理并行执行**（契约见 [`${HOME}/.claude/skills/evidence-extraction/references/extraction-subagent.md`](../../evidence-extraction/references/extraction-subagent.md)），全文只进子代理上下文、写进 `<wd>/extract/<id>.json`（v2 sidecar）；归约前主控跑 `evidence.py validate` 把关，再 `litpool.py ingest` 单写者归约并吐 `evidence/evidence-ledger.jsonl`。下面命令即子代理内部所用。
 
 1. **消歧 + 探可得性** — paper-fetch MCP：`mcp__paper-fetch__resolve_paper`（`query` 或 `title/authors/year`）；`mcp__paper-fetch__has_fulltext`（`query`）；多篇分诊 `mcp__paper-fetch__batch_check`（`queries`, `concurrency`）。
 2. **取结构化全文（首选）** — `mcp__paper-fetch__fetch_paper`（`query`=DOI/URL，`modes=['markdown']`，`save_markdown=true` 落 `ocr/`）。据返回的 **source/provenance 与 `content_kind`** 判定（source 命名见 `resource://paper-fetch/provider-catalog`）：
@@ -62,8 +62,27 @@ uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" tag --pool "
      结果落在 `<wd>/ocr/<id>/<id>.md`（+ `images/`）→ 权威全文（`<id>` 用池中 citekey）。需 `MINERU_API_KEY`（进程→注册表→`.env` 解析并注入子进程环境，绝不写进命令行/日志）。
    - **无 `MINERU_API_KEY` 或 PDF 下不到** → 退回 paper-fetch 的 PDF 兜底 Markdown / PDF 文本层（标质量、提示配置 key）；仍不行 → abstract-only（优雅降级）。
 
-登记：`litpool.py setpath --id <id> --status acquired|abstract-only|failed --pdf "<路径>" --ocr "<路径>"`（`--ocr` 仅第 3 步 OCR 时填）`[--reason paywall|no-fulltext|ocr-failed]`。
-收尾：`litpool.py unacquired --out "<wd>/unacquired.md"`。
+登记（小集内联时）：`litpool.py setpath --id <id> --status acquired|abstract-only|failed --pdf "<路径>" --ocr "<路径>"`（`--ocr` 仅第 3 步 OCR 时填）`[--reason paywall|no-fulltext|ocr-failed]`。
+归约（扇出后主控跑，fail-closed 闸序）：
+```powershell
+# 1) 校验 v2 sidecar（非零即停、别 ingest）
+uv run --no-project python "${HOME}/.claude/skills/evidence-extraction/scripts/evidence.py" validate --dir "<wd>/extract" --concepts "<协议概念列;分号>"
+# 2) 单写者归约：落 pool 紧凑投影 + 吐 evidence-ledger.jsonl
+uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" ingest --pool "<wd>/pool.json" --dir "<wd>/extract"
+# 3) 导矩阵（可加 --view evidence 出证据视图）+ 未获取清单
+uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" matrix --pool "<wd>/pool.json" --out "<wd>/matrix.md"
+uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" unacquired --pool "<wd>/pool.json" --out "<wd>/unacquired.md"
+```
+
+## 阶段 6–7 · 综合 / 写作 / 审计（质量链兄弟 skill）
+
+| 用途 | 复用对象 | 调用 |
+| --- | --- | --- |
+| 证据 → 论点账本 + 论证图 + dossier | **`literature-synthesis`** | 综合子代理写 `synthesis/{claim-ledger,argument-map}.json`；闸 `synth.py check --claims ... --ledger "<wd>/evidence/evidence-ledger.jsonl" --pool ... [--argmap ...]`；`synth.py dossier ...` 装配 `review-dossier.json`。脚本在 `${HOME}/.claude/skills/literature-synthesis/scripts/synth.py`。 |
+| dossier → 成稿 | **`review-writer`** | 写作子代理只读 `review-dossier.json` + `${HOME}/.claude/skills/review-writer/templates/<review_type>.md` → `drafts/review-v1.md`（带 `<!-- @claim -->` 标记）。 |
+| 草稿 → 审计裁决 + 干净成品 | **`review-auditor`** | `audit.py scan`（预览）；独立审计子代理写 `audit/claim-evidence-audit.json`；`audit.py gate --draft ... --claims ... --ledger ... --pool ... --subagent ...`（fail-closed）；过闸 `audit.py strip --draft ... --audit "<wd>/audit/audit.json" --out "<wd>/review.md"`。脚本在 `${HOME}/.claude/skills/review-auditor/scripts/audit.py`。 |
+
+> **独立性**：审计子代理由**主控另起**、全新上下文、只按路径拿 draft + dossier + 规则，**不继承写作者思维链**（路线图 §10.5）。
 
 ## 阶段 7 · 归档（仅 `--archive`；作为 skill 调用）
 | 用途 | 复用 skill | 调用 |
@@ -86,12 +105,13 @@ uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" tag --pool "
 | `tag` | 筛选与质量 | `--id`, `--relevance unscreened\|maybe\|included\|excluded`, `--quality high\|med\|low`, `--reason <一词>` |
 | `setpath` | 获取状态 + 路径 | `--id`, `--status pending\|acquired\|failed\|abstract-only`, `--pdf`, `--ocr`, `--reason` |
 | `setcell` | 填概念矩阵单元格 | `--id`, `--concept`, `--claim`, `--quote`, `--locator` |
-| `ingest` | **单写者归约**：把 `<wd>/extract/*.json` 抽取 sidecar 一次性落库（acquisition/路径/summary/单元格；key-merge、校验畸形、幂等）——Stage 4–5 扇出后由主控**跑一次** | `--dir`（默认 `<pool 目录>/extract`）、`--json`、`--strict` |
-| `matrix` | 导出概念矩阵(MD) | `--out` |
+| `ingest` | **单写者归约**：把 `<wd>/extract/*.json` sidecar 一次性落库——v2 证据单元列表**投影**成紧凑池单元格 + 吐 `evidence/evidence-ledger.jsonl`；v1 dict 单元格照旧兼容（key-merge、校验畸形、幂等） | `--dir`（默认 `<pool 目录>/extract`）、`--json`、`--strict` |
+| `matrix` | 导出概念矩阵(MD)；`--view evidence` 出逐证据单元视图（读 evidence-ledger） | `--out`, `--view default\|evidence` |
 | `readinglist` | 导出注释书目(MD) | `--out` |
 | `unacquired` | 导出"纳入但未获取"清单 + 原因 + 手动建议 | `--out` |
 | `check` | 核验综述每个 `[@id]` 命中 included 条目；`--require-fulltext` 追加要求其全文已获取（`acquisition=acquired`，非全文引用即失败）；有问题非零退出 | `--review <文件/`-`/内联>`；正式报告加 `--require-fulltext` |
 | `stats` | 计数 + 每子问题覆盖（GAP 标记） | — |
 | `list` | 列条目 | `--relevance`, `--acquisition` |
+| `manifest` | 写/更新 `run-manifest.json`（可观测性：mode/review_type/skill commit/工具可得性/gate 退出码/fallback） | `--init`, `--finalize`, `--json`, `--gate "name:code"`, `--fallback "text"` |
 
 引用写法约定：综述正文中的引用一律写作 `[@<id>]`（`check` 正则据此提取）。

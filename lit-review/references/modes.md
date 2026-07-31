@@ -6,11 +6,16 @@
 | --- | --- | --- | --- |
 | 走的阶段 | 0(轻)→1→2→6(短)→7 | 0→1→2→3→4→5→6→7 | 同 standard，且阶段 3/6 多轮至饱和 |
 | 滚雪球（阶段 3） | 跳过 | 1 轮 | 多轮，直到饱和或预算到顶 |
-| 全文获取（阶段 4） | 跳过（仅摘要级） | 每篇一个抽取子代理并行；源码优先、仅 PDF 才 OCR；主控 `ingest` 归约 | 同 standard |
-| 证据抽取（阶段 5） | 摘要级要点，不建完整矩阵 | 子代理内抽取 → sidecar → `ingest`：概念矩阵（原句+定位）+ 每篇 summary | 完整矩阵 + 更细维度 |
+| 全文获取（阶段 4，委托 evidence-extraction） | 跳过（仅摘要级） | 每篇一个抽取子代理并行；源码优先、仅 PDF 才 OCR | 同 standard |
+| 证据抽取（阶段 5） | 摘要级要点，不建账本 | 子代理抽 v2 证据单元（claim_type/directness/假设/局限） → `evidence.py validate` → `ingest` 吐 evidence-ledger | 同 standard，多证据/更细维度 |
+| 综合（阶段 6，委托 literature-synthesis） | 短综合，不建账本 | claim-ledger（强度校准 + 三通道分离）+ dossier；闸 `synth.py check` | + argument-map，多轮至饱和 |
+| 写作+审计（阶段 7，委托 review-writer/auditor） | 摘要级速览（明标非全文接地） | writer 从 dossier 写 → 独立审计 `audit.py gate` → strip 出干净 review.md | 同 standard，规模更大 |
 | 典型预算 | max_sources≈10, iterations=0, queries≈6 | max_sources≈25, iterations=1, queries≈12 | max_sources≈60+, iterations≥3, queries≈25+ |
-| 主产物 | 阅读清单 + 短综合（3–5 段） | 语料 + 概念矩阵 + 结构化综述 | 同 standard，规模更大 |
+| 主产物 | 阅读清单 + 短综合（3–5 段） | 语料 + 证据账本 + 论点账本 + dossier + **审计过的**综述 | 同 standard，规模更大 |
 | 兜底 | — | — | 需 PRISMA/meta 时把系统性综述交给 `deep-research` |
+
+## review_type 与 mode 正交
+`mode` 定**深浅**（工作量/滚雪球轮数/预算），`review_type` 定**体裁与目的**（decision_review / narrative / scoping / systematic_mapping / state_of_the_art）——两者阶段 0 分别定。同一 mode 下换 review_type，`review-writer` 选不同模板、报告结构与结论方式明显不同（decision 给带强度的推荐、scoping 只绘版图不排名）。
 
 ## 判档提示
 - 用户说"快速看看/有哪些代表作/先给我个清单" → **quick**。
