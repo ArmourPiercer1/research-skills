@@ -756,6 +756,33 @@ def cmd_manifest(args):
         m.setdefault("fallbacks_triggered", [])
     if args.json:
         _deep_merge(m, json.loads(read_maybe_stdin(args.json)))
+    if getattr(args, "import_snapshot", None):
+        # Turn a skill's preflight capability snapshot into a structured, sourced
+        # tool_availability entry. The agent must NOT hand-write true/false here;
+        # availability is imported from the actual preflight JSON (source=preflight).
+        ta = m.setdefault("tool_availability", {})
+        for spec in args.import_snapshot:
+            name, _, spath = spec.partition("=")
+            name, spath = name.strip(), spath.strip()
+            if not name or not spath:
+                continue
+            try:
+                with open(spath, "r", encoding="utf-8") as fh:
+                    snap = json.load(fh)
+            except (OSError, json.JSONDecodeError) as exc:
+                ta[name] = {"status": "error", "source": "preflight",
+                            "snapshot_path": spath, "error": str(exc)}
+                continue
+            ta[name] = {
+                "status": snap.get("status", "unknown"),
+                "available": snap.get("available"),
+                "degraded": snap.get("degraded"),
+                "source": "preflight",
+                "snapshot_path": spath,
+                "checked_at": snap.get("checked_at"),
+                "preflight_schema_version": snap.get("schema_version"),
+                "capabilities": snap.get("capabilities", {}),
+            }
     if args.gate:
         name, _, code = args.gate.partition(":")
         m.setdefault("gates", []).append(
@@ -910,10 +937,21 @@ def build_parser():
     s.add_argument("--init", action="store_true", help="create/seed the manifest at Stage 0")
     s.add_argument("--finalize", action="store_true", help="stamp finalized time at Stage 7")
     s.add_argument("--json", help="fields to merge (inline/file/-): models, tool_availability, ...")
+    s.add_argument("--import-snapshot", action="append", metavar="SKILL=PATH",
+                   help="import a preflight capability snapshot into tool_availability[SKILL] "
+                        "(source=preflight); repeatable")
     s.add_argument("--gate", help="record a gate result as 'name:exit_code'")
     s.add_argument("--fallback", help="record a fallback/degradation description")
     s.add_argument("--out", help="manifest path (default: <pool dir>/run-manifest.json)")
     s.set_defaults(func=cmd_manifest)
+
+    # --pool is accepted BEFORE or AFTER the subcommand. The top-level parser has
+    # it (default pool.json); each subparser also accepts it with a SUPPRESS
+    # default so a globally-given --pool is not clobbered. This makes every doc
+    # example that writes `litpool.py <subcommand> --pool ...` work.
+    for _sp in sub.choices.values():
+        _sp.add_argument("--pool", default=argparse.SUPPRESS,
+                         help="pool file (default: pool.json)")
     return p
 
 

@@ -1,12 +1,14 @@
 # mineru-ocr — 环境配置引导
 
-开工前先跑**确定性、只读**的自检（不调用 MinerU、不落盘）。用**你选定的 Python 解释器**跑（不依赖 uv；uv 用户可 `uv run --no-project python …` 作等价快捷方式）：
+> **本文档解释 `scripts/preflight.py` 的判断依据与人工配置步骤，不是 agent 可自行执行的替代检测流程。** 检测只走 preflight（见 [SKILL.md](SKILL.md) 的 *Mandatory preflight contract*）；本页是"preflight 报了缺口、该怎么补"的配置手册。
+
+开工前先跑**确定性、只读**的 preflight（不调用 MinerU、不落盘）：
 
 ```powershell
-python "${CLAUDE_SKILL_DIR}/check_env.py"   # 或 py -3.12 …，或任意解释器
+uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/preflight.py" --json-only
 ```
 
-它打印 ✓/✗/⚠ 清单 + 最后一行 JSON。按缺项补：`who: agent`（装 requests）可让 Claude 代做（**先问你**）；`who: user`（拿 token）照下面做。token 只报"在不在 + 掩码"。
+它输出结构化 JSON（`status / capabilities / runtime.resolved_command_prefix / blocking / needs_user / agent_can_offer`）。按缺项补：`who: agent`（装 requests）可让 Claude 代做（**先问你**）；`who: user`（拿 token）照下面做。token 只报 `{present, source}`，**无明文、无掩码**。
 
 ## Python
 

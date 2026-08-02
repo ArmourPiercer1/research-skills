@@ -4,6 +4,18 @@
 
 > 环境注记：`WebSearch`/`WebFetch` 可能被网关拦截；联网检索用 `mcp__deepseek_search__research`。学术检索主用 OpenAlex / Semantic Scholar / 引用图谱 MCP。
 
+## 阶段 -1 · 能力预检（preflight → capability snapshot）
+外部能力（WoS 检索 / MinerU OCR）开跑前，跑其 `scripts/preflight.py --json-only` 落快照——**唯一检测入口**，不自读 `.env`/环境变量/枚举 Python：
+```powershell
+# MinerU（standard/deep 都要，供 PDF 兜底 OCR）
+uv run --no-project python "${HOME}/.claude/skills/mineru-ocr/scripts/preflight.py" --json-only > "<wd>/preflight/mineru-ocr.json"
+# WoS（仅计划用 WoS 时；在你选定的 3.11/3.12 wos 解释器下跑）
+python "${HOME}/.claude/skills/wos-research/scripts/preflight.py" --json-only > "<wd>/preflight/wos-research.json"
+# 并入 run-manifest（source=preflight，禁手写 true/false）
+uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" manifest --pool "<wd>/pool.json" --import-snapshot "mineru-ocr=<wd>/preflight/mineru-ocr.json"
+```
+读快照 `status / capabilities / runtime.resolved_command_prefix` 决策：`available`→启用；`degraded`→按 `capabilities` 降级（wos 缺 SPECTER2 → `relevance.py --no-sem` BM25-only）；`unavailable`→预定 fallback + 记 `run-manifest.fallbacks_triggered`。**每种能力每 run 只预检一次**，抽取子代理复用同一快照、不重跑。
+
 ## 阶段 1 · 种子检索
 | 用途 | 工具 | 关键参数 |
 | --- | --- | --- |
@@ -55,12 +67,12 @@ uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" tag --pool "
    - 命中 **`*_pdf`**、或只 `abstract_only`/`metadata_only`、或失败 → 进第 3 步。判不清来源时以"是否拿到 `content_kind=fulltext` 结构化 Markdown"为准。
 3. **PDF 兜底 + OCR（唯一触发 OCR 的一档）**：
    - 下真 PDF：`mcp__scansci-pdf__scansci_pdf_download`（`identifier`=DOI/arXiv, `output_dir="<wd>/pdfs"`）；批量 `..._batch_download`；付费墙先 `..._vpnsci_set_school` + `..._vpnsci_login`，`use_vpnsci=true`。
-   - OCR（**`--output` 显式落到 `ocr/`**，别用默认的"落在 PDF 旁"）：
+   - OCR（**`--output` 显式落到 `ocr/`**，别用默认的"落在 PDF 旁"）——命令前缀取自阶段 -1 的 mineru 快照 `runtime.resolved_command_prefix`（有 uv 即下式）：
      ```powershell
      uv run --no-project --with requests python "${HOME}/.claude/skills/mineru-ocr/ocr.py" "<pdf 绝对路径>" --language <en|ch> --output "<wd>/ocr/<id>.md"
      ```
-     结果落在 `<wd>/ocr/<id>/<id>.md`（+ `images/`）→ 权威全文（`<id>` 用池中 citekey）。需 `MINERU_API_KEY`（进程→注册表→`.env` 解析并注入子进程环境，绝不写进命令行/日志）。
-   - **无 `MINERU_API_KEY` 或 PDF 下不到** → 退回 paper-fetch 的 PDF 兜底 Markdown / PDF 文本层（标质量、提示配置 key）；仍不行 → abstract-only（优雅降级）。
+     结果落在 `<wd>/ocr/<id>/<id>.md`（+ `images/`）→ 权威全文（`<id>` 用池中 citekey）。token 由 `ocr.py` 自行解析注入子进程环境，绝不写进命令行/日志。
+   - **OCR 能力看快照、不自探**：mineru 快照 `status=available`（`capabilities.ocr=true`）才 OCR；`status=unavailable`（缺 key/依赖，已由阶段 -1 preflight 判定）→ **不再探测 key**，走预定 fallback：paper-fetch 的 PDF 兜底 Markdown / PDF 文本层（标质量）→ 仍不行则 abstract-only（优雅降级），并记 `run-manifest.fallbacks_triggered`。
 
 登记（小集内联时）：`litpool.py setpath --id <id> --status acquired|abstract-only|failed --pdf "<路径>" --ocr "<路径>"`（`--ocr` 仅第 3 步 OCR 时填）`[--reason paywall|no-fulltext|ocr-failed]`。
 归约（扇出后主控跑，fail-closed 闸序）：
@@ -112,6 +124,6 @@ uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" unacquired -
 | `check` | 核验综述每个 `[@id]` 命中 included 条目；`--require-fulltext` 追加要求其全文已获取（`acquisition=acquired`，非全文引用即失败）；有问题非零退出 | `--review <文件/`-`/内联>`；正式报告加 `--require-fulltext` |
 | `stats` | 计数 + 每子问题覆盖（GAP 标记） | — |
 | `list` | 列条目 | `--relevance`, `--acquisition` |
-| `manifest` | 写/更新 `run-manifest.json`（可观测性：mode/review_type/skill commit/工具可得性/gate 退出码/fallback） | `--init`, `--finalize`, `--json`, `--gate "name:code"`, `--fallback "text"` |
+| `manifest` | 写/更新 `run-manifest.json`（可观测性：mode/review_type/skill commit/工具可得性/gate 退出码/fallback） | `--init`, `--finalize`, `--json`, `--import-snapshot "SKILL=PATH"`（导入 preflight 快照到 `tool_availability`）, `--gate "name:code"`, `--fallback "text"` |
 
 引用写法约定：综述正文中的引用一律写作 `[@<id>]`（`check` 正则据此提取）。

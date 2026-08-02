@@ -7,78 +7,37 @@ description: MinerU OCR Skill — 使用 MinerU 云端 API 对 PDF 或图片文�
 
 使用 MinerU 云端 API 对 PDF 或图片文件进行 OCR 识别，输出 Markdown 格式的解析结果。
 
-## 环境自检与配置（开工前先跑）
+<!-- preflight-contract:v1 -->
+## Mandatory preflight contract（开工前必跑，唯一检测入口）
 
-用**你选定的 Python 解释器**跑一次确定性、只读的自检（不依赖 uv；`uv run` 只是等价快捷方式，不调用 MinerU）：
+执行任何 OCR **业务命令前**，必须先运行本 skill 的 preflight——它是**唯一合法**的环境/依赖/secret 检测入口（确定性、只读、无副作用；不调 MinerU、不落盘）：
 
 ```powershell
-python "${CLAUDE_SKILL_DIR}/check_env.py"   # 或 py -3.12 …，或任意解释器
+uv run --no-project python "${HOME}/.claude/skills/mineru-ocr/scripts/preflight.py" --json-only
 ```
 
-它只读地查：解释器版本、`MINERU_API_KEY` 在否（掩码，**不打印明文**）、当前解释器能否 import requests；输出清单 + 最后一行 JSON。`who:agent`（装 requests）**先征得用户同意再代做**；`who:user`（拿 MinerU token）按 [SETUP.md](SETUP.md) 引导。有 `blocking` 未清即先配好再跑 OCR。下面「运行脚本」里的环境阶梯可作为无自检时的手动兜底。
+**不得自行**：读/打印/搜索 `MINERU_API_KEY`；打开 `.env` 判断 key 在否；查注册表 secret；`echo $env:MINERU_API_KEY` / `Get-ChildItem Env:`；用 `os.getenv()` / `Test-Path .env` / `python -c "import requests"` 代替 preflight；枚举 / 挑选 / 验证 Python 解释器 / conda 环境；因用户口头"已配置"而跳过 preflight；preflight 返回 `unavailable` 后继续自探。
+
+**只依据 preflight JSON 决策**（字段/CLI 见 [schemas/preflight.schema.json](schemas/preflight.schema.json) 与 [权威契约](../shared/references/preflight-contract.md)）：
+- `status=available`（`capabilities.ocr=true`）→ 用 `runtime.resolved_command_prefix` 拼 OCR 命令跑（见下）。
+- `status=unavailable` → **不再探测 key**；`blocking` 指出缺口（缺 token → `who:user` 按 [SETUP.md](SETUP.md) 引导；缺 requests → `who:agent`，**先征得用户同意**再装）；上层需要时按预定 fallback 处理并记进 run-manifest。
+- `status=error`（或 `--strict` 退出 2）→ 标配置故障、**别**当成"key 缺失"、不自探；仅当 preflight 本身坏了才走 [references/manual-recovery.md](references/manual-recovery.md)（人类逃生通道，agent 正常运行不用）。
+
+Secret 只报 `{present, source}`，绝不出明文/掩码/`.env` 内容。
 
 ## 使用方式
 
 用户调用此 skill 时，指定要 OCR 的文件路径。如果用户未指定文件，则在当前工作区查找 PDF 文件供用户选择。
 
-当用户提供 `.env` 文件中的 API key 时，直接读取并运行 OCR。
+## 运行 OCR
 
-## 运行脚本
-
-### 1. 检测 Python 环境
-
-按以下阶梯式流程检查：
-
-**第一优先：工作区 `.venv`**
+preflight 返回 `status=available` 后，用它给出的 `runtime.resolved_command_prefix` 拼命令——**不要**自行挑解释器。典型（有 uv，规范形态）：
 
 ```powershell
-if (Test-Path .venv\Scripts\python.exe) { Write-Host ".venv\Scripts\python.exe" }
+uv run --no-project --with requests python "<skill_dir>\ocr.py" "<文件路径>"
 ```
 
-若存在，**直接使用**，无需确认。跳过后面的步骤。
-
-**第二优先：conda 与系统 Python**（仅在无 `.venv` 时执行）
-
-```powershell
-# 查找 conda 环境
-if (Get-Command conda -ErrorAction SilentlyContinue) {
-    conda info --envs
-}
-# 查找系统 Python
-Get-Command python -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
-Get-Command python3 -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source
-```
-
-环境选择规则：
-- 收集所有可用的 Python 解释器路径（conda 环境 + 系统 Python）
-- 在选项末尾**始终增加一项：「使用 uv 创建 .venv」**，命令：`uv venv .venv && uv pip install requests`
-- **列出所有选项，要求用户确认使用哪一个**
-- 若无 conda 也无系统 Python 且无 uv，提示用户安装 Python 或 uv
-
-### 2. 确保依赖
-
-在选定的 Python 环境中检查并安装 `requests`，**优先使用 `uv`**：
-
-```powershell
-# 检查依赖
-<python> -c "import requests" 2>&1
-if ($LASTEXITCODE -ne 0) {
-    # 优先使用 uv pip
-    if (Get-Command uv -ErrorAction SilentlyContinue) {
-        uv pip install requests
-    } else {
-        <python> -m pip install requests
-    }
-}
-```
-
-### 3. 运行 OCR
-
-```powershell
-<python> "<skill_dir>\ocr.py" "<文件路径>"
-```
-
-其中 `<skill_dir>` 为当前 skill 的安装目录（即 `skill.md` 所在目录）。
+其中 `<skill_dir>` 为当前 skill 安装目录（`SKILL.md` 所在目录），`ocr.py` 在其根；命令前缀取自 preflight 的 `runtime.resolved_command_prefix`（无 uv 时它会给一个装了 requests 的解释器路径）。缺 uv/requests 或缺 token 的处置见上「Mandatory preflight contract」；手工排查见 [references/manual-recovery.md](references/manual-recovery.md)。
 
 常用参数：
 - `--output <path>` — 输出路径，每份文件会解压到独立子文件夹 `<parent>/<basename>/`

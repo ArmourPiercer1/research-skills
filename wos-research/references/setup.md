@@ -1,9 +1,11 @@
 # wos-research — 环境配置引导
 
-开工前先跑**确定性、只读**的自检脚本，再按它报的缺项照做。用**你选定的 Python 解释器**跑（不依赖 uv；用 uv 的话 `uv run --no-project python …` 只是等价快捷方式）：
+> **本文档解释 `scripts/preflight.py` 的判断依据与人工配置步骤，不是 agent 可自行执行的替代检测流程。** 检测只走 preflight（见 [SKILL.md](../SKILL.md) 的 *Mandatory preflight contract*）；本页是"preflight 报了缺口、该怎么补"的 who=user 配置手册。
+
+开工前先跑**确定性、只读**的 preflight，再按它报的缺项照做。用**你选定的 Python 解释器**跑（语义层需 3.11/3.12；用 uv 的话 `uv run --no-project python …` 只是等价启动器）：
 
 ```powershell
-python "${CLAUDE_SKILL_DIR}/scripts/check_env.py"   # 或 py -3.11 …，或某个 conda env 的 python.exe
+python "${CLAUDE_SKILL_DIR}/scripts/preflight.py" --json-only   # 或 py -3.11 …，或某个 conda env 的 python.exe
 ```
 
 它打印一份 ✓/✗/⚠ 清单和最后一行 JSON（含 `blocking / needs_user / agent_can_offer`）。下面按 JSON 里的 `id` 分节说明各项怎么补：标 `who: agent` 的（装包、置备模型）可以让 Claude 代做——它会**先征得你同意再执行**；标 `who: user` 的按下面步骤自己配。密钥全程只报"在不在 + 掩码"，绝不打印明文。

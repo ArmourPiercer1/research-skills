@@ -19,32 +19,32 @@ uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/wos_pool.py" <子命令>
 
 **接地铁律**：交付清单里每条引用写成 `[@id]`，且该 `id` 必须是池中 `relevance_score ≥ τ` 的真实 WoS 记录。阶段 6 由 `wos_pool.py check` 强制，孤儿引用即失败。池只装真实检索到的记录（带真实 UT/DOI），模型无法凭空造。
 
-## 环境自检与配置（开工前先跑）
+<!-- preflight-contract:v1 -->
+## Mandatory preflight contract（开工前必跑，唯一检测入口）
 
-用**你选定的 Python 解释器**跑一次确定性、只读的自检（不依赖 uv；`uv run` 只是等价快捷方式）：
+执行任何检索 / 打分 **业务命令前**，必须先运行本 skill 的 preflight——它是**唯一合法**的环境/依赖/模型/secret 检测入口（确定性、只读、无副作用）。用**你选定的 wos 解释器**跑（语义层 relevance.py 需 Python 3.11/3.12 + numpy + sentence-transformers，故 preflight 只在该解释器下才如实报语义层；`uv run --no-project python …` 是等价启动器，但会在 uv 临时解释器下把语义层报成未就绪）：
 
 ```powershell
-python "${CLAUDE_SKILL_DIR}/scripts/check_env.py"   # 或 py -3.12 …，或某个 conda env 的 python.exe
+python "${CLAUDE_SKILL_DIR}/scripts/preflight.py" --json-only   # 或 py -3.12 …，或某 conda env 的 python.exe
 ```
 
-它只读地查：解释器版本、`WOS_API_KEY` 是否可解析（只报在否+掩码，**绝不打印明文**）、当前解释器能否 import requests/numpy/sentence-transformers、SPECTER2 是否已置备；打印清单 + 最后一行 JSON（`blocking / needs_user / agent_can_offer`）。据 JSON 处置：`who:agent` 项（装包、`model_tool.py provision`）**先征得用户同意再代做**；`who:user` 项（拿 key、换 3.11/3.12 解释器）按 [references/setup.md](references/setup.md) 逐步引导用户。有 `blocking` 未清即停在此、先配好。下面「API key」与「首次部署」两节是其中两项的细则。
+**不得自行**：读/打印/搜索 `WOS_API_KEY`（或任何 key）；打开 `.env` 判断 key 在否；查注册表 secret；`echo $env:WOS_API_KEY` / `Get-ChildItem Env:`；用 `os.getenv()` / `Test-Path .env` / `python -c "import numpy"` 代替 preflight；枚举 / 挑选 / 验证 Python 解释器 / conda 环境；因用户口头"已配置"而跳过 preflight；preflight 返回 `unavailable` 后继续自探 secret / 依赖 / 解释器。
+
+**只依据 preflight JSON 决策**（字段/CLI 见 [schemas/preflight.schema.json](schemas/preflight.schema.json) 与 [权威契约](../shared/references/preflight-contract.md)）：
+- `status=available`（`capabilities.full_quality_loop=true`）→ 用 `runtime.resolved_command_prefix` 跑全流程（BM25+SPECTER2 委员会 + Q）。
+- `status=degraded`（`wos_search=true` 但 `specter2_scoring=false`）→ WoS 检索可跑；语义通道不就绪则 `relevance.py --no-sem` 降级为 BM25-only，并在报告注明降级；缺项按 `who` 处置（`who:agent` 装包/置备模型**先征得同意**、`who:user` 换 3.11/3.12 解释器按 [setup.md](references/setup.md) 配）。
+- `status=unavailable`（无 key → `wos_search=false`）→ **不再探测 key**；`blocking` 指出缺口，按 setup.md 配好再来。
+- `status=error`（或 `--strict` 退出 2）→ 标配置故障、别当"key 缺失"、不自探。
+
+Secret 只报 `{present, source}`，绝不出明文/掩码/`.env` 内容。
 
 ## API key（硬约束）
 
-`WOS_API_KEY` 解析顺序：进程 env → `<skill>/.env` → Windows 注册表 HKCU/HKLM Environment（解决 VS Code 早于 env 设置启动的会话看不到变量）。**绝不**出现在命令行/日志/报告。首次无 key 即停并提示去 Clarivate Developer Portal 申请。
+`WOS_API_KEY` 的**存在性由 preflight 判定**（解析顺序 进程 env → `<skill>/.env` → Windows 注册表 HKCU/HKLM）——调用方不自探。它**绝不**出现在命令行/日志/报告。preflight 报 `unavailable`（无 key）即停，按 [references/setup.md](references/setup.md#wos-api-key) 配好再来。
 
 ## 首次部署（每机一次）
 
-相关性打分（阶段 2/3）的语义通道需 SPECTER2 权重 `allenai/specter2_base`（~441MB）。**每台机器只需置备一次**：首次进入阶段 2 前，工作流自动跑一次 `model_tool.py provision` 把权重下到 HuggingFace 缓存（`~/.cache/huggingface`，每机一份、跨 cc-switch 重部署持久），之后所有运行直接复用、**使用时不再下载**；已置备则 `provision` 秒回空操作。
-
-```powershell
-# 状态查询（将加载哪条路径 / 是否已置备）
-uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/model_tool.py" where
-# 一次性置备（幂等；仅需 huggingface_hub，不必加载 torch；遵守 HF_ENDPOINT 镜像与代理）
-uv run --no-project --with huggingface_hub python "${CLAUDE_SKILL_DIR}/scripts/model_tool.py" provision
-```
-
-离线/内网机器，或想把模型放进可见的受控目录/共享盘，见 [references/deployment.md](references/deployment.md)（`provision --to <dir>` + `WOS_SPECTER_PATH`，或 `export` 到 `<skill>/models/`）。实在不便放模型，`relevance.py score/quality` 可加 `--no-sem` 降级为 BM25-only（质量下降）。
+相关性打分的语义通道需 SPECTER2 权重 `allenai/specter2_base`（~441MB）。是否就绪由 **preflight 的 `capabilities.specter2_scoring`** 报告——不必手工探测。未就绪且需要语义通道时，置备是 `who:agent` 动作（**先征得用户同意**）：`model_tool.py provision`（幂等，每机一次；之后运行时不再下载）。离线/内网机器、放进受控目录、`WOS_SPECTER_PATH`、或 `relevance.py --no-sem` 降级为 BM25 的细则，见 [references/setup.md](references/setup.md#specter2) 与 [references/deployment.md](references/deployment.md)。
 
 ## 模式
 

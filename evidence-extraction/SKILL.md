@@ -22,6 +22,7 @@ description: 把一篇已获取全文的论文，抽成结构化的证据账本�
 ## 接地铁律
 
 - **源码优先，PDF 才 OCR**：能拿结构化全文（XML/HTML）就用它、不 OCR；只有落到 PDF 才 OCR。
+- **OCR 能力由主控注入、子代理不自检**：PDF 兜底 OCR 认主控注入的 `mineru_capability`（阶段 -1 的 mineru preflight 快照：`status` + `runtime.resolved_command_prefix`）——子代理**不自跑 preflight、不探 `MINERU_API_KEY`、不读 `.env`、不枚举 Python**；缺 key 由注入的 `status=unavailable` 表达并走预定 fallback（结构化全文/PDF 文本层 → abstract-only）。
 - **诚实获取**：拿不到全文就如实标 `abstract-only|failed`，**绝不用摘要冒充全文**——这类条目 `concepts` 与 `summary` 留空。
 - **全文接地**：只从**已获取全文**抽证据；查无此据就留空该概念列、**不虚构**。
 - **只对协议既有概念列抽取**（保证跨篇同列可横读）；协议外维度写进 `emergent_findings`。

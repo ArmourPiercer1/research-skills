@@ -53,6 +53,7 @@ skill 里的自然语言规则可能因上下文压缩、子代理换弱模型�
 - **任一 gate 非零退出 → 停 + 结构化报告**（卡在哪、为什么、下一步），**绝不**带病续跑写作/发布。gate = `evidence.py validate` / `synth.py check` / `audit.py gate`（各自 fail-closed）。
 - **schema 校验失败不得续写**：sidecar/账本畸形先修，再往下。
 - **被迫降档须重标**：若因工具缺失只能降到 quick，**重标报告类型与标题**为"基于摘要的速览"，并记进 `run-manifest.fallbacks_triggered`——不静默降级。
+- **环境/secret 检测只走 preflight**：任何外部能力（WoS 检索、MinerU OCR）开跑前，用其 `scripts/preflight.py --json-only` 探测能力（见各 skill 的 *Mandatory preflight contract*）；**绝不**自行读 `.env` / 打印环境变量 / `Get-ChildItem Env:` / 枚举 conda·Python / import-test 依赖。缺能力按快照 `status` 走**预定 fallback** 并记 `run-manifest`，不自探、不静默。
 - 每个闸的退出码与每次降级都写进 `run-manifest.json`（`litpool.py manifest --gate/--fallback`），事后可归因 skill-vs-harness。
 
 ## 模式
@@ -90,15 +91,25 @@ skill 里的自然语言规则可能因上下文压缩、子代理换弱模型�
 
 在当前工作区建**一个共享的 `lit-review/` 目录**，其下**每个调研项目一个 `<主题短横线slug>/` 子目录**——本次调研的工作目录（下文 `<工作目录>`，tool-map 里记作 `<wd>`）即 `lit-review/<主题slug>/`。同一工作区多次调研并列为 `lit-review/{<slug_1>, <slug_2>, …, <slug_n>}/`，互不干扰。
 
-该目录内含 `pool.json`、`run-manifest.json`（可观测性）、`pdfs/`（下载的 PDF）、`ocr/`（结构化全文 + OCR 全文）、`extract/`（每篇 v2 证据 sidecar `<id>.json`）、`evidence/evidence-ledger.jsonl`（扁平证据账本）、`project-observations.json`（可选，项目观察）、`synthesis/`（claim-ledger / argument-map / review-dossier）、`drafts/`（review-v1/v2）、`audit/`（audit.json 等），及最终产物（`review.md`、`reading-list.md`、`unacquired.md`、`matrix.md`）——**下载内容与调研报告都落在这个项目子目录下**。后续所有 `litpool.py` 调用都用 `--pool "<工作目录>/pool.json"`；四个兄弟 skill 的脚本/子代理都读写**同一个** `<工作目录>`。用户要求归档时才在阶段 7 走 `--archive`。
+该目录内含 `pool.json`、`run-manifest.json`（可观测性）、`preflight/`（各 skill 能力快照 `<skill>.json`）、`pdfs/`（下载的 PDF）、`ocr/`（结构化全文 + OCR 全文）、`extract/`（每篇 v2 证据 sidecar `<id>.json`）、`evidence/evidence-ledger.jsonl`（扁平证据账本）、`project-observations.json`（可选，项目观察）、`synthesis/`（claim-ledger / argument-map / review-dossier）、`drafts/`（review-v1/v2）、`audit/`（audit.json 等），及最终产物（`review.md`、`reading-list.md`、`unacquired.md`、`matrix.md`）——**下载内容与调研报告都落在这个项目子目录下**。后续所有 `litpool.py` 调用都用 `--pool "<工作目录>/pool.json"`；四个兄弟 skill 的脚本/子代理都读写**同一个** `<工作目录>`。用户要求归档时才在阶段 7 走 `--archive`。
 
 ## 工作流（严格按阶段顺序；每阶段满足**完成判据**才前进，gate 失败即停并报告）
+
+### 阶段 -1 · 能力预检（Capability Preflight；紧接 Stage 0 建目录之后、任何检索/下载/OCR 之前）
+把"这台机器上哪些可选能力可用"一次性探清并写成结构化快照，供全程复用——**主控每种能力只预检一次**，下游子代理复用快照、不重复检查。
+- **建目录**：`mkdir <工作目录>/preflight`（`<工作目录>` = Stage 0 将 `init` 的 `lit-review/<slug>/`，可先建）。
+- **逐 skill 预检（唯一检测入口）**：对**本次计划启用**的可选能力各跑一次其 preflight，输出落快照：
+  - **mineru-ocr**（standard/deep 都要，供 PDF 兜底 OCR）：`uv run --no-project python "${HOME}/.claude/skills/mineru-ocr/scripts/preflight.py" --json-only > "<工作目录>/preflight/mineru-ocr.json"`
+  - **wos-research**（仅当计划用 WoS 强化检索）：在你选定的 wos 解释器下 `python "${HOME}/.claude/skills/wos-research/scripts/preflight.py" --json-only > "<工作目录>/preflight/wos-research.json"`
+- **据快照规划**（只读 JSON，不自探）：`status=available` → 正常启用；`degraded`（如 wos 缺 SPECTER2）→ 计划 BM25-only 降级；`unavailable`（如缺 MinerU key）→ 计划**预定 fallback**（结构化全文/PDF 文本层优先），并把该降级记进 `run-manifest.fallbacks_triggered`。`needs_user`/`agent_can_offer` 缺口按各 skill setup 引导（agent 代做先征同意）。
+- **并入 manifest**：Stage 0 建好 `run-manifest.json` 后，用 `litpool.py manifest --pool "<工作目录>/pool.json" --import-snapshot "<skill>=<工作目录>/preflight/<skill>.json"` 把每份快照并进 `tool_availability`（`source=preflight`，禁止手写 true/false）。
+- **完成判据**：计划启用的每种能力都有 `<工作目录>/preflight/<skill>.json`；其 `status/capabilities/runtime` 已并入 `run-manifest.tool_availability`；后续任何工具调用都据此快照决策。
 
 ### 阶段 0 · 立题与协议
 - 与用户把模糊主题澄清成：**聚焦问题 + 3–5 个子问题 + 概念（矩阵初始列）+ 纳入/排除标准 + 预算(max_sources / max_snowball_iterations / max_queries) + 模式**。可用 `mcp__deepseek_search__research` 快速摸清主题边界与术语。（装了 wos-research 时，可选做 **WoS 摸底 · 触点 A**：先征询再触发，见 [WoS 强化检索](#wos-boost)。）
 - **定综述类型（review_type）与用途**：与用户确认 `review_type`（decision_review / narrative / scoping / systematic_mapping / state_of_the_art）+ `purpose` + `audience` + `claim_scope{allowed, disallowed}`（+ decision_review 的 `decision_context{system, phase, alternatives}`）。字段见 [schemas/protocol.schema.json](schemas/protocol.schema.json)。**报告必须开篇声明**"报告类型 / 目的 / 受众 / 结论适用范围"——回答"为什么写、为谁写、用于什么决策"。
 - 把这份 mini-protocol 用 `litpool.py init --topic "..." --protocol-json '{...}'` 写入候选池（含 review_type 等；`litpool` 原样存任意协议 JSON）。
-- **建 run-manifest**：`litpool.py manifest --init --json '{"mode":"...","tool_availability":{...}}'` 写 `run-manifest.json`（记 mode/review_type/skill commit/工具可得性——事后可观测）。
+- **建 run-manifest**：`litpool.py manifest --pool "<工作目录>/pool.json" --init --json '{"mode":"...","tool_availability":{"mineru-ocr":{"status":"unknown"},"wos-research":{"status":"unknown"}}}'` 写 `run-manifest.json`（记 mode/review_type/skill commit；工具可得性**初值 `unknown`、不猜**）。随即把阶段 -1 的能力快照并入：`litpool.py manifest --pool "<工作目录>/pool.json" --import-snapshot "mineru-ocr=<工作目录>/preflight/mineru-ocr.json"`（计划用 WoS 时再加 `--import-snapshot "wos-research=<工作目录>/preflight/wos-research.json"`）——`tool_availability` 全部来自 preflight（`source=preflight`），不手写 true/false。
 - **Gate（standard/deep）**：把协议（含 review_type + claim_scope）回显给用户，确认范围后再检索。
 - **完成判据**：`pool.json` 已建，协议含 聚焦问题 + ≥3 子问题 + ≥2 概念列 + 纳入标准 + 预算 + **review_type + claim_scope**；`run-manifest.json` 已建。
 
@@ -122,7 +133,7 @@ skill 里的自然语言规则可能因上下文压缩、子代理换弱模型�
 
 ### 阶段 4 · 获取全文（委托 `evidence-extraction`；每篇一个子代理并行；上下文防火墙；quick 跳过）
 对**最终 included 集**逐篇拿高保真全文——**长综述不能由主控内联读全文**（N 篇全文塞进主控 → 爆炸）。改为**每篇一个抽取子代理**，隔离全文阅读。契约由 `evidence-extraction` 提供。
-- **扇出判据（standard/deep）**：included ≳5 篇 → 对**每篇** included 按 [`${HOME}/.claude/skills/evidence-extraction/references/extraction-subagent.md`](../evidence-extraction/references/extraction-subagent.md) 起一个子代理（Task/Agent 工具），**并发上限 4–6**；≤4 篇的小集可内联。**quick 整档跳过**阶段 4–5。
+- **扇出判据（standard/deep）**：included ≳5 篇 → 对**每篇** included 按 [`${HOME}/.claude/skills/evidence-extraction/references/extraction-subagent.md`](../evidence-extraction/references/extraction-subagent.md) 起一个子代理（Task/Agent 工具），**并发上限 4–6**；≤4 篇的小集可内联。**quick 整档跳过**阶段 4–5。起子代理时**注入 mineru 能力快照**（阶段 -1 的 `<工作目录>/preflight/mineru-ocr.json` 的 `status` + `runtime.resolved_command_prefix`）——子代理据此决定 OCR 命令与 fallback，**不自跑 preflight、不自探 key**（缺 key 由主控注入的 `status=unavailable` 表达）。
 - **每个子代理在自己上下文内**跑源码优先阶梯（XML/HTML 直采不 OCR；仅 PDF 兜底才 mineru），全文落 `<工作目录>/ocr/`、`<工作目录>/pdfs/<id>/`；把获取状态/路径 + **逐概念多条 v2 证据单元**（`{claim, claim_type, directness, assumptions, limitations, quote(≤1–2句), locator}`）+ 全文级 `summary` + `emergent_findings` 写进 v2 sidecar `<工作目录>/extract/<id>.json`；**只回主控一行**——主控**从不**收到全文/长引文。
 - **上下文防火墙**：主控峰值 = 元数据候选池 + 概念矩阵（claim/locator）+ 每篇 summary（都 compact），**从不累加 Σ 全文**；证据账本渲染只到 claim/directness、`ingest` 只回摘要 → 全文与长引文全程不进主控。
 - **完成判据**（不变）：每个 included 要么 acquired（全文，源码优先；PDF 档带 OCR），要么 abstract-only/failed——归约后由 `unacquired.md` 收口（仅摘要/未获取者不可作报告引用、只作覆盖局限）。

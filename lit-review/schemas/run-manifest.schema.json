@@ -32,13 +32,25 @@
     },
     "tool_availability": {
       "type": "object",
-      "description": "which acquisition/search tools the agent actually observed as usable this run",
-      "additionalProperties": true,
-      "properties": {
-        "wos": {"type": "boolean"},
-        "paper_fetch": {"type": "boolean"},
-        "scansci": {"type": "boolean"},
-        "mineru": {"type": "boolean"}
+      "description": "per-skill capability status. Values are imported from an actual preflight snapshot via `litpool.py manifest --import-snapshot`, seeded to {\"status\":\"unknown\"} at Stage 0; the agent must NOT hand-write true/false. Legacy boolean values tolerated for back-compat.",
+      "additionalProperties": {
+        "oneOf": [
+          {"type": "boolean"},
+          {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "status": {"type": "string", "enum": ["unknown", "available", "degraded", "unavailable", "error"]},
+              "available": {"type": ["boolean", "null"]},
+              "degraded": {"type": ["boolean", "null"]},
+              "source": {"type": "string", "description": "preflight | unknown"},
+              "snapshot_path": {"type": "string"},
+              "checked_at": {"type": ["string", "null"]},
+              "preflight_schema_version": {"type": ["integer", "null"]},
+              "capabilities": {"type": "object", "additionalProperties": {"type": "boolean"}}
+            }
+          }
+        ]
       }
     },
     "gates": {
