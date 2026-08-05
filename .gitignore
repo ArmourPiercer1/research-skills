@@ -28,7 +28,11 @@ Thumbs.db
 .image-tools/
 .baoyu-skills/
 .codex/
-.claude/
+
+# ---- Local Claude Code state (settings, worktrees, caches) ----
+# ...but DO track the project skills we ship under .claude/skills/
+.claude/*
+!.claude/skills/
 
 # ---- scansci-pdf runtime browser cache (not source code) ----
 BrowserMetrics-spare.pma
@@ -47,8 +51,8 @@ live-downloads/
 failures/
 
 # ---- wos-research: reference clone of upstream asreview repo ----
-# (vendored code already lives in wos-research/scripts/asreview_compat/)
-wos-research/references/asreview/
+# (vendored code already lives in .claude/skills/wos-research/scripts/asreview_compat/)
+.claude/skills/wos-research/references/asreview/
 
 # The bundled SPECTER2 model is large (~440MB) and machine-portable, not source.
 # Keep the folder (via this file) but ignore the weights.
@@ -70,3 +74,6 @@ __pycache__/
 
 # documents
 /docs/
+
+# 不必要的参考资料
+.claude/skills/wos-research/references/papers

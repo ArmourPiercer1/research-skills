@@ -81,14 +81,22 @@
 
 ```
 research-skills/
-├─ lit-review/          自研 · 综述编排        SKILL.md + scripts/litpool.py + schemas + templates + references
-├─ wos-research/        自研 · WoS 迭代检索    SKILL.md + scripts/{wos_pool,wos_search,relevance,model_tool,…}.py + …
-├─ literature-ingest/   自研 · 入库 Zotero      SKILL.md + scripts/import_pdf.py + schemas + templates
-├─ mineru-ocr/          自研 · 云端 OCR         SKILL.md + ocr.py（MinerU v4 API）+ 示例 PDF/输出
-├─ paper-fetch-skill/   subtree ← pf-fork/main       全文获取 skill + paper_fetch 包 + MCP 服务
-├─ scansci-pdf/         subtree ← scansci-fork/master 下载 skill + scansci_pdf 包 + MCP 服务
+├─ .claude/skills/          ← 自研 skill（既是 cc-switch 个人 skill，也是本工作区的项目 skill）
+│  ├─ lit-review/           自研 · 综述编排        SKILL.md + scripts/litpool.py + schemas + templates + references
+│  ├─ wos-research/         自研 · WoS 迭代检索    SKILL.md + scripts/{wos_pool,wos_search,relevance,model_tool,…}.py + …
+│  ├─ literature-ingest/    自研 · 入库 Zotero      SKILL.md + scripts/import_pdf.py + schemas + templates
+│  ├─ mineru-ocr/           自研 · 云端 OCR         SKILL.md + ocr.py（MinerU v4 API）+ 示例 PDF/输出
+│  ├─ evidence-extraction/  自研 · 证据抽取        ┐
+│  ├─ literature-synthesis/ 自研 · 论证综合        │ lit-review 的证据链质量子 skill
+│  ├─ review-writer/        自研 · 成稿写作        │（各含 SKILL.md + scripts + references/templates）
+│  ├─ review-auditor/       自研 · 独立审计        ┘
+│  └─ shared/               跨 skill 权威副本（preflight 契约文本 + schema；无 SKILL.md，非 skill）
+├─ paper-fetch-skill/       subtree ← pf-fork/main        全文获取 skill + paper_fetch 包 + MCP 服务
+├─ scansci-pdf/             subtree ← scansci-fork/master 下载 skill + scansci_pdf 包 + MCP 服务
 ├─ scripts/
-│  └─ pull-upstream.ps1  同步两个 subtree 并归一化仓库布局（见下）
+│  ├─ pull-upstream.ps1     同步两个 subtree 并归一化仓库布局（见下）
+│  └─ lint-preflight-contract.py  强制统一 preflight 契约（扫描 .claude/skills/ 下各 skill）
+├─ benchmarks/              preflight 行为规格
 ├─ .gitignore
 └─ README.md
 ```
@@ -101,10 +109,27 @@ research-skills/
 
 cc-switch 把本仓库注册为一个 skill 源，同步时**递归扫描仓库里所有名为 `SKILL.md` 的文件**，并把每个部署到 `~/.claude/skills/<该 SKILL.md 所在文件夹的 basename>/`。也就是说——**部署后的 skill 文件夹名 = SKILL.md 直接父文件夹的名字**，而非 frontmatter 里的 `name`。因此本仓库遵循一条布局约定，让二者始终一致：
 
-- **自研 skill**：`<skill-name>/SKILL.md`（如 `lit-review/SKILL.md` → 部署为 `lit-review`）。
-- **subtree skill**：`<skill-name>/skills/<skill-name>/SKILL.md`（如 `scansci-pdf/skills/scansci-pdf/SKILL.md` → 部署为 `scansci-pdf`）。上游把 skill 放在 `scansci-pdf/skill/SKILL.md`，会被部署成一个叫 `skill` 的 skill——所以本仓库刻意把它挪到 `skills/scansci-pdf/` 下。
+- **自研 skill**：`.claude/skills/<skill-name>/SKILL.md`（如 `.claude/skills/lit-review/SKILL.md` → 部署为 `lit-review`）。递归扫描照样命中；部署目录 = SKILL.md 直接父文件夹 basename = `<skill-name>`，与迁进 `.claude/skills/` 之前完全一致。
+- **subtree skill**：`<skill-name>/skills/<skill-name>/SKILL.md`（仍在仓库根，如 `scansci-pdf/skills/scansci-pdf/SKILL.md` → 部署为 `scansci-pdf`）。上游把 skill 放在 `scansci-pdf/skill/SKILL.md`，会被部署成一个叫 `skill` 的 skill——所以本仓库刻意把它挪到 `skills/scansci-pdf/` 下。
 
 两个 subtree skill 的 **MCP 服务**（`paper-fetch`、`scansci-pdf`）是另行手工注册在 `~/.claude.json` 里的，**不由 cc-switch 管理**。
+
+> `.gitignore` 用 `.claude/*` + `!.claude/skills/` 精确放行：`.claude/skills/**` 被跟踪/推送（cc-switch 才扫得到），`.claude/` 下其余本地态（settings、worktrees、缓存）仍被忽略。
+
+> **Windows 长路径**：迁进 `.claude/skills/` 让路径整体加深约 15 字符，`wos-research/references/papers/` 里打包的 ASReview 论文 OCR（长文件夹名 + 64 字符 SHA256 图片名）个别路径因此越过 260 字符 `MAX_PATH`，`git add` 会报 `Filename too long`。仓库已在本机设 `git config core.longpaths true` 解决；**该设置存于本地 `.git/config`、不随 clone/push 携带**——在 Windows 上把本仓库克隆到较深目录时需再设一次（或斟酌这份 OCR 参考件是否仍要入库）。
+
+---
+
+## 项目 skills（本地测试）
+
+因为自研 skill 现在就位于仓库内的 `.claude/skills/<name>/`，在本工作区打开 Claude Code 时它们**同时**被识别为**项目 skill**——无需 push、无需 cc-switch 同步。这带来两个测试上的便利：
+
+- **项目 skill 遮蔽同名个人 skill**：本工作区里 `/lit-review` 等命中的是仓库源码副本，而非 `~/.claude/skills/` 下 cc-switch 部署的旧副本；改完即测。
+- **`${CLAUDE_SKILL_DIR}` 解析到仓库副本**：各 skill 引用自身脚本一律用 `${CLAUDE_SKILL_DIR}/scripts/...`，项目模式下它指向 `.claude/skills/<name>/`，跑的就是当前源码。
+
+一处边界要知道：**跨 skill 调用**（如 `lit-review` 起 `wos-research` / `mineru-ocr` 的脚本或子代理）用的是硬编码的 `${HOME}/.claude/skills/<sibling>/...`，仍命中 **cc-switch 已部署副本**。所以单 skill 测试跑仓库源码，但全链路编排测试里的**兄弟 skill 仍是已部署版本**——要让兄弟也更新，push 后让 cc-switch 重新同步即可。
+
+> 发现时机：项目 skill 在**会话启动时**加载。迁移后请**重开一个会话**（或重载窗口），`/` 列表里才会出现仓库副本。
 
 ---
 

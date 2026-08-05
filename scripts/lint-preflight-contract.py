@@ -32,6 +32,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
+SKILLS_ROOT = REPO / ".claude" / "skills"
 
 EXTERNAL_API_SKILLS = ["wos-research", "mineru-ocr"]
 # skills whose authored docs must not instruct the agent to probe secrets/env
@@ -40,7 +41,7 @@ SKILLS_TO_SCAN = EXTERNAL_API_SKILLS + [
     "review-writer", "review-auditor", "literature-ingest",
 ]
 
-CANONICAL_SCHEMA = REPO / "shared" / "schemas" / "preflight.schema.json"
+CANONICAL_SCHEMA = SKILLS_ROOT / "shared" / "schemas" / "preflight.schema.json"
 CONTRACT_MARKER = "preflight-contract:v1"
 
 # basenames that are human config/recovery guides (allowed to discuss secrets)
@@ -125,7 +126,7 @@ def main(argv=None):
 
     # 1-3. per external-API skill: preflight.py, marker, schema parity
     for skill in EXTERNAL_API_SKILLS:
-        sd = REPO / skill
+        sd = SKILLS_ROOT / skill
         pf = sd / "scripts" / "preflight.py"
         if not pf.exists():
             failures.append("{}: missing scripts/preflight.py".format(skill))
@@ -150,7 +151,7 @@ def main(argv=None):
     # 4. no probing instructions in authored docs
     scanned = 0
     for skill in SKILLS_TO_SCAN:
-        for doc in _doc_files(REPO / skill):
+        for doc in _doc_files(SKILLS_ROOT / skill):
             scanned += 1
             lines = doc.read_text(encoding="utf-8").splitlines()
             for ln in _strip_contract_region(lines):
