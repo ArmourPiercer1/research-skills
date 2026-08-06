@@ -1,0 +1,23 @@
+{
+  "benchmark": "ued-autocenter-v2",
+  "description": "A/B 自动指标预期（计划文档 §8.2）。A 组 = baseline-current.md（升级前管线固化产物）；B 组 = external_fastpath 管线重生成产物。`target` 是 B 组应达到的自动指标；`baseline_violations` 记录 A 组已知缺陷（对照 known-readability-errors.json R1–R12）。判定来源列给出跑法。",
+  "indicators": [
+    {"key": "schema_terms", "target": 0, "baseline_value": "多个", "judge_from": "readability.py surface --review（S1 黑名单）", "note": "内部 schema 术语（claim_id/dossier/warrant/reader_question/citation_budget/message-map/text-plan 等）零残留"},
+    {"key": "heading_skips", "target": 0, "baseline_value": "低", "judge_from": "readability.py surface（S4）", "note": "标题树无跳级"},
+    {"key": "wide_tables", "target": 0, "baseline_value": "8 列（未拆）", "judge_from": "readability.py surface / gate 的 wide-table（S5）", "note": "dossier criteria=5 → 3 固定+5 判据=8 列 >6，B 组必须拆 简表+附录 B"},
+    {"key": "summary_conclusions", "target": "3-5", "baseline_value": "摘要=全文压缩（R1）", "judge_from": "人类计数 或 global-logic-reviewer per_section", "note": "决策摘要核心发现 3–5 条，非正文压缩"},
+    {"key": "repeated_conclusion_high", "target": 0, "baseline_value": "多处（R11）", "judge_from": "readability 语义子代理（repeated-conclusion）", "note": "GP-BO 选型结论只在决策摘要 + 一处证据综合出现"},
+    {"key": "repeated_axis_high", "target": 0, "baseline_value": "双轴遍历（R4）", "judge_from": "readability 语义子代理（repeated-axis）", "note": "只保留一条主组织轴线；第二轴线只在比较表"},
+    {"key": "factual_gate", "target": "pass", "baseline_value": "pass", "judge_from": "audit.py gate → audit/audit.json", "note": "编辑建议层不得引入事实漂移"},
+    {"key": "readability_gate", "target": "pass", "baseline_value": "fail（R1/R2/R3/R6/R9/R10 等）", "judge_from": "readability.py gate → audit/readability-audit.json", "note": "B 组零 high"},
+    {"key": "surface_check", "target": "pass", "baseline_value": "未跑", "judge_from": "readability.py surface → audit/surface-check.json", "note": "发布面干净（fastpath 必跑）"},
+    {"key": "prose_issues_accepted", "target": "<=20", "baseline_value": "N/A", "judge_from": "writing/edit-log.json（prose-review 采纳数）", "note": "句级建议采纳 ≤20，且 citations/strength preserved"},
+    {"key": "global_issues_accepted", "target": "<=5", "baseline_value": "N/A", "judge_from": "writing/edit-log.json（global-edit-plan 采纳数）", "note": "全局建议采纳 ≤5"},
+    {"key": "strength_drift", "target": 0, "baseline_value": "N/A", "judge_from": "readability.py gate --baseline（marker-set-changed / channel-label-dropped）", "note": "v1→v2 强度/通道标签零漂移"},
+    {"key": "citation_mismatch", "target": 0, "baseline_value": "N/A", "judge_from": "audit.py gate（orphan_citations / non_fulltext_core_citations）+ readability.py gate --baseline（citation-lost）", "note": "引用零错配零丢失"}
+  ],
+  "gate_expectation": {
+    "baseline_current_md": "readability gate FAIL（高段 + missing-comparison-table + unacquired-ids-in-main-text）；surface 不拦它（负样本的失效模式是密度/结构 R1–R12，非内部术语泄漏——surface 查的是机器机制泄漏这一独立维度）",
+    "fastpath_product": "双闸 PASS + surface PASS + 自动指标全达标"
+  }
+}

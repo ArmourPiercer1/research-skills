@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://local/prose-editor/edit-log.schema.json",
+  "title": "edit log",
+  "description": "Adoption log at <wd>/writing/edit-log.json (Fast Track). Written by review-writer's constrained REVISE sub-agent: which prose-review / global-edit-plan suggestions were actually adopted, with the same citations/strength preservation fields as revision-log entries (for A/B adoption-rate stats). NOT part of combined-violations.json and NOT required by plan.py revlog — the dual gates remain the only hard gates.",
+  "type": "object",
+  "required": ["entries"],
+  "additionalProperties": true,
+  "properties": {
+    "source": {"type": "string", "enum": ["prose-review", "global-edit-plan", "manual"], "description": "which advisory layer each entry came from"},
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "issue_id", "action", "citations_preserved", "strength_preserved"],
+        "additionalProperties": true,
+        "properties": {
+          "id": {"type": "string", "description": "unique entry id, e.g. E-01"},
+          "issue_id": {"type": "string", "description": "the prose-review sentence_issues[].id or global-edit-plan global_issues[].id being addressed"},
+          "action": {"type": "string", "enum": ["applied", "partially-applied", "rejected"], "description": "rejected entries keep the audit trail of what the writer chose NOT to adopt"},
+          "location": {"type": "string"},
+          "citations_preserved": {"type": "boolean"},
+          "strength_preserved": {"type": "boolean"}
+        }
+      }
+    }
+  }
+}

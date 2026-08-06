@@ -39,11 +39,18 @@ uv run --no-project python "${HOME}/.claude/skills/review-writer/scripts/plan.py
 
 ### 2. DRAFT — 严格照 text-plan 写 `drafts/review-v1.md`
 
-只据 `review-dossier.json` + `text-plan.json` + 模板成稿：每段以其 `topic_sentence` 起句、只完成其 `role` 一件事、引用不超 `citation_budget`；一条 claim 可写成多句、不得为"简洁"合并语义不同的 claim；限定条件不得删。保留下面三条硬约定。
+**两步（Fast Track 摘要后置，均在 v1 内完成）**：
+
+1. **先写正文**：只据 `review-dossier.json` + `text-plan.json` + 模板成稿——每段以其 `topic_sentence` 起句、只完成其 `role` 一件事、引用不超 `citation_budget`；一条 claim 可写成多句、不得为"简洁"合并语义不同的 claim；限定条件不得删。保留下面三条硬约定。
+2. **再写决策摘要**（§0）：正文完成后，**依据最终正文压缩**写摘要（不是 message-map 字段机械拼接）；每条结论须可定位至正文某处，claim 绑定来自 message-map。
+
+> **为什么必须 v1 内两步**：`readability.py scan_protection`（v2 轮 `--baseline`）不允许 v1→v2 增删 `@claim` 标记集。摘要结论若拖到 v2 才加/删，会触发 `marker-set-changed` 拦停。摘要措辞可在 revise 轮重写，但每条 takeaway 的 **claim 绑定必须保持不变**。
 
 ### 3. REVISE — 只按 violation 改一次 → `drafts/review-v2.md`
 
 两审计（事实 review-auditor ∥ 可读性 readability-auditor）产出后，主控用 `plan.py combine` 合成 `writing/combined-violations.json`；据它**受约束修订**（分段/拆句/调序/加导航句/移机器清单进附录/生成 dossier 已定义的表——**禁**新增 claim、改 strength、删 uncertainty、替换引用、改数字），并写 `writing/revision-log.json`（每 violation 记 action + `citations_preserved`/`strength_preserved`）。`plan.py revlog` 校验：每 high violation 已处理、每笔编辑保引用与强度。**不做无约束自改。**
+
+**Fast Track 编辑建议（可选采纳，非闸）**：当 `protocol.writing_pipeline.readability_pipeline == "external_fastpath"`（或 writer-config 的 `readability_pipeline: external_fastpath`）时，主控在双审计后、本修订前，会先起 global-logic-reviewer（跨节）与 prose-editor（句级）两个只读诊断角色，产出 `writing/global-edit-plan.json` 与 `writing/prose-review.json`。本模式**按 critical→important→minor 优先级选择性采纳**（最多 ~5 全局 + ~20 句级），采纳记录写 `writing/edit-log.json`（`citations_preserved`/`strength_preserved` 与 revision-log 对齐，供 A/B 统计采纳率）；**编辑建议不进 `combined-violations.json`、不进 `revision-log` 必填项**——双闸通过是硬要求，编辑建议是锦上添花，冲突时放弃建议、不绕过闸。摘要措辞按最终正文重写，绑定不变（见上）。
 
 ## 按 review_type 选模板
 

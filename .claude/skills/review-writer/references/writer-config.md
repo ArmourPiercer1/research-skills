@@ -22,6 +22,13 @@ include:
   - implementation_recommendations
 exclude:
   - long_per_paper_summaries          # 综合成文，不逐篇罗列
+readability_pipeline: external_fastpath   # default / external_fastpath（Fast Track 试验，见下文）
+external_fastpath:                    # 仅 readability_pipeline=external_fastpath 时生效
+  logic_reviewer: academic-writing-agents  # 跨节逻辑诊断来源（MIT）
+  prose_method: sciwrite                  # 句级散文诊断来源（CC BY 4.0，见 prose-editor/references/attribution.md）
+  max_global_issues: 5                    # 全局问题上限 3–5
+  max_prose_issues: 20                    # 句级问题上限
+  regenerate_summary_after_edit: true     # 正文与编辑完成后重写摘要（摘要后置）
 ```
 
 ## 用法要点
@@ -31,4 +38,5 @@ exclude:
 - **evidence_strength_labels**：正文里把 `strong/moderate/tentative/speculative` 显式落到措辞——strong 可直陈、moderate 用"多数证据表明"、tentative 用"初步/可能"、speculative 明标"待验证假设"。
 - **引用密度**：引用紧邻其支持的最小论断，一个引用簇不跨多个不同 claim，>4 篇共同支持时正文只留代表性来源、完整集合在 claim ledger（§6.10）；每段引用簇数受 text-plan 的 `citation_budget` 约束。
 - **exclude.long_per_paper_summaries**：写作是**逐概念横读**综合，不是逐篇摘要罗列（Webster–Watson 概念中心原则）。
+- **readability_pipeline=external_fastpath（Fast Track 试验）**：Stage 7 在双审计之后、受约束修订之前，额外起两个**只读诊断角色**——global-logic-reviewer（跨节逻辑，输出 `writing/global-edit-plan.json`）与 prose-editor（句级五道 pass，输出 `writing/prose-review.json`）。**它们是编辑建议、不是闸**：不进 `combined-violations.json`、不进 `revision-log` 必填项；双闸（事实+可读性）与 strip 绑定不变。writer 在受约束修订时按 critical→important→minor 优先级采纳；`regenerate_summary_after_edit: true` 时摘要按最终正文重写（**保持每条 takeaway 的 claim 绑定不变**——`scan_protection` 的 marker-set-changed 会拦增删摘要结论）。协议里的 `writing_pipeline` 是跨 skill 判定开关；本配置是其叙述镜像，二者保持一致。
 - 换写作模型时配置不变 → 事实与推荐不应漂移；漂移即说明写作越界（应由 review-auditor 抓到）。

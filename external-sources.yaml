@@ -1,0 +1,25 @@
+# external-sources — 可读性升级（Fast Track）外部方法源清单
+
+记录本仓库"只借角色与方法"的第三方写作方法源。全部 checkout 在 `references/agent-skill-reference-sources/`（该目录被 `.gitignore` 的 `/references/` 兜住，不进 cc-switch 递归扫描、不进 git 树——仓库内只保留改写后的合同版文档与归因）。
+
+**使用规则**（计划文档 §2/§11）：不直接安装、不全局注册为 skill、不做流程 owner；由 `lit-review` Stage 7 通过**显式子代理调用**（绝对路径读 method 文档 / 仓库内改写合同）临时接入，A/B 验证后再固化为仓库内 adapter。双闸（事实+可读性）是唯一 fail-closed 闸，这些源只提供编辑建议层。
+
+| name | url | commit | license | use |
+|---|---|---|---|---|
+| sciwrite | https://github.com/labarba/sciwrite | 64b128b | CC-BY-4.0 | prose-editing-method（→ prose-editor 五道 pass） |
+| academic-writing-agents | https://github.com/andrehuang/academic-writing-agents | d4d9d3a | MIT | logic-review-and-prose-polish（→ global-logic-reviewer / 30 原则 A 类） |
+| lira | https://github.com/lira-workflow/auto-review-writing | 2bc77a6 | MIT | architecture-reference（LiRA outline→subsection→editor→reviewer） |
+| k-dense | https://github.com/K-Dense-AI/scientific-agent-skills | d767725 | MIT | writer-publication-surface 规范参考 |
+| deer-flow | https://github.com/bytedance/deer-flow | 99c926b7 | MIT | claim/section-budget、scope-split-trigger |
+| hermes | https://github.com/NousResearch/hermes-agent | 863e31318 | MIT | narrative-design、section-context、独立 reviewer |
+| imbad | https://github.com/Imbad0202/academic-research-skills | 5769d7b | CC-BY-NC-4.0 | 只读参考（style calibration 思路）；**不直接复制文字** |
+
+## 许可证注意
+
+- **sciwrite（CC BY 4.0）**：改写方法已落 `prose-editor/references/sciwrite-derived-method.md`，归因随 skill 部署（`prose-editor/references/attribution.md`）。
+- **Imbad（CC BY-NC 4.0）**：仅供个人/研究/非商业参考，仓库内不逐字摘抄其文档；任何改编需保留归属并遵守 NonCommercial 条款。
+- 其余 5 源均为 MIT，改写时保留归属即可。
+
+## 更新记录
+
+- 2026-08-06：首次录入 7 源 commit 与用途（Fast Track 第一轮）。

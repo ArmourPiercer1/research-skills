@@ -39,6 +39,7 @@ EXTERNAL_API_SKILLS = ["wos-research", "mineru-ocr"]
 SKILLS_TO_SCAN = EXTERNAL_API_SKILLS + [
     "lit-review", "evidence-extraction", "literature-synthesis",
     "review-writer", "review-auditor", "readability-auditor", "literature-ingest",
+    "prose-editor",
 ]
 
 CANONICAL_SCHEMA = SKILLS_ROOT / "shared" / "schemas" / "preflight.schema.json"

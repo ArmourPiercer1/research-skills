@@ -24,6 +24,7 @@ Pure standard library.
 
     readability.py scan --draft d.md --text-plan tp.json --dossier dj.json [--baseline v1.md]
     readability.py gate --draft d.md --text-plan tp.json --dossier dj.json [--baseline v1.md] [--subagent s.json] [--out a.json]
+    readability.py surface --review wd/review.md --dossier dj.json [--out s.json]
 """
 
 import argparse
@@ -53,6 +54,21 @@ PAREN_MAX = 3        # >3 parenthetical groups/paragraph: alert
 CITE_CLUSTER_MAX = 4  # >4 citation groups/paragraph: citation-wall
 UNACQ_BODY_MAX = 8   # >8 unacquired ids in the body: move to appendix
 CHANNEL_LABELS = ["工程推断", "项目观察", "待验证假设", "文献证据"]
+
+# Publication surface (post-strip review.md) — Fast Track (§4.1). Mirror the
+# blacklist in references/internal-language-leakage.md and prose-editor/references/publication-surface.md.
+TABLE_MAX_COLS = 6      # >6 columns: wide table (medium alert) — body only
+FIXED_TABLE_COLS = 3    # template fixed columns (直接性/主要边界/本项目角色)
+# STRONG = internal-schema machinery leaking into the human surface (high, fail-closed).
+SURFACE_BLACKLIST_STRONG = [
+    "claim_id", "dossier", "warrant", "warrants", "reader_question",
+    "citation_budget", "sota_evidence_class", "fragmented_evidence",
+    "@claim", "@strength", "message-map", "message_map", "text-plan", "text_plan",
+    "machine audit view", "机器审计视图",
+]
+# WEAK = template phrasing leftovers (medium, alert only).
+SURFACE_BLACKLIST_WEAK = ["不再重复", "第二组织轴线"]
+WRITING_GUIDE_MARKERS = ["写作指引", "完稿后连同本行删除", "完稿后连同本行一并删除"]
 
 
 def _read_text(path, what="draft"):
@@ -197,6 +213,173 @@ def scan_structural(text, text_plan, dossier):
     return violations
 
 
+# ---------------------------------------------------------------------------
+# Fast Track (§4.1): publication-surface check + wide-table check.
+# `scan_table_width` runs on the DRAFT (surface also re-runs it on the final
+# review.md); `scan_surface` runs ONLY on the post-strip review.md — the draft
+# legitimately contains the template writing-guide block (dossier/message-map/…)
+# which must not trigger the blacklist.
+# ---------------------------------------------------------------------------
+
+def _body_region(text):
+    """The main-text region of a review: everything before '## 附录' (if any).
+    Appendix B is the template-sanctioned machine view — blacklist + table-width
+    rules do not apply there (S1/S5 exemption)."""
+    m = re.search(r"^#{1,6}\s*附录", text, re.M)
+    return text[:m.start()] if m else text
+
+
+def _strip_writing_guide(text):
+    """Blank out the template writing-guide block (starts with '**写作指引' and
+    runs until the next blank line / section heading) so blacklist scans do not
+    flag words that legitimately live in the guide (which 'surface-writing-guide-residue'
+    catches separately on the final review.md)."""
+    return re.sub(r"\*\*写作指引.*?(\n\n|(?=^#))", "\n\n", text, flags=re.S | re.M)
+
+
+def _parse_tables(text):
+    """Parse markdown tables into [{index, n_cols, header, row_count}]. Pure
+    stdlib; escape-aware cell split (escaped bar does not split); skips
+    separator rows; only bodies actually containing '|' data rows are counted."""
+    out = []
+    idx = 0
+    lines = text.splitlines()
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if not re.match(r"^\s*\|.*\|\s*$", line):
+            i += 1
+            continue
+        cells = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
+        if not cells or all(re.fullmatch(r":?-{2,}", c) for c in cells):
+            i += 1
+            continue
+        header = cells
+        j = i + 1
+        rows = 0
+        ncols = len(header)
+        while j < len(lines):
+            l2 = lines[j]
+            if not re.match(r"^\s*\|.*\|\s*$", l2):
+                break
+            c2 = [c.strip() for c in re.split(r"(?<!\\)\|", l2.strip().strip("|"))]
+            if all(re.fullmatch(r":?-{2,}", c) for c in c2):
+                j += 1
+                continue
+            rows += 1
+            j += 1
+        idx += 1
+        out.append({"index": idx, "n_cols": ncols, "header": header, "row_count": rows})
+        i = j
+    return out
+
+
+def scan_table_width(text, dossier):
+    """Wide-table alert (medium): a comparison table must be ≤ TABLE_MAX_COLS.
+    Expected width = FIXED_TABLE_COLS (直接性/主要边界/本项目角色) + len(comparison.criteria);
+    '须有表' is triggered only when dossier.comparison.cells exist (mirror of
+    missing-comparison-table), so a legit report without cells is never flagged.
+    Body region only — appendix machine views are exempt."""
+    violations = []
+    if not _has_cells(dossier):
+        return violations
+    criteria = (dossier.get("comparison") or {}).get("criteria") or []
+    expected = FIXED_TABLE_COLS + len(criteria)
+    body = _body_region(text)
+    for t in _parse_tables(body):
+        if t["n_cols"] > TABLE_MAX_COLS:
+            hint = ""
+            if expected <= TABLE_MAX_COLS and t["n_cols"] > expected:
+                hint = "（模板契约列数：固定 {} + 判据 {} = {}；超出说明多加了非模板列）".format(
+                    FIXED_TABLE_COLS, len(criteria), expected)
+            violations.append(_v("medium", "wide-table", "§table{}".format(t["index"]),
+                                 "比较表 {} 列（>{} 需拆）{}".format(t["n_cols"], TABLE_MAX_COLS, hint),
+                                 "主文留 ≤{} 列的简表，完整判据进附录 B 详细矩阵".format(TABLE_MAX_COLS)))
+    return violations
+
+
+def scan_surface(review_text, dossier):
+    """Publication-surface check on the post-strip review.md (Fast Track §4.1).
+    S1 blacklist (strong words → high / weak → medium, body region, writing-guide
+    block blanked), S2 residual @claim markers (high), S3 writing-guide residue
+    (high), S4 heading-skip (medium), S5 wide table (medium), S6 missing decision
+    snapshot (high, decision/SOTA reports)."""
+    violations = []
+    rtype = (dossier.get("header") or {}).get("review_type", "")
+    body = _strip_writing_guide(_body_region(review_text))
+
+    found = []
+    for w in SURFACE_BLACKLIST_STRONG:
+        if w in body:
+            found.append(w)
+    if found:
+        violations.append(_v("high", "surface-blacklist-word", "§surface",
+                             "最终成品残留内部 schema 术语：{}".format("、".join(found)),
+                             "删除内部术语，改用人类措辞（黑名单见 internal-language-leakage.md）"))
+    for w in SURFACE_BLACKLIST_WEAK:
+        if w in body:
+            violations.append(_v("medium", "surface-blacklist-word", "§surface",
+                                 "最终成品残留模板措辞：{}".format(w),
+                                 "改写为人类措辞（强 schema 词才拦停；此类为提醒）"))
+
+    mcount = len(MARKER_RE.findall(review_text))
+    if mcount:
+        violations.append(_v("high", "surface-marker-residue", "§surface",
+                             "{} 个 @claim 标记残留（strip 应已删除）".format(mcount),
+                             "重新 strip 或检查发布管线——成品不得含内部标记"))
+
+    guide = re.search(r"\*\*写作指引.*?(\n\n|(?=^#))", review_text, re.S | re.M)
+    if guide:
+        violations.append(_v("high", "surface-writing-guide-residue", "§surface",
+                             "模板写作指引块未删除",
+                             "删除整块写作指引（含内部术语与字段名）"))
+
+    levels = [len(m.group(1)) for m in re.finditer(r"^(#{1,6})\s+", review_text, re.M)]
+    for a, b in zip(levels, levels[1:]):
+        if b - a > 1:
+            violations.append(_v("medium", "heading-skip", "§headings",
+                                 "标题层级从 H{} 跳到 H{}".format(a, b),
+                                 "补中间层级或降级标题"))
+            break
+
+    violations += scan_table_width(review_text, dossier)
+
+    if rtype in ("decision_review", "state_of_the_art"):
+        if not re.search(r"决策摘要|执行摘要|摘要|decision snapshot", _body_region(review_text)[:1600], re.I):
+            violations.append(_v("high", "surface-missing-summary", "§head",
+                                 "决策/SOTA 报告开篇缺决策摘要",
+                                 "据最终正文重写决策摘要（摘要后置）"))
+    return violations
+
+
+def cmd_surface(args):
+    review_text = _read_text(args.review, "review.md")
+    dossier = _load_json(args.dossier, "review-dossier.json")
+    violations = scan_surface(review_text, dossier)
+    summary = {"high": 0, "medium": 0, "low": 0}
+    for v in violations:
+        summary[v.get("severity", "low")] = summary.get(v.get("severity", "low"), 0) + 1
+    ok = summary["high"] == 0
+    report = {"status": "pass" if ok else "fail", "summary": summary,
+              "checks": ["blacklist", "marker-residue", "writing-guide-residue",
+                         "heading-skip", "table-width", "decision-snapshot"],
+              "violations": violations}
+    adir = _audit_dir(args)
+    os.makedirs(adir, exist_ok=True)
+    out = args.out or os.path.join(adir, "surface-check.json")
+    with open(out, "w", encoding="utf-8") as fh:
+        json.dump(report, fh, ensure_ascii=False, indent=2)
+    print("surface check: {} — high={} medium={} low={}".format(
+        report["status"].upper(), summary["high"], summary["medium"], summary["low"]))
+    for v in violations:
+        print("  [{}] {} @ {} — {}".format(v.get("severity"), v.get("type"),
+                                           v.get("location", ""), v.get("message", "")))
+    print("wrote {}".format(out))
+    if not ok:
+        sys.exit("\nFAIL(surface check): the publication surface leaks internal machinery — "
+                 "fix the blacklist/marker/guide/summary issues before publishing")
+
+
 def scan_protection(v2_text, v1_text):
     """v1->v2 diff guard: the readability revision must preserve the facts (§10.2)."""
     violations = []
@@ -241,8 +424,9 @@ def _run_scan(args):
     text_plan = _load_json(args.text_plan, "text-plan.json")
     dv, metrics = scan_density(text)
     sv = scan_structural(text, text_plan, dossier)
+    tv = scan_table_width(text, dossier)
     pv = scan_protection(text, _read_text(args.baseline, "baseline")) if (args.baseline and os.path.exists(args.baseline)) else []
-    return dv + sv + pv, metrics
+    return dv + sv + tv + pv, metrics
 
 
 def cmd_scan(args):
@@ -303,6 +487,12 @@ def build_parser():
             s.add_argument("--subagent", help="audit/readability-semantic-audit.json from the readability sub-agent")
             s.add_argument("--out", help="merged report (default: <audit dir>/readability-audit.json)")
         s.set_defaults(func=fn)
+    s = sub.add_parser("surface", help="publication-surface check on the post-strip review.md (Fast Track §4.1)")
+    s.add_argument("--review", required=True, help="<wd>/review.md — the STRIPPED final report")
+    s.add_argument("--dossier", required=True, help="<wd>/synthesis/review-dossier.json (header.review_type + comparison.criteria)")
+    s.add_argument("--out", help="default: <audit dir>/surface-check.json")
+    s.add_argument("--out-dir", help="audit output dir (default: <wd>/audit)")
+    s.set_defaults(func=cmd_surface)
     return p
 
 

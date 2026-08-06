@@ -11,7 +11,10 @@
 | 段内括号组 | > 3 | medium | `parenthetical-overload` | 把限定提为独立句，别在括号里维护支线 |
 | 段内引用簇 | > 4 | medium | `citation-wall` | 只留代表性来源，完整集合留 claim ledger |
 | 正文未获取 ID | > 8 | **high** | `unacquired-ids-in-main-text` | 完整清单移附录，正文只给计数 |
+| 比较表列数 | > 6 | medium | `wide-table` | 固定 3 列（直接性/主要边界/本项目角色）+ 判据列 ≤6；超限拆 简表+附录 B |
 
 **目标区间（供子代理判断，不硬闸）**：常规技术段约 180–350 中文字符；目标句长 35–80 字符。**不设"越短越好"**——全文长度可变，关键是层级与认知负担下降。
 
 **为什么密度多是 medium（alert）而非 high**：确定性指标是**警报**，真正的"这段是否过载"由语义子代理据修辞角色裁定（§10.4）。确定性层只把不含糊的极端（>600 段、须有表却没有、未获取 ID 堆正文、审计保护破损）判 high。
+
+**发布面（post-strip review.md）**：黑名单（内部 schema 术语，强词 high / 弱词 medium）与表宽规则见 [internal-language-leakage.md](internal-language-leakage.md) 与 [table-readability.md](table-readability.md)；`readability.py surface` 只在 strip 后跑，只查正文区（附录 B 机器视图豁免）。

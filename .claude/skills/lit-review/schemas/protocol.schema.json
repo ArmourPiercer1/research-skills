@@ -75,6 +75,30 @@
         "phase": {"type": ["string", "integer"]},
         "alternatives": {"type": "array", "items": {"type": "string"}, "description": "the candidate options being compared"}
       }
+    },
+    "writing_pipeline": {
+      "type": "object",
+      "description": "optional Stage-0 writing-mode switch (Fast Track, plan doc 20260806 §4.1). Cross-skill decision: lit-review Stage 7 reads this to decide whether to run the global-logic-reviewer / prose-editor diagnostic sub-agents (non-gating) before the constrained revise. Contract only — litpool.py stores meta.protocol verbatim and never validates it.",
+      "additionalProperties": true,
+      "properties": {
+        "readability_pipeline": {
+          "type": "string",
+          "enum": ["default", "external_fastpath"],
+          "default": "default",
+          "description": "default = existing quality chain unchanged; external_fastpath = add the non-gating editor-suggestion layer between combine and revise"
+        },
+        "external_fastpath": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "logic_reviewer": {"type": "string", "enum": ["academic-writing-agents"], "description": "source for the global-logic-reviewer method"},
+            "prose_method": {"type": "string", "enum": ["sciwrite"], "description": "source for the prose-editor method (CC BY 4.0, see prose-editor/references/attribution.md)"},
+            "max_global_issues": {"type": "integer", "minimum": 1, "maximum": 10, "default": 5},
+            "max_prose_issues": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20},
+            "regenerate_summary_after_edit": {"type": "boolean", "default": true, "description": "must be true (and executed inside v1) — scan_protection forbids v2 marker-set changes; the decision snapshot is rewritten from the final body before v1 closes"}
+          }
+        }
+      }
     }
   }
 }

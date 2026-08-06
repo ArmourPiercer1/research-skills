@@ -1,0 +1,36 @@
+{
+  "benchmark": "ued-autocenter-v2",
+  "description": "Fast Track A/B 运行配置（计划文档 §8.1/Phase 0）。A/B 同源：同一 dossier（字节等于 ued-autocenter/input-dossier.json）。模型级重生成由用户/主控执行；本仓库交付确定性指标脚本与对照表。",
+  "dossier": "dossier.json",
+  "protocol": {
+    "question": "MeV-UED 四轴样品自动对中：首版传感器与闭环决策器选型（路线 C）",
+    "review_type": "state_of_the_art",
+    "sota_evidence_class": "fragmented_evidence",
+    "writing_pipeline": {
+      "readability_pipeline": "external_fastpath",
+      "external_fastpath": {
+        "logic_reviewer": "academic-writing-agents",
+        "prose_method": "sciwrite",
+        "max_global_issues": 5,
+        "max_prose_issues": 20,
+        "regenerate_summary_after_edit": true
+      }
+    }
+  },
+  "modes": [
+    {"group": "A", "pipeline": "current（升级前：plan-first + 双审计，无编辑建议层/surface）", "artifact": "baseline-current.md"},
+    {"group": "B", "pipeline": "fastpath（external_fastpath：global-logic-reviewer + prose-editor 建议层 + 摘要后置 + surface 收尾）", "artifact": "<wd>/review.md"}
+  ],
+  "metric_script": "readability.py surface --review <review.md> --dossier dossier.json + readability.py gate（--baseline v1） + audit.py gate；对照 expected-findings.json 的 indicators 逐键",
+  "human_rubric": "human-rubric.md（八维 1–5 + 五题任务测试，三类读者盲评）",
+  "baseline_artifacts": {
+    "current_report": "../ued-autocenter/current-report.md",
+    "known_errors": "../ued-autocenter/known-readability-errors.json",
+    "target_structure": "../ued-autocenter/target-structure.md"
+  },
+  "notes": [
+    "B 组重生成必须从 dossier.json 走完整 Stage 6.5→7 链（plan.py check → 双审计 → 编辑建议层 → revise → 双闸 v2 复审 --baseline → strip → surface）。",
+    "摘要后置在 v1 内完成；revise 轮摘要只换措辞、claim 绑定不变。",
+    "自动指标由本仓库脚本离线可跑；人工评分（human-rubric）由用户执行。"
+  ]
+}

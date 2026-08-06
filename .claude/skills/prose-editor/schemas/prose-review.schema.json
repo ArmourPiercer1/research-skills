@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://local/prose-editor/prose-review.schema.json",
+  "title": "prose review",
+  "description": "The prose-editor's diagnostic output at <wd>/writing/prose-review.json (Fast Track, non-gating). Sentence-level scientific-prose suggestions derived from SciWrite's five passes; ADVISORY ONLY — adoption is decided by review-writer's constrained REVISE. Never contains new facts/citations, number changes, or strength changes; never rewrites the draft itself.",
+  "type": "object",
+  "required": ["status", "summary", "sentence_issues"],
+  "additionalProperties": true,
+  "properties": {
+    "status": {"type": "string", "enum": ["done"]},
+    "summary": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "sentence_issues_count": {"type": "integer"},
+        "passes_run": {"type": "array", "items": {"type": "string"}},
+        "dominant_issues": {"type": "string", "description": "2–3 sentence overall assessment"}
+      }
+    },
+    "global_issues": {
+      "type": "array",
+      "description": "inherited from writing/global-edit-plan.json (≤5) — not re-derived here",
+      "items": {"type": "object", "additionalProperties": true}
+    },
+    "sentence_issues": {
+      "type": "array",
+      "maxItems": 20,
+      "description": "≤20 issues ranked by reader impact",
+      "items": {
+        "type": "object",
+        "required": ["id", "severity", "pass", "location", "original", "suggestion", "rationale"],
+        "additionalProperties": true,
+        "properties": {
+          "id": {"type": "string", "description": "e.g. P3-02"},
+          "severity": {"type": "string", "enum": ["high", "medium", "low"], "description": "advisory priority only — never gates"},
+          "pass": {"type": "string", "enum": ["clutter", "voice-verbs", "sentence-architecture", "terminology", "numbers-citations"]},
+          "location": {"type": "string", "description": "§3a 第2句 …"},
+          "original": {"type": "string"},
+          "suggestion": {"type": "string"},
+          "rationale": {"type": "string"},
+          "protected_claim_ids": {"type": "array", "items": {"type": "string"}, "description": "claim markers the fix must not disturb"}
+        }
+      }
+    }
+  }
+}

@@ -41,7 +41,7 @@
         "additionalProperties": true,
         "properties": {
           "id": {"type": "string", "description": "e.g. R-001 (semantic sub-agent) — deterministic ones are id-namespaced by plan.py combine"},
-          "type": {"type": "string", "description": "paragraph-overload / citation-wall / parenthetical-overload / sentence-too-long / missing-decision-snapshot / missing-comparison-table / section-not-realized / heading-skip / unacquired-ids-in-main-text / marker-set-changed / citation-lost / number-changed / channel-label-dropped / readability-semantic"},
+          "type": {"type": "string", "description": "paragraph-overload / citation-wall / parenthetical-overload / sentence-too-long / missing-decision-snapshot / missing-comparison-table / section-not-realized / heading-skip / unacquired-ids-in-main-text / marker-set-changed / citation-lost / number-changed / channel-label-dropped / wide-table / surface-blacklist-word / surface-marker-residue / surface-writing-guide-residue / surface-missing-summary / readability-semantic"},
           "severity": {"type": "string", "enum": ["high", "medium", "low"]},
           "source": {"type": "string", "enum": ["deterministic", "subagent"]},
           "location": {"type": "string", "description": "§4(c) / §para7 / S4-P1 …"},

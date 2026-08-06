@@ -23,13 +23,13 @@ sota_evidence_class: "<benchmark | fragmented_evidence | decision_landscape> (do
 
 ## 0. 决策摘要（Layer 1 · 约一页）
 
-> 据 `message-map.json` 写，让 2 分钟读者拿到结论。结构固定五件：
-- **一句话结论**：《`one_sentence_answer`，挂 claim 标记》
-- **推荐架构 / 领先方法**：《`recommended_action`》
-- **3–5 条关键发现**：《`top_takeaways`，每条一行、带强度》
-- **最大证据缺口**：《`central_uncertainty`》
+> **摘要后置（Fast Track）**：正文与编辑完成后，**依据最终正文重写本摘要**——压缩正文而非机械拼接字段；每条结论须可定位至正文某处（`regenerate_summary_after_edit: true` 时尤其如此）。结构固定五件，让 2 分钟读者拿到结论：
+- **一句话结论**：《正文主张的一句话浓缩，挂 claim 标记》
+- **推荐架构 / 领先方法**：《正文相应节的浓缩》
+- **3–5 条关键发现**：《正文中论证最充分的 3–5 条，每条一行、带强度》
+- **最大证据缺口**：《正文"证据边界"节的核心缺口》
 - **下一步验证**：《首批要在本装置/本设定验证的迁移风险》
-- **不可过度解读**：《`do_not_overstate`——例如"目前无直接 <任务> 统一 benchmark"》
+- **不可过度解读**：《正文"未决问题"的核心限定——例如"目前无直接 <任务> 统一 benchmark"》
 
 ## 1. 问题定义与证据边界
 
@@ -40,6 +40,8 @@ sota_evidence_class: "<benchmark | fragmented_evidence | decision_landscape> (do
 ## 2. 方法比较矩阵（Layer 2）
 
 > 据 `dossier.comparison.cells` 成表：行=方案/方法族、列=判据、每格 = `value` + 绑定 `claim_id`（人类版不显示 claim_id，但每格须有据）。**只填 cells 里有的**——`cells` 不存在就不出空表（改用叙述）。第二组织轴线只在这张表承担，正文不再写一遍长篇横向对比散文。
+>
+> **列数上限 6（Fast Track）**：固定 3 列（`直接性 / 主要边界 / 本项目角色`）+ 判据列；判据 >3（总列 >6）时**拆表**——主文留与读者决策最相关的 3 个判据做简表，完整 `cells`（含 value+claim_id 绑定）进附录 B 详细证据矩阵。
 
 | 方法族 | 《判据1》 | 《判据2》 | … | 直接性 | 主要边界 | 本项目角色 |
 | --- | --- | --- | --- | --- | --- | --- |

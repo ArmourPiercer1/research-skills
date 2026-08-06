@@ -25,6 +25,18 @@ description: 对综述草稿做独立**可读性**审计并把守第二道硬闸
 
 **语义层（独立子代理）**——见 [readability-subagent.md](references/readability-subagent.md)：判每段主修辞角色、是否多个互不从属主结论、主题句是否概括、相邻段是否有连接、读者是否须自补 warrant、是否重复论证、组织轴线是否中途切换、摘要是否只是正文压缩（§10.3）。产出 `<wd>/audit/readability-semantic-audit.json`。判据文档：[paragraph-roles.md](references/paragraph-roles.md)、[rhetorical-structure.md](references/rhetorical-structure.md)、[reader-expectation.md](references/reader-expectation.md)。
 
+## Fast Track 编辑建议层（非闸，试验）
+
+`protocol.writing_pipeline.readability_pipeline == "external_fastpath"` 时，Stage 7 在双审计之后、受约束修订之前，额外起两个**只读诊断角色**（Fast Track 试验，见 `docs/third-party-suggestions/20260806-research-skills-readability-next-step-plan.md` §4.1）：
+
+| 角色 | 判读单位 | 输出 | 性质 |
+| --- | --- | --- | --- |
+| [global-logic-reviewer](references/global-logic-reviewer.md) | **跨节**逻辑链/转场/每节新增知识/冗余 | `writing/global-edit-plan.json`（≤5 全局 + per-section） | 编辑建议，**非闸** |
+| prose-editor（兄弟 skill） | **句级**五道 pass 诊断 | `writing/prose-review.json`（≤20 句级） | 编辑建议，**非闸** |
+| `readability.py surface`（确定性） | **strip 后** review.md 发布面 | `audit/surface-check.json`（黑名单/残留 marker/写作指引/标题跳级/宽表/摘要缺失） | strip 后最后一步 |
+
+**与语义子代理的分工**：语义子代理管"**一段里**乱不乱"（段内修辞/轴切换），global-logic-reviewer 管"**节与节**连不连、每节是否新增知识"，prose-editor 管"**一句**顺不顺"，surface 管"**人类拿到**的是不是干净成品"。两个编辑角色的建议**不进** `combined-violations.json`、**不进** `revision-log` 必填项——writer 按 critical→important→minor 优先级选择性采纳；双闸（事实+可读性）与 strip 绑定不变。
+
 ## 硬闸（fail-closed）
 
 ```powershell
