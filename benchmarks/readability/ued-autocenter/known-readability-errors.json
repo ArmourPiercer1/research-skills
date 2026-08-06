@@ -1,0 +1,19 @@
+{
+  "benchmark": "ued-autocenter",
+  "description": "Known readability errors in current-report.md (the negative sample). `layer` = which readability-auditor layer should catch it: `deterministic` (readability.py scan) or `semantic` (the independent readability sub-agent). The regression target: the deterministic scan flags every `deterministic` error, and the readability gate returns fail on this file.",
+  "errors": [
+    {"id": "R1", "label": "abstract-overload", "layer": "deterministic", "expected_type": "paragraph-overload", "location": "## 摘要", "note": "摘要是一段 >600 字的高密度正文压缩，而非一句话判断 + 3–5 关键发现"},
+    {"id": "R2", "label": "paragraph-overload §3a", "layer": "deterministic", "expected_type": "paragraph-overload", "location": "### 3a", "note": "一段承担主选择/工程增强/替代方法/反例/项目建议等多重修辞任务"},
+    {"id": "R3", "label": "paragraph-overload §3b", "layer": "deterministic", "expected_type": "paragraph-overload", "location": "### 3b", "note": "状态估计一段同样过载，直接证据与迁移证据未分层"},
+    {"id": "R4", "label": "repeated-axis traversal §4", "layer": "semantic", "expected_type": "repeated-axis", "location": "## 四", "note": "先按环节、又按评价维度重复遍历，未转成比较表"},
+    {"id": "R5", "label": "citation-wall", "layer": "deterministic", "expected_type": "citation-wall", "location": "### 3a/3b", "note": "同段多个引用簇（此负样本引用被精简，主要靠语义层判；确定性层在引用更密时触发）"},
+    {"id": "R6", "label": "parenthetical-overload", "layer": "deterministic", "expected_type": "parenthetical-overload", "location": "### 3b", "note": "同段 >3 组括号限定"},
+    {"id": "R7", "label": "warrant-implicit", "layer": "semantic", "expected_type": "warrant-implicit", "location": "### 3a", "note": "从跨域证据跳到路线 C 判断，warrant 隐含在长句里"},
+    {"id": "R8", "label": "direct-vs-transfer not separated", "layer": "semantic", "expected_type": "incomparable-comparison", "location": "### 3b / 四", "note": "直接证据与迁移证据未视觉分层"},
+    {"id": "R9", "label": "unacquired-id-list-in-main-text", "layer": "deterministic", "expected_type": "unacquired-ids-in-main-text", "location": "## 六", "note": "51 个未获取 ID 的机器清单直接列在正文（应移附录，正文只给计数）"},
+    {"id": "R10", "label": "missing comparison table", "layer": "deterministic", "expected_type": "missing-comparison-table", "location": "## 四", "note": "dossier.comparison.cells 存在但正文没有比较表，改用重复散文"},
+    {"id": "R11", "label": "repeated conclusions", "layer": "semantic", "expected_type": "repeated-conclusion", "location": "摘要/3a/四", "note": "GP-BO 选型结论在多处反复重新论证"},
+    {"id": "R12", "label": "acronym-density", "layer": "semantic", "expected_type": "readability-semantic", "location": "全文", "note": "UED/TEM/STEM/EBSD/4D-STEM/ACOM/GP-BO/VAE/OOD 短距离连续切换，缺术语导航表"}
+  ],
+  "gate_expectation": {"deterministic_scan_status": "flags R1,R2,R3,R6,R9,R10 at minimum", "readability_gate": "fail", "reason": "at least three high-severity deterministic violations (paragraph-overload + missing-comparison-table + unacquired-ids-in-main-text)"}
+}

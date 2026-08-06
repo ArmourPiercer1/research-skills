@@ -1,0 +1,64 @@
+{
+  "header": {
+    "review_type": "state_of_the_art",
+    "sota_evidence_class": "fragmented_evidence",
+    "purpose": "为 MeV-UED 四轴样品自动对中选型（路线 C）",
+    "audience": ["项目负责人", "路线 C 算法开发人员"],
+    "claim_scope": {
+      "allowed": ["文献事实", "迁移证据", "工程推断"],
+      "disallowed": ["无证据的最优性声明", "未标注的领域完备性声明"]
+    }
+  },
+  "reader_model": {
+    "audience": ["项目负责人", "路线 C 算法开发人员"],
+    "prior_knowledge": {"ued": "advanced", "electron_microscopy": "intermediate", "bayesian_optimization": "intermediate"},
+    "reading_goals": ["判断首版传感器采用解析还是学习路线", "判断闭环控制器首选算法", "识别必须在本装置验证的迁移风险"]
+  },
+  "claims": [
+    {"claim_id": "C-01", "statement": "低维昂贵科学仪器调节中 GP-BO 样本效率证据充分", "strength": "moderate", "claim_class": "literature_fact"},
+    {"claim_id": "C-02", "statement": "GP-BO 适合作为路线 C 首批闭环决策器候选", "strength": "moderate", "claim_class": "engineering_assessment"},
+    {"claim_id": "C-03", "statement": "解析几何/角向傅里叶可从可见结构连续估计误倾", "strength": "moderate", "claim_class": "literature_fact"},
+    {"claim_id": "C-04", "statement": "CNN 反演受 sim-to-real/OOD 限制", "strength": "moderate", "claim_class": "literature_fact"},
+    {"claim_id": "C-05", "statement": "VAE/OOD 可作独立安全监督层", "strength": "tentative", "claim_class": "engineering_assessment"},
+    {"claim_id": "C-06", "statement": "目前无直接面向 MeV-UED 四轴样品对中的统一 benchmark", "strength": "strong", "claim_class": "literature_fact"}
+  ],
+  "warrants": [
+    {"claim_id": "C-02", "warrant": "低维仪器调节中 GP-BO 样本效率证据充分，而路线 C 可控变量仅四个、每次实验代价高，故 GP-BO 适配首批闭环决策", "target_conditions": ["四个可控变量", "每次测量代价高"], "rebuttal_or_boundary": "目标函数与噪声结构尚未在样品对中任务验证"},
+    {"claim_id": "C-05", "warrant": "正常运行数据充足时 VAE 可学正常流形、对异常打分，作为与主决策器解耦的守卫", "target_conditions": ["有正常运行数据", "需域内校准"], "rebuttal_or_boundary": "跨模态迁移，需本装置校准阈值"}
+  ],
+  "claim_relations": [
+    {"source": "C-01", "relation": "supports", "target": "C-02"},
+    {"source": "C-06", "relation": "limits", "target": "C-02"},
+    {"source": "C-04", "relation": "contrasts", "target": "C-03"}
+  ],
+  "terminology": [
+    {"term": "ACOM", "definition": "自动晶体取向映射，用作粗取向估计", "source_domain": "TEM/4D-STEM", "reader_assumption": "intermediate"},
+    {"term": "GP-BO", "definition": "高斯过程贝叶斯优化，用作闭环决策器", "source_domain": "科学仪器调节", "reader_assumption": "intermediate"},
+    {"term": "VAE", "definition": "变分自编码器，用作异常守卫", "source_domain": "STEM/UED", "reader_assumption": "intermediate"},
+    {"term": "OOD", "definition": "分布外检测", "source_domain": "机器学习", "reader_assumption": "intermediate"}
+  ],
+  "comparison": {
+    "decision": "路线 C 首批传感器与闭环决策器选型",
+    "criteria": ["精度证据", "直接性", "样本效率", "实时性", "数据成本"],
+    "alternatives": {
+      "解析几何/角向傅里叶": {"cells": [
+        {"criterion": "精度证据", "claim_id": "C-03", "value": "高"},
+        {"criterion": "直接性", "claim_id": "C-03", "value": "迁移"},
+        {"criterion": "数据成本", "claim_id": "C-03", "value": "低"}]},
+      "CNN 反演": {"cells": [
+        {"criterion": "精度证据", "claim_id": "C-04", "value": "中"},
+        {"criterion": "直接性", "claim_id": "C-04", "value": "迁移"},
+        {"criterion": "数据成本", "claim_id": "C-04", "value": "高"}]},
+      "GP-BO": {"cells": [
+        {"criterion": "样本效率", "claim_id": "C-01", "value": "高"},
+        {"criterion": "直接性", "claim_id": "C-02", "value": "相邻仪器证据"},
+        {"criterion": "实时性", "claim_id": "C-02", "value": "低频在线"}]}
+    }
+  },
+  "coverage_limitations": {
+    "unacquired_ids": ["wangUED2019", "liTEM2020", "zhaoSTEM2021", "chenEBSD2018", "guoDSTEM2022", "sunACOM2020", "heCBED2019", "zhouPACBED2021", "wuVAE2022", "xuOOD2021", "yangCMA2019", "linBO2020"],
+    "abstract_only_ids": ["wangUED2019", "liTEM2020"],
+    "gap_notes": ["直接面向 MeV-UED 样品几何对中的证据很少，多为跨模态迁移"],
+    "independence_caveat": "强结论独立性以不同 pool id 为代理判定；未做 Work 级去重。"
+  }
+}

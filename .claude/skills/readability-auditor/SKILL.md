@@ -1,0 +1,44 @@
+---
+name: readability-auditor
+description: 对综述草稿做独立**可读性**审计并把守第二道硬闸——确定性层查段落/句子/括号/引用密度、决策摘要缺失、须有比较表却没有、未获取 ID 堆在正文、标题跳级，以及修订是否破坏事实（marker/引用/数字/通道标签的 v1→v2 保护）；语义层由独立子代理判段落修辞过载/组织轴线切换/缺推理桥/摘要=正文压缩。产出 readability-audit.json 裁决；与事实审计并行，两闸都过才由 strip 出干净 review.md。Use when auditing a drafted literature/decision review for readability before finalizing, or gating a report on structure/coherence/density. 事实正确性 → review-auditor；篇章规划 → review-writer(plan)；组织论证 → literature-synthesis。
+---
+
+# readability-auditor
+
+现系统能保证综述**正确**，但 `audit.py gate` 只审事实、**放行"正确但难读"**（1300 字超长段、一段十种修辞任务、摘要=正文压缩、两套组织轴线重复、引用墙、限定淹没主线）。本 skill 是与事实审计**并行**的第二道闸：只诊断、不改稿；判"读者能否高效理解主线、推理与层级"。
+
+**为什么独立成 skill**（升级文档 §4.2）：事实审计与可读性审计**优化目标不同**——同一个 agent 兼判会"因重视完整性容忍信息墙、因追求简洁忽略限定、把正确误当清楚"。故各出 violation，由 writer 统一修订，冲突显式记录。子代理由主控另起、**不继承写作者思维链**（同 review-auditor 的独立性）。
+
+## 输入契约：draft + text-plan + dossier
+
+不是只看 draft——"是否有比较表""每节是否兑现 reader_question""未获取 ID 是否移附录"只有**对照计划与 dossier**才可判。所以是 **draft-vs-plan** 审计器：
+- `<wd>/drafts/review-v1.md`（或 v2）— 被审草稿
+- `<wd>/writing/text-plan.json` — 期望的节/段结构（review-writer 的 PLAN 产物）
+- `<wd>/synthesis/review-dossier.json` — `comparison.cells`（须有表的硬触发）、`coverage_limitations`（未获取 ID）、`header.review_type`
+
+## 两层
+
+**确定性层（`readability.py`）**——密度指标（§10.2 metrics=alerts）+ 结构存在性 + 审计保护：
+- 密度：段>600 必拆（high）/ >450 触审（medium）、句>150（medium）、段内括号>3、引用簇>4（citation-wall）。阈值常量见 [density-thresholds.md](references/density-thresholds.md)（与脚本两处一致，改一起改）。
+- 结构：决策/SOTA 缺决策摘要（high）、`comparison.cells` 存在却无表（high）、text-plan 的节未成标题（medium）、标题跳级（low）、>8 个未获取 ID 堆在正文（high）。
+- **审计保护（v1→v2 差分，`--baseline` 仅 v2 轮）**：修订不得改 `@claim(id,strength)` 标记集、不得丢引用、不得改数字、不得减通道标签——全 high。**必须在 strip 前跑**（strip 会删它要查的标记）。
+
+**语义层（独立子代理）**——见 [readability-subagent.md](references/readability-subagent.md)：判每段主修辞角色、是否多个互不从属主结论、主题句是否概括、相邻段是否有连接、读者是否须自补 warrant、是否重复论证、组织轴线是否中途切换、摘要是否只是正文压缩（§10.3）。产出 `<wd>/audit/readability-semantic-audit.json`。判据文档：[paragraph-roles.md](references/paragraph-roles.md)、[rhetorical-structure.md](references/rhetorical-structure.md)、[reader-expectation.md](references/reader-expectation.md)。
+
+## 硬闸（fail-closed）
+
+```powershell
+# 先起独立子代理产 readability-semantic-audit.json，再：
+uv run --no-project python "${HOME}/.claude/skills/readability-auditor/scripts/readability.py" gate `
+  --draft "<工作目录>/drafts/review-v1.md" `
+  --text-plan "<工作目录>/writing/text-plan.json" `
+  --dossier "<工作目录>/synthesis/review-dossier.json" `
+  --subagent "<工作目录>/audit/readability-semantic-audit.json"
+# v2 复审时加 --baseline "<工作目录>/drafts/review-v1.md" 开启审计保护
+```
+
+**零 high-severity 才 `status=pass`**（密度 alert 是 medium/low、不单独拦停；拦停的是不含糊的结构破损、审计保护破损、以及语义层判 high 的过载/轴切换/缺桥）。产 `<wd>/audit/readability-audit.json`。
+
+## 与事实审计的合流
+
+主控把 `audit/audit.json`（事实）与 `audit/readability-audit.json`（可读性）交 `plan.py combine` 合成 `writing/combined-violations.json`（id 命名空间化）→ writer 受约束修订。**两闸都 pass** 才由 `audit.py strip --readability <本文件>` 出干净 `review.md`——不过任一闸就没有干净成品。

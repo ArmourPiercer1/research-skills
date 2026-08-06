@@ -38,7 +38,7 @@ EXTERNAL_API_SKILLS = ["wos-research", "mineru-ocr"]
 # skills whose authored docs must not instruct the agent to probe secrets/env
 SKILLS_TO_SCAN = EXTERNAL_API_SKILLS + [
     "lit-review", "evidence-extraction", "literature-synthesis",
-    "review-writer", "review-auditor", "literature-ingest",
+    "review-writer", "review-auditor", "readability-auditor", "literature-ingest",
 ]
 
 CANONICAL_SCHEMA = SKILLS_ROOT / "shared" / "schemas" / "preflight.schema.json"

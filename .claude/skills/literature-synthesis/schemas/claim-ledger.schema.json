@@ -40,7 +40,39 @@
           "qualifying_evidence": {"type": "array", "items": {"type": "string"}, "description": "evidence that conditions/limits the claim"},
           "project_observations": {"type": "array", "items": {"type": "string"}, "description": "P-ids from project-observations.json — NEVER mixed into supporting_evidence"},
           "inference_steps": {"type": "array", "items": {"type": "string"}, "description": "explicit engineering-inference chain when the claim is a project-side deduction"},
-          "uncertainty": {"type": "string", "description": "what remains unverified"}
+          "uncertainty": {"type": "string", "description": "what remains unverified"},
+          "warrant": {"type": "string", "description": "Toulmin warrant — WHY this evidence supports the claim for THIS project (the evidence→claim bridge). REQUIRED for engineering_assessment claims so the writer never invents the migration rationale (§12); `synth.py check` enforces it."},
+          "target_conditions": {"type": "array", "items": {"type": "string"}, "description": "the project conditions under which the warrant holds, e.g. ['四维可控变量','每次测量代价高']"},
+          "rebuttal_or_boundary": {"type": "string", "description": "when the warrant would NOT hold — the explicit boundary/rebuttal"}
+        }
+      }
+    },
+    "claim_relations": {
+      "type": "array",
+      "description": "RST-style rhetorical relations between claims (source→target), authored by the synthesis sub-agent. Feeds dossier.claim_relations so the writer's text-plan can attach satellites (evidence/qualifier/contrast) to a nucleus instead of flattening everything into one paragraph. `synth.py check` verifies both endpoints exist in the ledger.",
+      "items": {
+        "type": "object",
+        "required": ["source", "relation", "target"],
+        "additionalProperties": true,
+        "properties": {
+          "source": {"type": "string", "description": "claim_id"},
+          "relation": {"type": "string", "enum": ["supports", "contrasts", "qualifies", "causes", "enables", "limits"]},
+          "target": {"type": "string", "description": "claim_id"}
+        }
+      }
+    },
+    "terminology": {
+      "type": "array",
+      "description": "domain terms the report uses, with a project-context definition — the FACTUAL half (what the term means). The writer's terminology-map.json adds only placement (first_use_section, gloss_form) and never redefines.",
+      "items": {
+        "type": "object",
+        "required": ["term", "definition"],
+        "additionalProperties": true,
+        "properties": {
+          "term": {"type": "string"},
+          "definition": {"type": "string", "description": "one-line meaning in THIS project's context"},
+          "source_domain": {"type": "string", "description": "where the term comes from, e.g. TEM/4D-STEM"},
+          "reader_assumption": {"type": "string", "enum": ["known", "intermediate", "unknown"], "description": "how familiar the target audience is assumed to be"}
         }
       }
     }

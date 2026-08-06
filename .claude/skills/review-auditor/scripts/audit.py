@@ -12,14 +12,15 @@ Two layers guard the draft review:
 `gate` merges both into audit/audit.json and exits non-zero unless status=pass.
 The block/allow decision is a DETERMINISTIC function over the sub-agent's JSON
 (any high-severity finding blocks) — the realistic stand-in for a harness gate.
-`strip` refuses to produce the clean review.md unless audit.json says pass, so a
-clean report is unobtainable without passing audit.
+`strip` refuses to produce the clean review.md unless audit.json says pass; with
+`--readability audit/readability-audit.json` it additionally requires the readability
+gate to pass, so a clean report is unobtainable without passing BOTH gates.
 
 Pure standard library.
 
     audit.py scan  --draft d.md --claims c.json --ledger e.jsonl --pool pool.json [--high-risk f]
     audit.py gate  --draft d.md --claims c.json --ledger e.jsonl --pool pool.json --subagent s.json [--out a.json]
-    audit.py strip --draft d.md --audit audit/audit.json --out review.md [--force]
+    audit.py strip --draft d.md --audit audit/audit.json [--readability audit/readability-audit.json] --out review.md [--force]
 """
 
 import argparse
@@ -272,8 +273,14 @@ def cmd_strip(args):
     if not args.force:
         audit = _load_json(args.audit)
         if audit.get("status") != "pass":
-            sys.exit("refusing to strip: audit status is {!r}, not 'pass' (use --force to override)".format(
-                audit.get("status")))
+            sys.exit("refusing to strip: factual audit status is {!r}, not 'pass' (use --force to "
+                     "override)".format(audit.get("status")))
+        if args.readability:
+            rd = _load_json(args.readability)
+            if rd.get("status") != "pass":
+                sys.exit("refusing to strip: readability audit status is {!r}, not 'pass' — BOTH the "
+                         "factual and readability gate must pass to produce a clean review.md (use "
+                         "--force to override)".format(rd.get("status")))
     text = _read_text(args.draft)
     clean = MARKER_RE.sub("", text)
     clean = re.sub(r"[ \t]+\n", "\n", clean)  # tidy trailing spaces left by removed markers
@@ -300,8 +307,9 @@ def build_parser():
     s = sub.add_parser("strip", help="remove @claim markers -> clean review.md (only if audit passed)")
     s.add_argument("--draft", required=True)
     s.add_argument("--audit", required=True, help="audit/audit.json (must be status=pass)")
+    s.add_argument("--readability", help="audit/readability-audit.json — if given, BOTH gates must be status=pass")
     s.add_argument("--out", required=True)
-    s.add_argument("--force", action="store_true", help="strip even if audit did not pass")
+    s.add_argument("--force", action="store_true", help="strip even if a gate did not pass")
     s.set_defaults(func=cmd_strip)
     return p
 

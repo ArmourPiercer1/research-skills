@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://local/review-writer/reader-brief.schema.json",
+  "title": "reader brief",
+  "description": "Writer PLAN artifact at <wd>/writing/reader-brief.json (upgrade doc §5.1). The presentation EXPANSION of dossier.reader_model: who reads this, what they already know, what decisions it supports, and the 2/10/30-minute layered reading paths. Authored by the writer's plan stage; validated by `plan.py check` (primary_audience + reading_goals must be non-empty). The writer must not invent facts here — only reader-facing framing.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["primary_audience", "reading_goals"],
+  "properties": {
+    "primary_audience": {"type": "array", "items": {"type": "string"}, "description": "e.g. ['项目负责人','路线 C 算法开发人员']"},
+    "secondary_audience": {"type": "array", "items": {"type": "string"}},
+    "prior_knowledge": {
+      "type": "object",
+      "additionalProperties": {"type": "string"},
+      "description": "topic -> advanced|intermediate|basic; drives term glossing depth"
+    },
+    "reading_goals": {"type": "array", "items": {"type": "string"}, "description": "what the reader is trying to decide/learn"},
+    "decisions_supported": {"type": "array", "items": {"type": "string"}},
+    "time_budgets": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "layered reading paths (§6.1)",
+      "properties": {
+        "two_minutes": {"type": "string", "description": "e.g. decision snapshot"},
+        "ten_minutes": {"type": "string", "description": "e.g. snapshot + comparison matrix"},
+        "thirty_minutes": {"type": "string", "description": "e.g. full evidence synthesis"}
+      }
+    }
+  }
+}

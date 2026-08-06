@@ -24,6 +24,11 @@
             "allowed": {"type": "array", "items": {"type": "string"}},
             "disallowed": {"type": "array", "items": {"type": "string"}}
           }
+        },
+        "sota_evidence_class": {
+          "type": "string",
+          "enum": ["benchmark", "fragmented_evidence", "decision_landscape", ""],
+          "description": "state_of_the_art only — which SOTA sub-genre the evidence supports, so review-writer picks the right template branch (§13). benchmark=same task/dataset/metric, rankable; fragmented_evidence=cross-task/modality, no unified benchmark; decision_landscape=project selection from adjacent-domain evidence. Empty for non-SOTA reviews."
         }
       }
     },
@@ -109,6 +114,60 @@
         "abstract_only_ids": {"type": "array", "items": {"type": "string"}},
         "gap_notes": {"type": "array", "items": {"type": "string"}},
         "independence_caveat": {"type": "string"}
+      }
+    },
+    "reader_model": {
+      "type": "object",
+      "description": "factual SEED of who the report is for (projected from protocol). The writer EXPANDS this into writing/reader-brief.json (presentation: prior_knowledge depth, time budgets); synthesis never assigns reading order.",
+      "additionalProperties": true,
+      "properties": {
+        "audience": {"type": "array", "items": {"type": "string"}},
+        "prior_knowledge": {"type": "object", "additionalProperties": {"type": "string"}},
+        "reading_goals": {"type": "array", "items": {"type": "string"}},
+        "decisions_supported": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "claim_relations": {
+      "type": "array",
+      "description": "RST relations between claims (source→target), projected from the claim ledger. Lets the writer's text-plan attach satellites (evidence/qualifier/contrast) to a nucleus instead of flattening claims into one overloaded paragraph.",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "source": {"type": "string"},
+          "relation": {"type": "string", "enum": ["supports", "contrasts", "qualifies", "causes", "enables", "limits"]},
+          "target": {"type": "string"}
+        }
+      }
+    },
+    "warrants": {
+      "type": "array",
+      "description": "per-claim evidence→claim bridges (Toulmin warrant + target_conditions + rebuttal), projected from the ledger. The writer MUST write the warrant into prose for engineering-inference claims and may NOT invent its own (§12).",
+      "items": {
+        "type": "object",
+        "required": ["claim_id"],
+        "additionalProperties": true,
+        "properties": {
+          "claim_id": {"type": "string"},
+          "warrant": {"type": "string"},
+          "target_conditions": {"type": "array", "items": {"type": "string"}},
+          "rebuttal_or_boundary": {"type": "string"}
+        }
+      }
+    },
+    "terminology": {
+      "type": "array",
+      "description": "domain terms + project-context definitions (the factual half). writing/terminology-map.json adds placement only (first_use_section, gloss_form); it never redefines a term.",
+      "items": {
+        "type": "object",
+        "required": ["term"],
+        "additionalProperties": true,
+        "properties": {
+          "term": {"type": "string"},
+          "definition": {"type": "string"},
+          "source_domain": {"type": "string"},
+          "reader_assumption": {"type": "string"}
+        }
       }
     }
   }

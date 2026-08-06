@@ -30,18 +30,21 @@ uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" <子命令> 
 - 已获取全文中查无此据时，写"未在已获取全文中找到"，而非凭记忆或摘要补全。
 - （`quick` 速览是**摘要级例外**：不下载全文、产物明标"基于摘要的速览、非全文接地报告"，不适用本条全文强制；见「模式」。）
 
-## 质量链（证据 → 论点账本 → 审计）
+## 质量链（证据 → 论点账本 → 篇章计划 → 成稿 → 双审计）
 
-standard/deep 不再"从概念矩阵直接生成文章"。全文经**结构化证据 → 论点账本 → 成稿 → 独立审计**四层，每层一个兄弟 skill、每个接缝一个类型化磁盘产物（全文只进抽取子代理，下游读紧凑 JSON——防火墙贯穿全链）：
+standard/deep 不"从概念矩阵直接生成文章"，也**不"成稿后自由润色"**（会删限定、改强度、错配引用）。全文经**结构化证据 → 论点账本 → 篇章计划 → 成稿 → 事实审计∥可读性审计**五层，每层一个兄弟 skill、每个接缝一个类型化磁盘产物（全文只进抽取子代理，下游读紧凑 JSON——防火墙贯穿全链）：
 
 | 层 | 兄弟 skill | 产物 | 确定性闸 |
 | --- | --- | --- | --- |
 | 证据抽取 | `evidence-extraction` | `extract/<id>.json`(v2) → `evidence/evidence-ledger.jsonl` | `evidence.py validate` |
-| 论点综合 | `literature-synthesis` | `synthesis/{claim-ledger,argument-map,review-dossier}.json` | `synth.py check` |
-| 成稿写作 | `review-writer` | `drafts/review-v1.md`（带 claim 标记） | —（写作只读 dossier） |
-| 独立审计 | `review-auditor` | `audit/audit.json` → `review.md` | `audit.py gate` + `strip` |
+| 论点综合 | `literature-synthesis` | `synthesis/{claim-ledger,argument-map,review-dossier}.json`（dossier 含 warrants/claim_relations/terminology/comparison.cells） | `synth.py check` |
+| 篇章计划 | `review-writer`(plan) | `writing/{reader-brief,message-map,text-plan,terminology-map}.json` | `plan.py check` |
+| 成稿写作 | `review-writer`(draft) | `drafts/review-v1.md`（带 claim 标记） | —（只读 dossier + text-plan） |
+| 事实审计 | `review-auditor` | `audit/audit.json` | `audit.py gate` |
+| 可读性审计 | `readability-auditor` | `audit/readability-audit.json` | `readability.py gate` |
+| 受约束修订 + 打包 | `review-writer`(revise) | `writing/{combined-violations,revision-log}.json` → `review.md` | `plan.py revlog` + `audit.py strip --readability`（双闸绑定） |
 
-调用一律**按绝对路径起兄弟脚本/子代理**（`${HOME}/.claude/skills/<name>/...`，同 mineru 先例），不 import。`pool.json` 只由本 skill 的 `litpool.py` 改写（单写者）。
+调用一律**按绝对路径起兄弟脚本/子代理**（`${HOME}/.claude/skills/<name>/...`，同 mineru 先例），不 import。`pool.json` 只由本 skill 的 `litpool.py` 改写（单写者）。事实审计与可读性审计**独立并行**、优化目标不同（正确 ≠ 清楚 ≠ 易读）；**不新增自由重写节点**——writer 先 plan 再 draft，修订只按两审计的 violation 受约束地改一次。
 
 > **可选延期件**：检索/书目层的 `research-retrieval`（Work/Report 去重、known-item recovery、按来源边际收益）本轮未建，是已记录的接缝；发现层仍为 OpenAlex+S2+Zotero(+可选 WoS)。
 
@@ -50,7 +53,7 @@ standard/deep 不再"从概念矩阵直接生成文章"。全文经**结构化�
 skill 里的自然语言规则可能因上下文压缩、子代理换弱模型、gate 未执行而失效——故关键约束由**脚本非零退出**兜底，且**任一闸失败即停**：
 
 - **全文失败不得变可引摘要**：拿不到全文的条目只进 `unacquired.md` 与"覆盖局限"，**绝不**临时改成可引用。
-- **任一 gate 非零退出 → 停 + 结构化报告**（卡在哪、为什么、下一步），**绝不**带病续跑写作/发布。gate = `evidence.py validate` / `synth.py check` / `audit.py gate`（各自 fail-closed）。
+- **任一 gate 非零退出 → 停 + 结构化报告**（卡在哪、为什么、下一步），**绝不**带病续跑写作/发布。gate = `evidence.py validate` / `synth.py check` / `plan.py check` / `audit.py gate` ∥ `readability.py gate` / `plan.py revlog`（各自 fail-closed；两审计并行、都要过）。
 - **schema 校验失败不得续写**：sidecar/账本畸形先修，再往下。
 - **被迫降档须重标**：若因工具缺失只能降到 quick，**重标报告类型与标题**为"基于摘要的速览"，并记进 `run-manifest.fallbacks_triggered`——不静默降级。
 - **环境/secret 检测只走 preflight**：任何外部能力（WoS 检索、MinerU OCR）开跑前，用其 `scripts/preflight.py --json-only` 探测能力（见各 skill 的 *Mandatory preflight contract*）；**绝不**自行读 `.env` / 打印环境变量 / `Get-ChildItem Env:` / 枚举 conda·Python / import-test 依赖。缺能力按快照 `status` 走**预定 fallback** 并记 `run-manifest`，不自探、不静默。
@@ -91,7 +94,7 @@ skill 里的自然语言规则可能因上下文压缩、子代理换弱模型�
 
 在当前工作区建**一个共享的 `lit-review/` 目录**，其下**每个调研项目一个 `<主题短横线slug>/` 子目录**——本次调研的工作目录（下文 `<工作目录>`，tool-map 里记作 `<wd>`）即 `lit-review/<主题slug>/`。同一工作区多次调研并列为 `lit-review/{<slug_1>, <slug_2>, …, <slug_n>}/`，互不干扰。
 
-该目录内含 `pool.json`、`run-manifest.json`（可观测性）、`preflight/`（各 skill 能力快照 `<skill>.json`）、`pdfs/`（下载的 PDF）、`ocr/`（结构化全文 + OCR 全文）、`extract/`（每篇 v2 证据 sidecar `<id>.json`）、`evidence/evidence-ledger.jsonl`（扁平证据账本）、`project-observations.json`（可选，项目观察）、`synthesis/`（claim-ledger / argument-map / review-dossier）、`drafts/`（review-v1/v2）、`audit/`（audit.json 等），及最终产物（`review.md`、`reading-list.md`、`unacquired.md`、`matrix.md`）——**下载内容与调研报告都落在这个项目子目录下**。后续所有 `litpool.py` 调用都用 `--pool "<工作目录>/pool.json"`；四个兄弟 skill 的脚本/子代理都读写**同一个** `<工作目录>`。用户要求归档时才在阶段 7 走 `--archive`。
+该目录内含 `pool.json`、`run-manifest.json`（可观测性）、`preflight/`（各 skill 能力快照 `<skill>.json`）、`pdfs/`（下载的 PDF）、`ocr/`（结构化全文 + OCR 全文）、`extract/`（每篇 v2 证据 sidecar `<id>.json`）、`evidence/evidence-ledger.jsonl`（扁平证据账本）、`project-observations.json`（可选，项目观察）、`synthesis/`（claim-ledger / argument-map / review-dossier）、`writing/`（reader-brief / message-map / text-plan / terminology-map / combined-violations / revision-log）、`drafts/`（review-v1/v2）、`audit/`（audit.json / readability-audit.json 等），及最终产物（`review.md`、`reading-list.md`、`unacquired.md`、`matrix.md`）——**下载内容与调研报告都落在这个项目子目录下**。后续所有 `litpool.py` 调用都用 `--pool "<工作目录>/pool.json"`；六个兄弟 skill 的脚本/子代理都读写**同一个** `<工作目录>`。用户要求归档时才在阶段 7 走 `--archive`。
 
 ## 工作流（严格按阶段顺序；每阶段满足**完成判据**才前进，gate 失败即停并报告）
 
@@ -147,20 +150,30 @@ skill 里的自然语言规则可能因上下文压缩、子代理换弱模型�
 
 ### 阶段 6 · 证据综合与反思（委托 `literature-synthesis`；论证骨架）
 不再"据矩阵直接写文章"。先把证据组织成**可审计的论点账本**，再反思饱和。
-- **综合（子代理写、脚本校）**：起**一个**综合子代理（独立上下文、不需 MCP），按 [`${HOME}/.claude/skills/literature-synthesis/references/synthesis-subagent.md`](../literature-synthesis/references/synthesis-subagent.md) 读 `meta.protocol` + `evidence/evidence-ledger.jsonl`（+ 可选 `project-observations.json`），产出 `synthesis/claim-ledger.json`（每条 claim 带 strength + 支持/反对/限定证据 + 文献/项目/推断三通道分离）+（decision_review）`synthesis/argument-map.json`。
-- **综合闸（fail-closed）**：`synth.py check --claims ... --ledger ... --pool ... [--argmap ...]`——强制"证据可解析且已获取全文、强度校准（strong 需 ≥2 direct 且 ≥2 不同 pool id）、通道分离、argument-map 绑定"。非零即停。过后 `synth.py dossier ...` 装配 `synthesis/review-dossier.json`（写作者唯一输入）。
+- **综合（子代理写、脚本校）**：起**一个**综合子代理（独立上下文、不需 MCP），按 [`${HOME}/.claude/skills/literature-synthesis/references/synthesis-subagent.md`](../literature-synthesis/references/synthesis-subagent.md) 读 `meta.protocol` + `evidence/evidence-ledger.jsonl`（+ 可选 `project-observations.json`），产出 `synthesis/claim-ledger.json`（每条 claim 带 strength + 支持/反对/限定证据 + 文献/项目/推断三通道分离 + **工程迁移类 claim 的 `warrant`/`target_conditions`/边界** + 顶层 `claim_relations`（RST 主从关系）/`terminology`）+（比较型/decision_review）`synthesis/argument-map.json`（含 `alternatives` 桶 + **有值 `matrix`**，作比较表的唯一格值来源）。
+- **综合闸（fail-closed）**：`synth.py check --claims ... --ledger ... --pool ... [--argmap ...]`——强制"证据可解析且已获取全文、强度校准（strong 需 ≥2 direct 且 ≥2 不同 pool id）、通道分离、**engineering_assessment 必带 warrant+target_conditions**、argument-map/matrix/claim_relations 引用均解析"。非零即停。过后 `synth.py dossier ...` 装配 `synthesis/review-dossier.json`（写作者唯一输入；投影 `warrants/claim_relations/terminology/reader_model/comparison.cells/header.sota_evidence_class`）。
 - **反思**：`litpool.py stats` 看覆盖；是否有范围内、预算内的实质缺口或空概念列？缺文献 → 带新查询**回到阶段 1/3**再滚一轮（新增 included 走增量抽取 + validate + `ingest`）；缺概念列（含子代理 `emergent_findings` 提示的新维度）→ 加列并对相关 included **补发抽取子代理**再 validate + `ingest` + 重综合；无则收口。**必要时定位读原文**——`Glob`/`Grep` 在 `<工作目录>/ocr/` 检索、`Read` 具体 `ocr/<id>/<id>.md` 核对（按需少量）。
 - **（触点 C · 可选）** 若 `stats` 标出 GAP，可对具体缺口发定向 WoS 检索（先征询）——补缺 + 其 Q 作**可辩护的精度/一致性证据**（注意：Q 是精度/主题一致性代理，**不等于**召回或饱和，见 [methodology §五](references/methodology.md)），命中 `--via wos` 入池。
 - **完成判据**：`claim-ledger.json` + `review-dossier.json` 已生成且 `synth.py check` 通过；无新的、范围内的实质缺口（概念饱和），或预算到顶。
 
-### 阶段 7 · 写作 · 独立审计 · 打包（委托 `review-writer` + `review-auditor`；核心交付②）
-- **写作（子代理，只读 dossier）**：按 review_type 选 `review-writer` 模板（`${HOME}/.claude/skills/review-writer/templates/<review_type>.md`），起写作子代理**只**读 `synthesis/review-dossier.json` 写 `drafts/review-v1.md`——开篇声明报告头，承证句尾附 `<!-- @claim <id> @strength <s> -->`，引用 `[@id]` 取自 dossier；**不新增事实/引用、不改 strength**。
-- **独立审计（编排器另起子代理，不与写作者共享上下文）**：起审计子代理按 [`${HOME}/.claude/skills/review-auditor/references/auditor-subagent.md`](../review-auditor/references/auditor-subagent.md) 只读 draft + dossier + 规则，写 `audit/claim-evidence-audit.json`。
-- **硬闸（fail-closed）**：`audit.py gate --draft "<工作目录>/drafts/review-v1.md" --claims ... --ledger ... --pool ... --subagent "<工作目录>/audit/claim-evidence-audit.json"`——确定性层（孤儿/非全文引用、无据强结论、高风险比较词、范围过泛、覆盖局限缺失）+ 并入语义层，**零 high-severity 才放行**。失败 → 据 violation 列表让写作者**改一次** → `review-v2.md` → 复审。
-- **产成品**：过闸后 `audit.py strip --draft "<工作目录>/drafts/review-v2.md" --audit "<工作目录>/audit/audit.json" --out "<工作目录>/review.md"`（**只在 pass 时**去标记）；`litpool.py readinglist --out reading-list.md` + `unacquired.md`；`litpool.py manifest --finalize --gate "audit.gate:0"`。
+### 阶段 6.5 · 篇章计划（委托 `review-writer` PLAN 模式；draft 前置）
+综述"正确但难读"的根因是 writer 把表达等同于"把 dossier 所有 claim 压进正文"。故成稿前先出**可审计的篇章计划**、过闸再动笔——**不做成稿后自由重写**（那会删限定/改强度/错配引用）。
+- **规划（子代理，只读 dossier）**：起 review-writer 的 PLAN 子代理，只读 `synthesis/review-dossier.json`，产出 `<工作目录>/writing/{reader-brief,message-map,text-plan,terminology-map}.json`——一条主组织轴线、每节 reader_question+takeaway、每段单一修辞角色 + 主题句 + claim_ids + 引用预算；术语放置层只引 `dossier.terminology`、不重定义。契约见 [review-writer/SKILL.md](../review-writer/SKILL.md) 的 PLAN 段。
+- **计划闸（fail-closed）**：`plan.py check --dossier "<工作目录>/synthesis/review-dossier.json"`（`${HOME}/.claude/skills/review-writer/scripts/plan.py`，默认从 dossier 推出 `<工作目录>/writing/`）——强制 claim 覆盖 100%（未写入的进 `omitted_claims` 且带理由）、每节 reader_question+takeaway、每段角色∈枚举且唯一、每承证段有引用预算、message-map 3–5 条 takeaway。非零即停。
+- **完成判据**：四份 `writing/` 计划产物齐备且 `plan.py check` 通过。
+
+### 阶段 7 · 成稿 · 双审计并行 · 受约束修订 · 打包（委托 `review-writer` + `review-auditor` + `readability-auditor`；核心交付②）
+- **成稿（子代理，只读 dossier + text-plan）**：起 review-writer 的 DRAFT 子代理，读 `synthesis/review-dossier.json` + `writing/text-plan.json` + 模板（`${HOME}/.claude/skills/review-writer/templates/<review_type>.md`；SOTA 按 `header.sota_evidence_class` 选 benchmark/fragmented/landscape 子型）写 `drafts/review-v1.md`——**严格按 text-plan**（每段以主题句起句、只完成其角色一件事、引用不超预算），开篇声明报告头，承证句尾附 `<!-- @claim <id> @strength <s> -->`，工程迁移 claim 把 `dossier.warrants` 的 warrant 写进正文；**不新增事实/引用、不改 strength、不删限定**。
+- **双审计并行（编排器各起独立子代理，均不与写作者共享上下文）**：
+  - **事实审计**：审计子代理按 [`${HOME}/.claude/skills/review-auditor/references/auditor-subagent.md`](../review-auditor/references/auditor-subagent.md) 写 `audit/claim-evidence-audit.json`；`audit.py gate --draft ... --claims ... --ledger ... --pool ... --subagent ...` → `audit/audit.json`（零 high 才 pass）。
+  - **可读性审计**：可读性子代理按 [`${HOME}/.claude/skills/readability-auditor/references/readability-subagent.md`](../readability-auditor/references/readability-subagent.md) 写 `audit/readability-semantic-audit.json`；`readability.py gate --draft "<工作目录>/drafts/review-v1.md" --text-plan "<工作目录>/writing/text-plan.json" --dossier "<工作目录>/synthesis/review-dossier.json" --subagent ...` → `audit/readability-audit.json`（零 high 才 pass）。
+  - 两审计**优化目标不同、并行独立**：事实审计查引用/强度/范围，可读性审计查密度/结构/连贯 + 修订对事实的保护。
+- **合流 + 受约束修订（改一次）**：`plan.py combine --factual "<工作目录>/audit/audit.json" --readability "<工作目录>/audit/readability-audit.json"` → `writing/combined-violations.json`（id 命名空间化）。起 review-writer 的 REVISE 子代理据它**只按 violation 受约束改一次** → `drafts/review-v2.md` + `writing/revision-log.json`（每笔记 action + `citations_preserved`/`strength_preserved`）；`plan.py revlog --revlog "<工作目录>/writing/revision-log.json" --violations "<工作目录>/writing/combined-violations.json"` 校验每 high 已处理且引用/强度保留。
+- **复审（两闸都在 v2 上跑；readability 加 `--baseline` 开审计保护）**：`audit.py gate`（对 v2）∥ `readability.py gate ... --baseline "<工作目录>/drafts/review-v1.md"`（对 v2，查修订未破坏 marker/引用/数字/通道标签）。
+- **产成品（双闸绑定）**：**两闸都 pass** 才 `audit.py strip --draft "<工作目录>/drafts/review-v2.md" --audit "<工作目录>/audit/audit.json" --readability "<工作目录>/audit/readability-audit.json" --out "<工作目录>/review.md"`（任一闸未 pass，strip 拒绝、无干净成品）；`litpool.py readinglist --out reading-list.md` + `unacquired.md`；`litpool.py manifest --finalize --gate "plan.gate:0" --gate "audit.gate:0" --gate "readability.gate:0"`。
 - **归档（仅当用户要求 `--archive`）**：对每篇 acquired 文献调 `literature-ingest` 入 Zotero + 生成 Obsidian 文献笔记，再用 `obsidian-vault` 以 wikilink/index 组织。
-- **完成判据**：`audit.py gate` 通过（零孤儿/非全文引用、零无据强结论、覆盖局限在、零 high）；`review.md`（无标记）+ `reading-list.md` + `unacquired.md` + `synthesis/` + `audit/` + `run-manifest.json`(finalized) + 语料齐备；（若归档）Zotero/Obsidian 已落地。
+- **完成判据**：`plan.py check` + `audit.py gate` + `readability.py gate`（+ 修订后 `plan.py revlog`）全过；`review.md`（无标记）+ `writing/` + `reading-list.md` + `unacquired.md` + `synthesis/` + `audit/`（audit.json + readability-audit.json）+ `run-manifest.json`(finalized) + 语料齐备；（若归档）Zotero/Obsidian 已落地。
 
 ## 完成判定
-- 走到阶段 7 且**四道闸全过**（`evidence.py validate` → `synth.py check` → `audit.py gate`；standard/deep）、`review.md`（无标记）+ `reading-list.md` + `unacquired.md` + `synthesis/` + `audit/` + `run-manifest.json` 齐备，即视为本次调研结束。
+- 走到阶段 7 且**六道闸全过**（`evidence.py validate` → `synth.py check` → `plan.py check` → `audit.py gate` ∥ `readability.py gate` → 修订后 `plan.py revlog`；standard/deep）、`review.md`（无标记）+ `writing/` + `reading-list.md` + `unacquired.md` + `synthesis/` + `audit/` + `run-manifest.json` 齐备，即视为本次调研结束。
 - 任一 gate 非零：**停在该阶段**，直接给结构化报告——卡在哪、为什么、下一步（含 `unacquired.md` 里可手动补的文献、`audit.json` 里的 violation 列表）；记进 `run-manifest`。绝不带病续跑（见「失败闭合纪律」）。

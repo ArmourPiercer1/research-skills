@@ -26,17 +26,17 @@ claim_scope: "允许: <...> / 不允许: <...> (dossier.header.claim_scope)"
 《纳入 N 篇、获取全文 M 篇；概念矩阵覆盖情况；检索/滚雪球范围。**独立性 caveat**（来自 `coverage_limitations.independence_caveat`）在此点明。》
 
 ## 四、候选方案比较
-《据 `dossier.comparison` 成表：行=方案、列=判据，每格绑定 claim（`[@id]` + 标记）。只填 dossier 里有的，不自造格。》
+《据 `dossier.comparison.cells` 成表：行=方案、列=判据，每格 = `value` + 绑定 `claim_id`（人类版只显示 `value` + `[@id]`，不显示 claim_id）。只填 cells 里有的，不自造格；`cells` 为空则退化为叙述比较，不硬造空表。》
 
 | 方案 | 《判据1》 | 《判据2》 | … |
 | --- | --- | --- | --- |
-| 《ManifoldDFO》 | 《支持/风险 claim 摘要 [@id]》 | … | |
+| 《ManifoldDFO》 | 《value [@id]》 | … | |
 
 ## 五、关键证据综合
 《**逐判据横读**，综合支持/反对/限定证据。每条论断挂强度与标记；反证必写；保留适用范围（不把局部量写成整体量）。》
 
 ## 六、项目适配分析
-《**项目观察**：…（`project_observations`，不与文献混引）。**工程推断**：…（`inference_steps`，显式写推断链）。**待验证假设**：…（speculative）。》
+《**项目观察**：…（`project_observations`，不与文献混引）。**工程推断**：…（`inference_steps`，并把 `dossier.warrants` 里该 claim 的 warrant 写成"证据→本项目结论"的显式桥，配 `target_conditions` 与边界——**不自造迁移理由**）。**待验证假设**：…（speculative）。》
 
 ## 七、推荐路线与阶段性实验
 《给可执行推荐 + 首批验证实验；推荐强度如实（多为 moderate/工程判断，非文献 strong）。》

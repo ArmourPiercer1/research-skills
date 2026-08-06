@@ -20,6 +20,21 @@
           "risks": {"type": "array", "items": {"type": "string"}, "description": "claim_ids that count against it"}
         }
       }
+    },
+    "matrix": {
+      "type": "array",
+      "description": "the VALUED comparison matrix (rows=alternatives × cols=criteria); each cell carries a value + the claim_id that backs it. This is the ONLY source of dossier.comparison.cells — supports/risks claim-id buckets cannot supply per-cell values (§7.3). Author a cell only where a claim actually backs it. Emitting a matrix (in ANY review_type, not just decision_review) is what makes the dossier able to render a real comparison table.",
+      "items": {
+        "type": "object",
+        "required": ["alternative", "criterion", "claim_id"],
+        "additionalProperties": true,
+        "properties": {
+          "alternative": {"type": "string", "description": "row — an alternative/method-family name (should match an alternatives key)"},
+          "criterion": {"type": "string", "description": "column — one of criteria[]"},
+          "value": {"type": "string", "description": "the cell value, e.g. 高 / 中 / 迁移证据 / 不直接输出状态"},
+          "claim_id": {"type": "string", "description": "the claim backing this cell (must exist in the ledger)"}
+        }
+      }
     }
   }
 }

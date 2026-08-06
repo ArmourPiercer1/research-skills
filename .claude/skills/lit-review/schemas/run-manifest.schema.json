@@ -27,7 +27,8 @@
         "extractor": {"type": "string"},
         "synthesizer": {"type": "string"},
         "writer": {"type": "string"},
-        "auditor": {"type": "string"}
+        "auditor": {"type": "string", "description": "factual auditor (review-auditor)"},
+        "readability_auditor": {"type": "string", "description": "readability auditor (readability-auditor)"}
       }
     },
     "tool_availability": {

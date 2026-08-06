@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://local/readability-auditor/readability-audit.schema.json",
+  "title": "readability audit",
+  "description": "The readability gate verdict at <wd>/audit/readability-audit.json (upgrade doc §10.1), written by `readability.py gate` after merging the deterministic metrics layer with the independent semantic sub-agent. status=fail whenever any HIGH readability violation exists (unambiguous structural breaks, audit-protection breakage, or a high semantic finding); metrics are alerts, not blockers (§10.4). `audit.py strip --readability` refuses to produce the clean review.md unless this file says pass — so a clean report needs BOTH the factual and the readability gate.",
+  "type": "object",
+  "required": ["status", "violations"],
+  "additionalProperties": true,
+  "properties": {
+    "status": {"type": "string", "enum": ["pass", "fail"]},
+    "summary": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "high": {"type": "integer"},
+        "medium": {"type": "integer"},
+        "low": {"type": "integer"}
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "description": "density alerts (§10.2) — informative, not blocking",
+      "additionalProperties": true,
+      "properties": {
+        "paragraphs": {"type": "integer"},
+        "paragraphs_over_450": {"type": "integer"},
+        "paragraphs_over_600": {"type": "integer"},
+        "max_paragraph_chars": {"type": "integer"},
+        "sentences": {"type": "integer"},
+        "avg_sentence_chars": {"type": "number"},
+        "sentences_over_100": {"type": "integer"},
+        "sentences_over_150": {"type": "integer"},
+        "citation_groups": {"type": "integer"}
+      }
+    },
+    "violations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "severity", "message"],
+        "additionalProperties": true,
+        "properties": {
+          "id": {"type": "string", "description": "e.g. R-001 (semantic sub-agent) — deterministic ones are id-namespaced by plan.py combine"},
+          "type": {"type": "string", "description": "paragraph-overload / citation-wall / parenthetical-overload / sentence-too-long / missing-decision-snapshot / missing-comparison-table / section-not-realized / heading-skip / unacquired-ids-in-main-text / marker-set-changed / citation-lost / number-changed / channel-label-dropped / readability-semantic"},
+          "severity": {"type": "string", "enum": ["high", "medium", "low"]},
+          "source": {"type": "string", "enum": ["deterministic", "subagent"]},
+          "location": {"type": "string", "description": "§4(c) / §para7 / S4-P1 …"},
+          "message": {"type": "string"},
+          "required_action": {"type": "string"},
+          "protected_claim_ids": {"type": "array", "items": {"type": "string"}, "description": "claim_ids the fix must not disturb"}
+        }
+      }
+    }
+  }
+}

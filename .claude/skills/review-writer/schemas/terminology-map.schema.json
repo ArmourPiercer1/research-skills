@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://local/review-writer/terminology-map.schema.json",
+  "title": "terminology placement map",
+  "description": "Writer PLAN artifact at <wd>/writing/terminology-map.json (upgrade doc §6.9). A PLACEMENT overlay on dossier.terminology — it says WHERE each term is first introduced and HOW it is glossed, but it NEVER redefines a term. The factual definition lives only in dossier.terminology (synthesis-owned); a `definition` key here is a violation `plan.py check` rejects, because the writer re-authoring a definition is a silent channel to invent facts. Each `term` must be a foreign key into dossier.terminology, and `first_use_section` must be a real section_id in text-plan.json.",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "terms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["term", "first_use_section"],
+        "additionalProperties": false,
+        "properties": {
+          "term": {"type": "string", "description": "FK to dossier.terminology[].term — NOT redefined here"},
+          "first_use_section": {"type": "string", "description": "the section_id where the term is first introduced/glossed"},
+          "gloss_form": {"type": "string", "description": "how it is introduced, e.g. '全称（缩写）：一句本项目语境角色说明' or 'inline code gloss'"}
+        }
+      }
+    }
+  }
+}

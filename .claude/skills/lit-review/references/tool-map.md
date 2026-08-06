@@ -86,15 +86,19 @@ uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" matrix --poo
 uv run --no-project python "${CLAUDE_SKILL_DIR}/scripts/litpool.py" unacquired --pool "<wd>/pool.json" --out "<wd>/unacquired.md"
 ```
 
-## 阶段 6–7 · 综合 / 写作 / 审计（质量链兄弟 skill）
+## 阶段 6–7 · 综合 / 计划 / 写作 / 双审计（质量链兄弟 skill）
 
 | 用途 | 复用对象 | 调用 |
 | --- | --- | --- |
-| 证据 → 论点账本 + 论证图 + dossier | **`literature-synthesis`** | 综合子代理写 `synthesis/{claim-ledger,argument-map}.json`；闸 `synth.py check --claims ... --ledger "<wd>/evidence/evidence-ledger.jsonl" --pool ... [--argmap ...]`；`synth.py dossier ...` 装配 `review-dossier.json`。脚本在 `${HOME}/.claude/skills/literature-synthesis/scripts/synth.py`。 |
-| dossier → 成稿 | **`review-writer`** | 写作子代理只读 `review-dossier.json` + `${HOME}/.claude/skills/review-writer/templates/<review_type>.md` → `drafts/review-v1.md`（带 `<!-- @claim -->` 标记）。 |
-| 草稿 → 审计裁决 + 干净成品 | **`review-auditor`** | `audit.py scan`（预览）；独立审计子代理写 `audit/claim-evidence-audit.json`；`audit.py gate --draft ... --claims ... --ledger ... --pool ... --subagent ...`（fail-closed）；过闸 `audit.py strip --draft ... --audit "<wd>/audit/audit.json" --out "<wd>/review.md"`。脚本在 `${HOME}/.claude/skills/review-auditor/scripts/audit.py`。 |
+| 证据 → 论点账本 + 论证图/矩阵 + dossier | **`literature-synthesis`** | 综合子代理写 `synthesis/{claim-ledger,argument-map}.json`（ledger 含 warrant/claim_relations/terminology，argmap 含有值 `matrix`）；闸 `synth.py check --claims ... --ledger "<wd>/evidence/evidence-ledger.jsonl" --pool ... [--argmap ...]`；`synth.py dossier ...` 装配 `review-dossier.json`（投影 warrants/claim_relations/terminology/reader_model/comparison.cells/sota_evidence_class）。脚本在 `${HOME}/.claude/skills/literature-synthesis/scripts/synth.py`。 |
+| dossier → 篇章计划（**先 plan**） | **`review-writer`**(plan) | PLAN 子代理只读 `review-dossier.json` 写 `writing/{reader-brief,message-map,text-plan,terminology-map}.json`；闸 `plan.py check --dossier "<wd>/synthesis/review-dossier.json"`。脚本在 `${HOME}/.claude/skills/review-writer/scripts/plan.py`。 |
+| 计划 → 成稿 | **`review-writer`**(draft) | DRAFT 子代理读 `review-dossier.json` + `writing/text-plan.json` + `${HOME}/.claude/skills/review-writer/templates/<review_type>.md`（SOTA 按 `header.sota_evidence_class` 选子型）→ `drafts/review-v1.md`（带 `<!-- @claim -->` 标记）。 |
+| 草稿 → **事实**审计裁决 | **`review-auditor`** | 独立审计子代理写 `audit/claim-evidence-audit.json`；`audit.py gate --draft ... --claims ... --ledger ... --pool ... --subagent ...`（fail-closed）。脚本在 `${HOME}/.claude/skills/review-auditor/scripts/audit.py`。 |
+| 草稿 → **可读性**审计裁决 | **`readability-auditor`** | 独立可读性子代理写 `audit/readability-semantic-audit.json`；`readability.py gate --draft ... --text-plan "<wd>/writing/text-plan.json" --dossier "<wd>/synthesis/review-dossier.json" --subagent ...`（fail-closed；v2 复审加 `--baseline "<wd>/drafts/review-v1.md"`）。脚本在 `${HOME}/.claude/skills/readability-auditor/scripts/readability.py`。 |
+| 两审计 → worklist → 受约束修订 | **`review-writer`**(revise) | `plan.py combine --factual "<wd>/audit/audit.json" --readability "<wd>/audit/readability-audit.json"` → `writing/combined-violations.json`；REVISE 子代理据它改一次 → `review-v2.md` + `writing/revision-log.json`；`plan.py revlog --revlog ... --violations ...` 校验。 |
+| **双闸** → 干净成品 | **`review-auditor`** | 两闸都 pass 才 `audit.py strip --draft "<wd>/drafts/review-v2.md" --audit "<wd>/audit/audit.json" --readability "<wd>/audit/readability-audit.json" --out "<wd>/review.md"`。 |
 
-> **独立性**：审计子代理由**主控另起**、全新上下文、只按路径拿 draft + dossier + 规则，**不继承写作者思维链**（路线图 §10.5）。
+> **独立性**：事实审计与可读性审计子代理均由**主控另起**、全新上下文、只按路径拿 draft + 计划 + dossier + 规则，**不继承写作者思维链**（升级文档 §4.2；两审计优化目标不同、并行）。
 
 ## 阶段 7 · 归档（仅 `--archive`；作为 skill 调用）
 | 用途 | 复用 skill | 调用 |

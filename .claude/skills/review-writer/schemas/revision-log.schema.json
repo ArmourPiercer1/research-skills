@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://local/review-writer/revision-log.schema.json",
+  "title": "revision log",
+  "description": "Writer REVISE artifact at <wd>/writing/revision-log.json (upgrade doc §11.4). One entry per violation the constrained revision addressed, recording the action taken and — critically — that the edit preserved citations and claim strength. `plan.py revlog` enforces: every HIGH violation in combined-violations.json is addressed here, every entry's citations_preserved && strength_preserved are true, and no entry addresses a phantom violation id. This is what makes 'the readability fix did not break the facts' auditable rather than assumed.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["entries"],
+  "properties": {
+    "revised_from": {"type": "string", "description": "e.g. drafts/review-v1.md"},
+    "revised_to": {"type": "string", "description": "e.g. drafts/review-v2.md"},
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["violation_id", "action", "citations_preserved", "strength_preserved"],
+        "additionalProperties": true,
+        "properties": {
+          "violation_id": {"type": "string", "description": "id from combined-violations.json (F-### or R-###)"},
+          "action": {"type": "string", "description": "e.g. 'split paragraph', 'move id list to appendix', 'add topic sentence'"},
+          "affected_claim_ids": {"type": "array", "items": {"type": "string"}},
+          "citations_preserved": {"type": "boolean", "description": "must be true — the edit dropped/repointed no [@id]"},
+          "strength_preserved": {"type": "boolean", "description": "must be true — the edit changed no claim strength/qualifier"}
+        }
+      }
+    }
+  }
+}

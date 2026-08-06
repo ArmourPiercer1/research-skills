@@ -30,8 +30,24 @@
       "enum": ["narrative_review", "scoping_review", "systematic_mapping", "decision_review", "state_of_the_art"],
       "description": "methodological GENRE + purpose of the review (orthogonal to mode's effort tier). Determines report structure, allowed claim kinds, and the review-writer template. Declared in Stage 0 and echoed in the report header."
     },
+    "sota_evidence_class": {
+      "type": "string",
+      "enum": ["benchmark", "fragmented_evidence", "decision_landscape", ""],
+      "description": "state_of_the_art only (optional seed) — SOTA sub-genre; if omitted, the synthesis sub-agent sets it in claim-ledger meta from evidence comparability. Projected to dossier.header.sota_evidence_class to pick the SOTA template branch (§13)."
+    },
     "purpose": {"type": "string", "description": "why this review is written, e.g. '为 eoopt 阶段 3 选择流形切向黑箱优化器'"},
     "audience": {"type": "array", "items": {"type": "string"}, "description": "who the report is for, e.g. ['项目负责人','算法开发人员']"},
+    "reader_model": {
+      "type": "object",
+      "description": "optional Stage-0 seed of the reader model (projected verbatim to dossier.reader_model; the writer's plan stage expands it into writing/reader-brief.json). If omitted, dossier.reader_model falls back to {audience}.",
+      "additionalProperties": true,
+      "properties": {
+        "audience": {"type": "array", "items": {"type": "string"}},
+        "prior_knowledge": {"type": "object", "additionalProperties": {"type": "string"}, "description": "topic -> advanced|intermediate|basic"},
+        "reading_goals": {"type": "array", "items": {"type": "string"}},
+        "decisions_supported": {"type": "array", "items": {"type": "string"}}
+      }
+    },
     "expected_output": {
       "type": "object",
       "additionalProperties": true,

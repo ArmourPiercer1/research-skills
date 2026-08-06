@@ -1,36 +1,66 @@
 ---
 name: review-writer
-description: 把 literature-synthesis 产出的 review-dossier.json 写成成稿综述——按 review_type 选模板（decision_review 决策备忘 / narrative 主题综述 / scoping / mapping / SOTA），只做章节组织与语言表达，不新增事实/引用、不改结论强度、不删限定。每个承证句附 claim 标记供审计。Use when writing up a literature or decision review from a synthesis dossier. 组织论证/定强度 → literature-synthesis；审计成稿 → review-auditor。
+description: 把 literature-synthesis 产出的 review-dossier.json 写成成稿综述——先 PLAN（reader-brief/message-map/text-plan/terminology-map，过 plan.py 计划闸）再 DRAFT 再受约束 REVISE；按 review_type 选模板，只做篇章组织与语言表达，不新增事实/引用、不改结论强度、不删限定。每个承证句附 claim 标记供审计。Use when writing up a literature or decision review from a synthesis dossier. 组织论证/定强度 → literature-synthesis；审计成稿事实 → review-auditor；审计可读性 → readability-auditor。
 ---
 
 # review-writer
 
-只负责**表达**：章节组织、语言、信息压缩、表格与摘要、适配受众文体。**边界**（路线图 §8.1）——不得新增文献、新增事实、修改 claim strength、删除关键限定、把 tentative 写成确定、引入 dossier 里没有的比较。这些边界让"换个写作模型，事实与推荐不漂移"成立。
+只负责**表达**：篇章规划、章节组织、语言、信息分层、表格与摘要、适配受众文体。**边界**（升级文档 §2.2/§3.2）——不得新增文献、新增事实、修改 claim strength、删除关键限定、把 tentative 写成确定、引入 dossier 里没有的比较或迁移理由。这些边界让"换个写作模型，事实与推荐不漂移"成立。
 
-## 唯一输入
+## 唯一事实源
 
-`<wd>/synthesis/review-dossier.json`（[schema](../literature-synthesis/schemas/review-dossier.schema.json)）+ 一个模板 + 一份 writer-config（见 [references/writer-config.md](references/writer-config.md)）。**不读** pool、不读全文、不碰检索工具——写的人拿到的就是论证骨架。
+`<wd>/synthesis/review-dossier.json`（[schema](../literature-synthesis/schemas/review-dossier.schema.json)）+ 一个模板 + 一份 writer-config（见 [references/writer-config.md](references/writer-config.md)）。**不读** pool、不读全文、不碰检索工具——你拿到的就是论证骨架，含 `claims / warrants / claim_relations / terminology / reader_model / comparison.cells`。
+
+## 三个模式：先 plan、再 draft、再受约束 revise
+
+现系统能保证综述**正确**，但会放行"正确但难读"——把 dossier 里所有 claim 尽量压进正文（超长段、引用墙、限定淹没主线）。所以写作拆成三段，先规划成一等磁盘产物、过闸，再动笔（升级文档 §3.1/§3.4）。
+
+### 1. PLAN — 先出可审计的篇章计划（不写正文）
+
+读 dossier，产出到 `<wd>/writing/`（都是**呈现层**，不得改写事实）：
+
+| 产物 | 内容 | schema |
+| --- | --- | --- |
+| `reader-brief.json` | 主/次读者、先验知识、阅读目标、2/10/30 分钟三层阅读路径 | [reader-brief](schemas/reader-brief.schema.json) |
+| `message-map.json` | 一句话结论 + 3–5 条 takeaway（各绑 claim_id）+ 最大不确定性 + 推荐动作 + do-not-overstate | [message-map](schemas/message-map.schema.json) |
+| `text-plan.json` | 一条主组织轴线；每节 reader_question + takeaway；每段一张卡：**单一修辞角色** + 主题句 + claim_ids + 引用预算 | [text-plan](schemas/text-plan.schema.json) |
+| `terminology-map.json` | 术语首次出现在哪节、怎么加注（**只放置、不重定义**，定义在 dossier.terminology） | [terminology-map](schemas/terminology-map.schema.json) |
+
+段落修辞角色枚举（每段恰一个 primary、至多一个 secondary）：`orientation / main_claim / evidence / comparison / mechanism_or_warrant / counterevidence / boundary / project_implication / transition / section_takeaway`。一段承担三种以上方法族或两个以上互不从属的主结论 → 必须拆段。
+
+**计划闸（fail-closed，非零即停）**——先过闸才准 draft：
+
+```powershell
+uv run --no-project python "${HOME}/.claude/skills/review-writer/scripts/plan.py" check `
+  --dossier "<工作目录>/synthesis/review-dossier.json"   # 默认从此推出 <工作目录>/writing/
+```
+
+强制：**claim 覆盖 100%**（每条 dossier claim 要么进某段，要么进 `text-plan.omitted_claims` 且写明理由）、每节有 reader_question+takeaway、每段角色 ∈ 枚举、承证段有整数 citation_budget、message-map 3–5 条 takeaway 且各 claim 存在、terminology-map 不带 definition。**语义**（角色是否名副其实、单轴、≤3 方法族）不在这里判——交 readability-auditor。
+
+### 2. DRAFT — 严格照 text-plan 写 `drafts/review-v1.md`
+
+只据 `review-dossier.json` + `text-plan.json` + 模板成稿：每段以其 `topic_sentence` 起句、只完成其 `role` 一件事、引用不超 `citation_budget`；一条 claim 可写成多句、不得为"简洁"合并语义不同的 claim；限定条件不得删。保留下面三条硬约定。
+
+### 3. REVISE — 只按 violation 改一次 → `drafts/review-v2.md`
+
+两审计（事实 review-auditor ∥ 可读性 readability-auditor）产出后，主控用 `plan.py combine` 合成 `writing/combined-violations.json`；据它**受约束修订**（分段/拆句/调序/加导航句/移机器清单进附录/生成 dossier 已定义的表——**禁**新增 claim、改 strength、删 uncertainty、替换引用、改数字），并写 `writing/revision-log.json`（每 violation 记 action + `citations_preserved`/`strength_preserved`）。`plan.py revlog` 校验：每 high violation 已处理、每笔编辑保引用与强度。**不做无约束自改。**
 
 ## 按 review_type 选模板
 
 | review_type | 模板 | 状态 |
 | --- | --- | --- |
-| `decision_review` | [templates/decision-review.md](templates/decision-review.md) | 完整（§15 决策报告靶子） |
-| `narrative_review` | [templates/narrative-review.md](templates/narrative-review.md) | 完整（= 经典主题综述，默认回退） |
-| `scoping_review` | [templates/scoping-review.md](templates/scoping-review.md) | 骨架（本轮不特化，回退叙事处理） |
+| `decision_review` | [templates/decision-review.md](templates/decision-review.md) | 完整（决策备忘；比较矩阵读 `comparison.cells`） |
+| `state_of_the_art` | [templates/state-of-the-art.md](templates/state-of-the-art.md) | 完整，按 `header.sota_evidence_class` 分 benchmark/fragmented-evidence/decision-landscape 三型（§13） |
+| `narrative_review` | [templates/narrative-review.md](templates/narrative-review.md) | 完整（经典主题综述，默认回退） |
+| `scoping_review` | [templates/scoping-review.md](templates/scoping-review.md) | 骨架（回退叙事） |
 | `systematic_mapping` | [templates/systematic-mapping.md](templates/systematic-mapping.md) | 骨架 |
-| `state_of_the_art` | [templates/state-of-the-art.md](templates/state-of-the-art.md) | 骨架 |
 
-## 三条硬约定
+## 三条硬约定（draft/revise 都守）
 
 1. **报告头**：开篇必须声明 **报告类型 / 目的 / 受众 / 结论适用范围**（来自 `dossier.header`）——回答"这份报告为什么写、为谁写、用于什么决策"。
 2. **claim 标记**：每个承证句**句尾**附惰性标记 `<!-- @claim <claim_id> @strength <strength> -->`（渲染不可见、供审计 grep）。引用写 `[@pool_id]`，取自该 claim 的 `dossier.citations`（多篇用 `[@a; @b]`）。审计过后由 `audit.py strip` 去掉标记生成干净 `review.md`——**不过审就没有干净成品**。
-3. **三通道显式标签**：`dossier` 里区分了文献证据 / 项目观察 / 工程推断 / 待验证假设——写作时**保持标签**（"文献证据：…""项目观察：…""工程推断：…""待验证假设：…"），绝不用同一引用语法混写；强度弱的 claim（tentative/speculative）措辞相应保守。
+3. **三通道显式标签**：`dossier` 区分文献证据 / 项目观察 / 工程推断 / 待验证假设——写作时**保持标签**、绝不用同一引用语法混写；工程推断类 claim 必须把 `dossier.warrants` 里的 warrant（证据→结论的桥）写进正文，**不得自造迁移理由**；强度弱的 claim（tentative/speculative）措辞相应保守。
 
 ## 覆盖局限
 
-结尾"覆盖局限"小节**必写**，内容来自 `dossier.coverage_limitations`：未获取全文的 id、仅摘要的 id、未闭合缺口、以及**独立性未验证**的 caveat。缺这节审计会 `missing-coverage-limitations` 拦停。
-
-## 两遍上限
-
-writer → `drafts/review-v1.md` → review-auditor 出 violation 列表 → 据表**改一次** → `drafts/review-v2.md` → 复审。不做无约束自改。
+结尾"覆盖局限"小节**必写**，内容来自 `dossier.coverage_limitations`：未获取全文的 id、仅摘要的 id、未闭合缺口、独立性未验证 caveat。**完整未获取 ID 清单进附录**、正文只给计数与"哪些主题因而证据偏薄"（§1 原因九）。缺这节审计会 `missing-coverage-limitations` 拦停。

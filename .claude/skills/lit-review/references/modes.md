@@ -4,12 +4,13 @@
 
 | 维度 | quick 速览 | standard 标准（默认） | deep 深研 |
 | --- | --- | --- | --- |
-| 走的阶段 | 0(轻)→1→2→6(短)→7 | 0→1→2→3→4→5→6→7 | 同 standard，且阶段 3/6 多轮至饱和 |
+| 走的阶段 | 0(轻)→1→2→6(短)→7 | 0→1→2→3→4→5→6→6.5→7 | 同 standard，且阶段 3/6 多轮至饱和 |
 | 滚雪球（阶段 3） | 跳过 | 1 轮 | 多轮，直到饱和或预算到顶 |
 | 全文获取（阶段 4，委托 evidence-extraction） | 跳过（仅摘要级） | 每篇一个抽取子代理并行；源码优先、仅 PDF 才 OCR | 同 standard |
 | 证据抽取（阶段 5） | 摘要级要点，不建账本 | 子代理抽 v2 证据单元（claim_type/directness/假设/局限） → `evidence.py validate` → `ingest` 吐 evidence-ledger | 同 standard，多证据/更细维度 |
-| 综合（阶段 6，委托 literature-synthesis） | 短综合，不建账本 | claim-ledger（强度校准 + 三通道分离）+ dossier；闸 `synth.py check` | + argument-map，多轮至饱和 |
-| 写作+审计（阶段 7，委托 review-writer/auditor） | 摘要级速览（明标非全文接地） | writer 从 dossier 写 → 独立审计 `audit.py gate` → strip 出干净 review.md | 同 standard，规模更大 |
+| 综合（阶段 6，委托 literature-synthesis） | 短综合，不建账本 | claim-ledger（强度校准 + 三通道 + warrant/claim_relations/terminology）+ dossier（含 comparison.cells）；闸 `synth.py check` | + argument-map/matrix，多轮至饱和 |
+| 计划（阶段 6.5，委托 review-writer PLAN） | 跳过（无 dossier，不建计划） | reader-brief/message-map/text-plan/terminology-map；闸 `plan.py check`（覆盖/角色/reader_question） | 同 standard |
+| 写作+双审计（阶段 7，委托 review-writer/auditor/readability-auditor） | 摘要级速览（明标非全文接地，无计划/审计） | writer 按 text-plan draft → 事实审计 `audit.py gate` ∥ 可读性审计 `readability.py gate` → 受约束修订(`plan.py revlog`) → **双闸** strip 出干净 review.md | 同 standard，规模更大 |
 | 典型预算 | max_sources≈10, iterations=0, queries≈6 | max_sources≈25, iterations=1, queries≈12 | max_sources≈60+, iterations≥3, queries≈25+ |
 | 主产物 | 阅读清单 + 短综合（3–5 段） | 语料 + 证据账本 + 论点账本 + dossier + **审计过的**综述 | 同 standard，规模更大 |
 | 兜底 | — | — | 需 PRISMA/meta 时把系统性综述交给 `deep-research` |

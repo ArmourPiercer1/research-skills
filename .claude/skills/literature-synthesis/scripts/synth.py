@@ -10,13 +10,18 @@ that judgment:
            evidence ledger; every SUPPORTING evidence's paper is acquired (no
            abstract-only backing a claim); strength is calibrated (a `strong`
            claim needs >=2 DIRECT units from >=2 distinct papers); literature
-           and project channels are kept separate; argument-map claim refs exist.
+           and project channels are kept separate; every engineering_assessment
+           claim carries a warrant + target_conditions (§12); argument-map,
+           matrix cells, and claim_relations refs all resolve to real claims.
 
   dossier  deterministically assemble synthesis/review-dossier.json (the writer's
            ONLY input) from the validated ledger + argument map + pool protocol,
            resolving evidence ids to short-quote citations and deriving coverage
-           limitations from the pool. Structure is script-guaranteed; the sub-
-           agent supplies only content.
+           limitations from the pool. Also projects the enrichment the plan-first
+           writer needs: reader_model (seed from protocol), claim_relations,
+           per-claim warrants, terminology, header.sota_evidence_class, and a
+           VALUED comparison matrix (comparison.cells, from argument-map.matrix).
+           Structure is script-guaranteed; the sub-agent supplies only content.
 
 Pure standard library. Independence note: true independence-group dedup needs the
 Work model (deferred); `check` uses the distinct-pool-id proxy and `dossier`
@@ -38,6 +43,7 @@ except Exception:
     pass
 
 STRENGTHS = ("strong", "moderate", "tentative", "speculative")
+RELATION_TYPES = ("supports", "contrasts", "qualifies", "causes", "enables", "limits")
 
 
 def _load_json(path):
@@ -68,7 +74,8 @@ def _obs_ids(path):
 
 
 def cmd_check(args):
-    claims = _load_json(args.claims).get("claims", [])
+    claims_doc = _load_json(args.claims)
+    claims = claims_doc.get("claims", [])
     ledger = _load_ledger(args.ledger)
     ev_by_id = {r.get("evidence_id"): r for r in ledger if r.get("evidence_id")}
     acq_by_pool = {e["id"]: e.get("acquisition") for e in _load_json(args.pool).get("entries", [])}
@@ -113,7 +120,15 @@ def cmd_check(args):
             if len(direct_pids) < 2:
                 errors.append((cid, "strength=strong needs >=2 DIRECT supporting units from >=2 "
                                     "distinct papers; got {} {}".format(len(direct_pids), sorted(direct_pids))))
-    # 4. argument-map claim refs
+        # 4. warrant required for engineering-inference claims (§12: writer must not invent the bridge)
+        if c.get("claim_class") == "engineering_assessment":
+            if not (c.get("warrant") or "").strip():
+                errors.append((cid, "claim_class=engineering_assessment requires an explicit `warrant` "
+                                    "(the evidence→claim bridge) so the writer never invents the migration rationale"))
+            if not (c.get("target_conditions") or []):
+                errors.append((cid, "engineering_assessment claim needs `target_conditions` "
+                                    "(the project conditions under which the warrant holds)"))
+    # 5. argument-map claim refs (supports/risks buckets + valued matrix cells)
     if args.argmap and os.path.exists(args.argmap):
         am = _load_json(args.argmap)
         for name, alt in (am.get("alternatives") or {}).items():
@@ -121,16 +136,33 @@ def cmd_check(args):
                 for ref in (alt.get(key) or []):
                     if ref not in claim_ids:
                         errors.append(("argmap:" + name, "{} references unknown claim_id '{}'".format(key, ref)))
+        for cell in (am.get("matrix") or []):
+            ref = cell.get("claim_id")
+            if ref and ref not in claim_ids:
+                errors.append(("argmap:matrix", "cell ({}/{}) references unknown claim_id '{}'".format(
+                    cell.get("alternative", "?"), cell.get("criterion", "?"), ref)))
+    # 6. claim_relations refs + relation enum
+    for rel in (claims_doc.get("claim_relations") or []):
+        for end in ("source", "target"):
+            ref = rel.get(end)
+            if ref and ref not in claim_ids:
+                errors.append(("claim_relations", "{} references unknown claim_id '{}'".format(end, ref)))
+        rtype = rel.get("relation")
+        if rtype and rtype not in RELATION_TYPES:
+            errors.append(("claim_relations", "unknown relation '{}' (one of {})".format(rtype, RELATION_TYPES)))
     print("checked {} claim(s) against {} evidence unit(s)".format(len(claims), len(ev_by_id)))
     for cid, msg in errors:
         print("  ERR [{}] {}".format(cid, msg))
     if errors:
         sys.exit("\nFAIL: {} synthesis violation(s) — fix the claim ledger before writing".format(len(errors)))
-    print("\nOK: evidence resolves & acquired; strengths calibrated; channels separated; argument-map bound.")
+    print("\nOK: evidence resolves & acquired; strengths calibrated; channels separated; "
+          "warrants present; argument-map & claim-relations bound.")
 
 
 def cmd_dossier(args):
-    claims = _load_json(args.claims).get("claims", [])
+    claims_doc = _load_json(args.claims)
+    claims = claims_doc.get("claims", [])
+    ledger_meta = claims_doc.get("meta", {})
     ledger = _load_ledger(args.ledger)
     ev_by_id = {r.get("evidence_id"): r for r in ledger if r.get("evidence_id")}
     pool = _load_json(args.pool)
@@ -143,6 +175,7 @@ def cmd_dossier(args):
         "question": proto.get("question", ""),
         "sub_questions": proto.get("sub_questions", []),
         "claim_scope": proto.get("claim_scope", {}),
+        "sota_evidence_class": ledger_meta.get("sota_evidence_class") or proto.get("sota_evidence_class", ""),
     }
     dossier_claims, by_cid = [], {}
     for c in claims:
@@ -165,6 +198,24 @@ def cmd_dossier(args):
     else:
         sections = [{"title": "证据综合", "claim_ids": [c.get("claim_id") for c in claims]}]
     dossier = {"header": header, "sections": sections, "claims": dossier_claims}
+    # reader model — factual seed (writer expands into writing/reader-brief.json; synthesis owns no reading order)
+    reader_model = proto.get("reader_model") or ({"audience": proto.get("audience", [])} if proto.get("audience") else {})
+    if reader_model:
+        dossier["reader_model"] = reader_model
+    # RST relations + Toulmin warrants + terminology — projected from the ledger (writer must not invent, §12)
+    if claims_doc.get("claim_relations"):
+        dossier["claim_relations"] = claims_doc["claim_relations"]
+    warrants = [
+        {"claim_id": c.get("claim_id"), "warrant": c.get("warrant", ""),
+         "target_conditions": c.get("target_conditions", []),
+         "rebuttal_or_boundary": c.get("rebuttal_or_boundary", "")}
+        for c in claims
+        if c.get("warrant") or c.get("target_conditions") or c.get("rebuttal_or_boundary")
+    ]
+    if warrants:
+        dossier["warrants"] = warrants
+    if claims_doc.get("terminology"):
+        dossier["terminology"] = claims_doc["terminology"]
     if args.argmap and os.path.exists(args.argmap):
         am = _load_json(args.argmap)
 
@@ -177,6 +228,12 @@ def cmd_dossier(args):
             return out
         alts = {name: {"supports": _proj(alt.get("supports")), "risks": _proj(alt.get("risks"))}
                 for name, alt in (am.get("alternatives") or {}).items()}
+        # valued matrix cells — the ONLY source of comparison.cells (§7.3); a matrix row need not be in alternatives{}
+        for cell in (am.get("matrix") or []):
+            row = alts.setdefault(cell.get("alternative", ""), {"supports": [], "risks": []})
+            row.setdefault("cells", []).append({"criterion": cell.get("criterion", ""),
+                                                "claim_id": cell.get("claim_id", ""),
+                                                "value": cell.get("value", "")})
         dossier["comparison"] = {"decision": am.get("decision", ""),
                                  "criteria": am.get("criteria", []), "alternatives": alts}
     dossier["coverage_limitations"] = {
@@ -191,9 +248,10 @@ def cmd_dossier(args):
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with open(out, "w", encoding="utf-8") as fh:
         json.dump(dossier, fh, ensure_ascii=False, indent=2)
+    enrich = [k for k in ("reader_model", "claim_relations", "warrants", "terminology", "comparison") if k in dossier]
     print("wrote dossier -> {} ({} claim(s), {} section(s){})".format(
         out, len(dossier_claims), len(sections),
-        ", + comparison" if "comparison" in dossier else ""))
+        (", + " + ", ".join(enrich)) if enrich else ""))
 
 
 def build_parser():

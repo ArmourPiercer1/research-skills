@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://local/review-writer/text-plan.schema.json",
+  "title": "hierarchical text plan",
+  "description": "Writer PLAN artifact at <wd>/writing/text-plan.json (upgrade doc §5.3-5.4). The auditable chapter plan the draft is written from: one main organizing axis, per-section reader_question + takeaway, and paragraph cards each with ONE primary rhetorical role, a topic sentence, its claim_ids, and a citation budget. This is what turns 'concept-complete' into 'coherent'. `plan.py check` enforces: every dossier claim is covered by some paragraph OR listed in omitted_claims (with reason); every section has reader_question+takeaway; every paragraph's role is in the enum and unique-per-paragraph; claim-bearing paragraphs carry an integer citation_budget. Semantic checks (does the prose match the role, <=3 method families/paragraph, single axis) are the readability auditor's job, not this gate.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["sections"],
+  "properties": {
+    "organizing_axis": {"type": "string", "description": "the ONE main organizing axis of the body (§6.3); the second comparison axis goes into the matrix/appendix, not repeated prose"},
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["section_id", "title", "reader_question", "takeaway", "paragraphs"],
+        "additionalProperties": true,
+        "properties": {
+          "section_id": {"type": "string", "description": "e.g. S4 (unique)"},
+          "title": {"type": "string"},
+          "reader_question": {"type": "string", "description": "the question this section answers (§6.2)"},
+          "takeaway": {"type": "string", "description": "the section's one-line conclusion (§6.3)"},
+          "claim_ids": {"type": "array", "items": {"type": "string"}, "description": "optional section-level claim bucket"},
+          "paragraphs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["paragraph_id", "role", "topic_sentence"],
+              "additionalProperties": true,
+              "properties": {
+                "paragraph_id": {"type": "string", "description": "e.g. S4-P1 (unique)"},
+                "role": {
+                  "type": "string",
+                  "enum": ["orientation", "main_claim", "evidence", "comparison", "mechanism_or_warrant", "counterevidence", "boundary", "project_implication", "transition", "section_takeaway"],
+                  "description": "the ONE primary rhetorical function (§5.4); a paragraph carrying three-plus method families or two-plus nuclei must be split"
+                },
+                "secondary_role": {
+                  "type": "string",
+                  "enum": ["orientation", "main_claim", "evidence", "comparison", "mechanism_or_warrant", "counterevidence", "boundary", "project_implication", "transition", "section_takeaway"],
+                  "description": "at most one secondary role"
+                },
+                "topic_sentence": {"type": "string", "description": "the paragraph's leading sentence, summarizing what follows"},
+                "claim_ids": {"type": "array", "items": {"type": "string"}, "description": "dossier claims realized in this paragraph"},
+                "citation_budget": {"type": "integer", "minimum": 0, "description": "max citation clusters in this paragraph (§6.4 / §6.10); required on claim-bearing paragraphs"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "omitted_claims": {
+      "type": "array",
+      "description": "auditable escape hatch: dossier claims deliberately NOT written into the body, each with a reason. Coverage = (covered ∪ omitted) ⊇ dossier claims — this stops the writer from name-dropping claims just to pass the gate.",
+      "items": {
+        "type": "object",
+        "required": ["claim_id", "reason"],
+        "additionalProperties": true,
+        "properties": {
+          "claim_id": {"type": "string"},
+          "reason": {"type": "string"}
+        }
+      }
+    }
+  }
+}

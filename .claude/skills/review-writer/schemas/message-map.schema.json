@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://local/review-writer/message-map.schema.json",
+  "title": "message map",
+  "description": "Writer PLAN artifact at <wd>/writing/message-map.json (upgrade doc §5.2). The message hierarchy the decision snapshot renders from: one-sentence answer, 3-5 top takeaways (each bound to claim_ids so nothing is invented), the central uncertainty, the recommended action, and the do-not-overstate list. `plan.py check` enforces 3-5 takeaways, a non-empty one_sentence_answer, and that every takeaway claim_id exists in the dossier.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["one_sentence_answer", "top_takeaways"],
+  "properties": {
+    "one_sentence_answer": {"type": "string", "description": "the single-sentence verdict a 2-minute reader gets"},
+    "top_takeaways": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "required": ["id", "statement"],
+        "additionalProperties": true,
+        "properties": {
+          "id": {"type": "string", "description": "e.g. T1"},
+          "statement": {"type": "string"},
+          "strength": {"type": "string", "enum": ["strong", "moderate", "tentative", "speculative"]},
+          "claim_ids": {"type": "array", "items": {"type": "string"}, "description": "the dossier claims this takeaway rests on"}
+        }
+      }
+    },
+    "central_uncertainty": {"type": "string"},
+    "recommended_action": {"type": "string"},
+    "do_not_overstate": {"type": "array", "items": {"type": "string"}, "description": "claims the report must NOT be read as making, e.g. '目前无直接 MeV-UED 四轴样品对中 SOTA benchmark'"}
+  }
+}
