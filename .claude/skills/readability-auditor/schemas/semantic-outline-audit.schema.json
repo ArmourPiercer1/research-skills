@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://local/readability-auditor/semantic-outline-audit.schema.json",
+  "title": "semantic outline audit",
+  "description": "The PRE-DRAFT semantic outline review at <wd>/writing/semantic-outline-audit.json (Narrative Selection v1, plan doc 20260807 §7). Written by an INDEPENDENT semantic-outline-reviewer sub-agent (fresh context, reads the PLAN not the draft — narrative-plan + message-map + text-plan + dossier + template) that judges what the deterministic plan.py check cannot: is there a single answer, does every core argument serve it, does every section add knowledge, does the summary trace to the narrative tree, is the comparison split sound, is an important counter-evidence being quietly omitted. It does NOT judge factual correctness and does NOT edit files. `plan.py outline-gate` merges this with narrative-plan-check.json: the draft is allowed ONLY when plan-check==pass AND this audit has zero HIGH violations (§7.3).",
+  "type": "object",
+  "required": ["status", "violations"],
+  "additionalProperties": true,
+  "properties": {
+    "status": {"type": "string", "enum": ["done"]},
+    "narrative_one_sentence": {"type": "string", "description": "the reviewer's own one-sentence restatement of the whole-report narrative; if it cannot be stated, that is itself a structure problem"},
+    "violations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "severity"],
+        "additionalProperties": true,
+        "properties": {
+          "id": {"type": "string", "description": "e.g. O-101"},
+          "type": {
+            "type": "string",
+            "description": "HIGH: no-single-answer / argument-not-serving-answer / duplicate-core-claim / claim-destination-leakage / section-no-knowledge-gain / axis-switch / summary-body-mismatch / core-argument-not-realized / comparison-strategy-missing / boundary-detached / heading-tree-invalid / dependency-order-invalid / important-counterevidence-omitted. MEDIUM: weak-transition / weak-section-closer / too-many-supporting-claims / appendix-detail-in-body / comparison-prose-duplication / reader-question-too-broad / nugget-overlap. LOW: title-wording / minor-ordering / minor-signposting (§7.3)."
+          },
+          "severity": {"type": "string", "enum": ["high", "medium", "low"]},
+          "location": {"type": "string", "description": "S4 / A2 / message-map …"},
+          "message": {"type": "string"},
+          "required_action": {"type": "string", "description": "what to change — e.g. 'delete the duplicate argument, or turn it into an engineering-impact note'"},
+          "claim_ids": {"type": "array", "items": {"type": "string"}},
+          "argument_ids": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "description": "the reviewer's boolean summary of the structural questions it asked",
+      "additionalProperties": true,
+      "properties": {
+        "single_axis": {"type": "boolean"},
+        "all_sections_add_knowledge": {"type": "boolean"},
+        "summary_traceable": {"type": "boolean"},
+        "comparison_split_valid": {"type": "boolean"}
+      }
+    }
+  }
+}

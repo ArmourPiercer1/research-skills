@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://local/review-writer/narrative-plan.schema.json",
+  "title": "narrative plan",
+  "description": "The single pre-draft master plan at <wd>/writing/narrative-plan.json (Narrative Selection v1, plan doc 20260807 §5.1). Produced by the review-writer narrative-planner sub-agent ONLY when dossier.writing_pipeline.narrative_planning == 'selection_v1'. It decides — BEFORE any prose exists — which claims enter the main narrative / comparison table / appendix / audit-only / are omitted, and organizes the main-narrative claims into 3–6 explicit core arguments. This is a PRESENTATION decision (audience/purpose/genre/length), NOT a fact: it is deliberately kept OUT of synthesis/claim-ledger.json so the same dossier can be reported differently to different readers (§3.1). message-map.json and text-plan.json are derived from this file and cross-validated against it by `plan.py check`. This schema is a contract; `plan.py check` (selection_v1 mode) is the runtime gate.",
+  "type": "object",
+  "required": ["claim_dispositions", "core_arguments"],
+  "additionalProperties": true,
+  "properties": {
+    "version": {"type": "string", "description": "e.g. 1.0"},
+    "central_question": {"type": "string", "description": "the one question the whole report answers"},
+    "one_sentence_answer": {"type": "string", "description": "the whole-report one-sentence answer; message-map.one_sentence_answer must equal this (or record a derivation)"},
+    "organizing_axis": {"type": "string", "description": "the SINGLE main organizing axis of the body; the second comparison axis lives in the matrix/appendix, never re-walked in prose"},
+    "claim_dispositions": {
+      "type": "array",
+      "description": "EXACTLY one entry per dossier claim (100% coverage, no duplicates — §2.1/§8.2). Assigns each claim a single primary destination + priority.",
+      "items": {
+        "type": "object",
+        "required": ["claim_id", "primary_destination", "priority"],
+        "additionalProperties": true,
+        "properties": {
+          "claim_id": {"type": "string"},
+          "primary_destination": {
+            "type": "string",
+            "enum": ["main_narrative", "comparison_table", "appendix", "audit_only", "omit_with_reason"],
+            "description": "the ONE primary landing place (§5.2). summary is NOT a destination — the summary compresses the body; summary_eligible marks whether a claim may be used in a takeaway."
+          },
+          "priority": {
+            "type": "string",
+            "enum": ["core", "supporting", "detail", "traceability"],
+            "description": "narrative weight (§5.3). Legal destination depends on priority: core→main_narrative|comparison_table; supporting→main_narrative|comparison_table|appendix; detail→comparison_table|appendix|omit_with_reason; traceability→appendix|audit_only|omit_with_reason."
+          },
+          "summary_eligible": {"type": "boolean", "description": "may this claim back a message-map takeaway? audit_only/appendix/omit_with_reason claims must be false (§6.1)."},
+          "primary_argument_id": {"type": "string", "description": "REQUIRED when priority=core (binds the core claim to exactly one core_argument's argument_id); optional otherwise"},
+          "section_hint": {"type": "string", "description": "optional preferred section_id"},
+          "reason": {"type": "string", "description": "REQUIRED when primary_destination=omit_with_reason — the explicit omission reason (§5.2). Must not be used to hide disconfirming/qualifying evidence."}
+        }
+      }
+    },
+    "core_arguments": {
+      "type": "array",
+      "minItems": 1,
+      "description": "3–6 core arguments (bounds from narrative_selection.min/max_core_arguments) the main narrative is built around (§5.4). Each core claim maps to exactly one primary argument here.",
+      "items": {
+        "type": "object",
+        "required": ["argument_id", "thesis", "core_claim_ids"],
+        "additionalProperties": true,
+        "properties": {
+          "argument_id": {"type": "string", "description": "e.g. A1 (unique)"},
+          "thesis": {"type": "string", "description": "the argument's claim-first thesis; must serve one_sentence_answer"},
+          "why_it_matters": {"type": "string", "description": "why the reader should care (decision consequence)"},
+          "core_claim_ids": {"type": "array", "minItems": 1, "items": {"type": "string"}, "description": "the core claims this argument rests on; each must have primary_destination=main_narrative, priority=core, and primary_argument_id == this argument_id"},
+          "supporting_claim_ids": {"type": "array", "items": {"type": "string"}, "description": "claims that support this argument (each belongs to at most one primary argument)"},
+          "boundary_claim_ids": {"type": "array", "items": {"type": "string"}, "description": "boundary/counter/qualifying claims scoping this argument"},
+          "cross_reference_claim_ids": {"type": "array", "items": {"type": "string"}, "description": "claims OWNED by another primary argument but referenced here — explicit reuse WITHOUT re-arguing the full case (§5.4)"},
+          "reader_nugget": {"type": "string", "description": "the one sentence the reader remembers after this argument"},
+          "depends_on": {"type": "array", "items": {"type": "string"}, "description": "argument_ids this one builds on; forms a DAG (no cycles) that constrains section order (§5.4/§6.2)"}
+        }
+      }
+    },
+    "comparison_strategy": {
+      "type": "object",
+      "description": "present when the dossier carries a comparison (comparison.cells). Turns the ≤6-column rule from a template hint into a plan contract (§5.5): when dossier.comparison.criteria > max_main_table_criteria, main_table_criteria ≤ that bound and appendix_criteria = the rest; the two sets are disjoint and their union equals the dossier criteria.",
+      "additionalProperties": true,
+      "properties": {
+        "required": {"type": "boolean"},
+        "main_table_criteria": {"type": "array", "items": {"type": "string"}},
+        "appendix_criteria": {"type": "array", "items": {"type": "string"}},
+        "main_table_purpose": {"type": "string"}
+      }
+    },
+    "appendix_strategy": {
+      "type": "object",
+      "description": "which claims live only in the appendix and why (detailed technical detail that does not change the main conclusion).",
+      "additionalProperties": true,
+      "properties": {
+        "claim_ids": {"type": "array", "items": {"type": "string"}},
+        "purpose": {"type": "string"}
+      }
+    }
+  }
+}

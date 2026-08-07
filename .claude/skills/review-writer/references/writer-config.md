@@ -29,6 +29,11 @@ external_fastpath:                    # 仅 readability_pipeline=external_fastpa
   max_global_issues: 5                    # 全局问题上限 3–5
   max_prose_issues: 20                    # 句级问题上限
   regenerate_summary_after_edit: true     # 正文与编辑完成后重写摘要（摘要后置）
+narrative_planning: selection_v1     # legacy / selection_v1（Narrative Selection v1，见下文）
+narrative_selection:                 # 仅 narrative_planning=selection_v1 时生效
+  min_core_arguments: 3              # 核心论证数量下限
+  max_core_arguments: 6             # 核心论证数量上限
+  max_main_table_criteria: 3        # 主表判据列上限；超出即须拆表进附录
 ```
 
 ## 用法要点
@@ -39,4 +44,5 @@ external_fastpath:                    # 仅 readability_pipeline=external_fastpa
 - **引用密度**：引用紧邻其支持的最小论断，一个引用簇不跨多个不同 claim，>4 篇共同支持时正文只留代表性来源、完整集合在 claim ledger（§6.10）；每段引用簇数受 text-plan 的 `citation_budget` 约束。
 - **exclude.long_per_paper_summaries**：写作是**逐概念横读**综合，不是逐篇摘要罗列（Webster–Watson 概念中心原则）。
 - **readability_pipeline=external_fastpath（Fast Track 试验）**：Stage 7 在双审计之后、受约束修订之前，额外起两个**只读诊断角色**——global-logic-reviewer（跨节逻辑，输出 `writing/global-edit-plan.json`）与 prose-editor（句级五道 pass，输出 `writing/prose-review.json`）。**它们是编辑建议、不是闸**：不进 `combined-violations.json`、不进 `revision-log` 必填项；双闸（事实+可读性）与 strip 绑定不变。writer 在受约束修订时按 critical→important→minor 优先级采纳；`regenerate_summary_after_edit: true` 时摘要按最终正文重写（**保持每条 takeaway 的 claim 绑定不变**——`scan_protection` 的 marker-set-changed 会拦增删摘要结论）。协议里的 `writing_pipeline` 是跨 skill 判定开关；本配置是其叙述镜像，二者保持一致。
+- **narrative_planning=selection_v1（Narrative Selection v1）**：这是与 readability_pipeline **正交**的第二个开关——它决定 **draft 之前**先做"信息选择 + 主叙事组织"。开启后 PLAN 阶段多产一份主计划 `writing/narrative-plan.json`（为 dossier 里 **100% claim 指定去向** main_narrative/comparison_table/appendix/audit_only/omit_with_reason，把进主文的 claim 组织成 **3–6 条核心论证**，并把宽比较表按 `max_main_table_criteria` 拆成主表+附录矩阵），`message-map.json`/`text-plan.json` 由它派生并交叉校验；`plan.py check` 转入 selection_v1 分支强校验，成稿前再过一道独立的**语义提纲闸**（`plan.py outline-gate`）。**默认 legacy**（`plan.py` 沿用现有覆盖规则、不要求 narrative plan）。**fail-closed**：selection_v1 跑不出通过的 narrative plan 就**停**，须显式改回 legacy 重跑，不静默降级。与 external_fastpath 可同时开——前者管"哪些信息进主文、全文主线是什么"，后者管"选定的句子怎么写得更顺"。
 - 换写作模型时配置不变 → 事实与推荐不应漂移；漂移即说明写作越界（应由 review-auditor 抓到）。

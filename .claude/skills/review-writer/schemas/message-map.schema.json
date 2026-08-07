@@ -2,12 +2,13 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://local/review-writer/message-map.schema.json",
   "title": "message map",
-  "description": "Writer PLAN artifact at <wd>/writing/message-map.json (upgrade doc §5.2). The message hierarchy the decision snapshot renders from: one-sentence answer, 3-5 top takeaways (each bound to claim_ids so nothing is invented), the central uncertainty, the recommended action, and the do-not-overstate list. `plan.py check` enforces 3-5 takeaways, a non-empty one_sentence_answer, and that every takeaway claim_id exists in the dossier.",
+  "description": "Writer PLAN artifact at <wd>/writing/message-map.json (upgrade doc §5.2; Narrative Selection v1 §6.1). The message hierarchy the decision snapshot renders from: one-sentence answer, 3-5 top takeaways (each bound to claim_ids so nothing is invented), the central uncertainty, the recommended action, and the do-not-overstate list. In selection_v1 it is DERIVED from writing/narrative-plan.json and cross-validated: each takeaway binds to a core argument, uses only summary_eligible claims, and one_sentence_answer equals the narrative plan's. `plan.py check` enforces 3-5 takeaways, a non-empty one_sentence_answer, and (legacy) that every takeaway claim_id exists in the dossier / (selection_v1) the derivation constraints.",
   "type": "object",
   "additionalProperties": true,
   "required": ["one_sentence_answer", "top_takeaways"],
   "properties": {
-    "one_sentence_answer": {"type": "string", "description": "the single-sentence verdict a 2-minute reader gets"},
+    "one_sentence_answer": {"type": "string", "description": "the single-sentence verdict a 2-minute reader gets; in selection_v1 must equal narrative-plan.one_sentence_answer"},
+    "source_argument_ids": {"type": "array", "items": {"type": "string"}, "description": "selection_v1: the core_argument ids this summary draws on (§6.1)"},
     "top_takeaways": {
       "type": "array",
       "minItems": 3,
@@ -20,11 +21,12 @@
           "id": {"type": "string", "description": "e.g. T1"},
           "statement": {"type": "string"},
           "strength": {"type": "string", "enum": ["strong", "moderate", "tentative", "speculative"]},
-          "claim_ids": {"type": "array", "items": {"type": "string"}, "description": "the dossier claims this takeaway rests on"}
+          "argument_id": {"type": "string", "description": "selection_v1 (required): the core_argument this takeaway realizes (§6.1)"},
+          "claim_ids": {"type": "array", "items": {"type": "string"}, "description": "the dossier claims this takeaway rests on; in selection_v1 every one must be summary_eligible=true and never audit_only/appendix/omit_with_reason"}
         }
       }
     },
-    "central_uncertainty": {"type": "string"},
+    "central_uncertainty": {"type": "string", "description": "in selection_v1 must come from a boundary/uncertainty claim, not a newly invented fact (§6.1)"},
     "recommended_action": {"type": "string"},
     "do_not_overstate": {"type": "array", "items": {"type": "string"}, "description": "claims the report must NOT be read as making, e.g. '目前无直接 MeV-UED 四轴样品对中 SOTA benchmark'"}
   }

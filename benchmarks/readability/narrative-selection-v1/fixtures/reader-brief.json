@@ -1,0 +1,11 @@
+{
+  "primary_audience": ["项目负责人", "路线 C 算法开发人员"],
+  "secondary_audience": [],
+  "prior_knowledge": {"ued": "advanced", "electron_microscopy": "intermediate", "bayesian_optimization": "intermediate"},
+  "reading_goals": ["判断首版传感器采用解析还是学习路线", "判断闭环控制器首选算法", "识别必须在本装置验证的迁移风险"],
+  "reading_paths": {
+    "2min": ["S1"],
+    "10min": ["S1", "S2", "S4", "S5"],
+    "30min": ["S1", "S2", "S3", "S4", "S5", "S6"]
+  }
+}

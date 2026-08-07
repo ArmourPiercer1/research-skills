@@ -1,0 +1,8 @@
+{
+  "terms": [
+    {"term": "ACOM", "first_use_section": "S2", "gloss_form": "行内注"},
+    {"term": "GP-BO", "first_use_section": "S4", "gloss_form": "行内注"},
+    {"term": "VAE", "first_use_section": "S5", "gloss_form": "行内注"},
+    {"term": "OOD", "first_use_section": "S5", "gloss_form": "行内注"}
+  ]
+}

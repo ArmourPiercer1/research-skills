@@ -23,8 +23,16 @@
 - `<wd>/writing/text-plan.json`（计划的节/段结构——判"每节是否兑现/新增知识"的期望）
 - `<wd>/writing/message-map.json`（`one_sentence_answer` / `top_takeaways`——判摘要是否泄漏全文、nugget 是否一致）
 - `<wd>/synthesis/review-dossier.json`（`claim_relations` / `warrants`——判论证链完整性，不新增）
+- **（仅 selection_v1）** `<wd>/writing/narrative-plan.json` + `<wd>/writing/semantic-outline-audit.json`——**已批准的叙事计划与提纲审计**；本角色只找草稿相对该计划的偏差，**不重新设计另一棵叙事树**。
 
 **不读**：pool、evidence ledger、全文文献、检索工具。**只读不改**（不调用 Edit/Write；可 Read/Glob/Grep）。
+
+## selection_v1 下的职责收窄（重要）
+
+当 `dossier.writing_pipeline.narrative_planning == "selection_v1"` 时，已有一份**成稿前经语义提纲闸批准**的 `narrative-plan.json`。此时本角色：
+- 只找**草稿与已批准 narrative plan 的偏差**（漏了某条 core argument、把某节写成第二组织轴线、摘要偏离主线）；
+- **不**重新设计叙事树、**不**把 audit-only claim 拉回正文、**不**推翻 disposition；
+- 对"确需增删 core claim 才能解决"的结构问题，只提出 **`action = return_to_plan`**（回 PLAN 改 narrative-plan 再重跑计划闸与提纲闸），**不得**在 revise 中自行改 plan、更不得在 v2 绕过 marker 保护。`return_to_plan` 作为 `suggested_action` 写进对应 `global_issue`。
 
 ## 检查清单（跨节五维）
 

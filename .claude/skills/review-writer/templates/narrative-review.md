@@ -7,6 +7,8 @@ claim_scope: "允许: <...> / 不允许: <...>"
 ---
 
 > **写作指引（完稿后连同本行删除）**：只从 `review-dossier.json` 写；引用 `[@pool_id]` 取自各 claim 的 `citations`（多篇 `[@a; @b]`）；每个承证句尾附 `<!-- @claim <id> @strength <s> -->`；逐主题（概念）横读综合，不逐篇罗列；不新增事实/引用、不改 strength、不删限定。
+>
+> **selection_v1（当 `dossier.writing_pipeline.narrative_planning == selection_v1`）**：**章节以 `text-plan` 为准**——本模板只固定保留摘要、范围与覆盖局限框架；主题综合各节标题/顺序读 `text-plan.sections`，**Markdown 标题层级由 `text-plan.heading_level` 给出且只逐级增加**（禁跳级）。摘要只用 `summary_eligible` 的 claim；`audit_only`/`omit_with_reason` claim 绝不落任何区域；无比较证据时不硬造比较表。
 
 # <主题> — 文献综述
 

@@ -418,6 +418,127 @@ def _audit_dir(args):
     return os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(args.dossier))), "audit")
 
 
+# ---------------------------------------------------------------------------
+# Narrative Selection v1 (plan doc 20260807 §10): draft-realization checks —
+# does the DRAFT honour writing/narrative-plan.json? Only run when a narrative
+# plan is supplied (required when dossier.writing_pipeline.narrative_planning ==
+# selection_v1). Legacy runs pass no --narrative-plan and are unaffected.
+# ---------------------------------------------------------------------------
+
+def _heading_iter(text):
+    return [(m.start(), len(m.group(1)), m.group(2).strip())
+            for m in re.finditer(r"^(#{1,6})\s+(.*)$", text, re.M)]
+
+
+def _span_after_heading(text, pattern):
+    heads = _heading_iter(text)
+    for i, (pos, _lv, txt) in enumerate(heads):
+        if re.search(pattern, txt, re.I):
+            nxt = heads[i + 1][0] if i + 1 < len(heads) else len(text)
+            return (pos, nxt)
+    return None
+
+
+def _marker_regions(text):
+    """Classify every @claim marker into a markdown region (§10.2): summary /
+    body / markdown table / appendix / coverage limitations. Returns
+    (claim_id -> set(region), claim_id -> body-prose occurrence count)."""
+    m = re.search(r"^#{1,6}\s*附录", text, re.M)
+    ap = m.start() if m else None
+    sm = _span_after_heading(text, r"决策摘要|执行摘要|摘要|decision snapshot")
+    cov = _span_after_heading(text, r"覆盖局限|coverage limitation")
+    regions, body_count = {}, {}
+    for mk in MARKER_RE.finditer(text):
+        cid, o = mk.group(1), mk.start()
+        ls = text.rfind("\n", 0, o) + 1
+        le = text.find("\n", o)
+        line = text[ls:(le if le != -1 else len(text))]
+        if re.match(r"^\s*\|", line):
+            reg = "table"
+        elif ap is not None and o >= ap:
+            reg = "appendix"
+        elif sm and sm[0] <= o < sm[1]:
+            reg = "summary"
+        elif cov and cov[0] <= o < cov[1]:
+            reg = "coverage"
+        else:
+            reg = "body"
+        regions.setdefault(cid, set()).add(reg)
+        if reg == "body":
+            body_count[cid] = body_count.get(cid, 0) + 1
+    return regions, body_count
+
+
+def _nsel_max_main(dossier):
+    ns = (dossier.get("writing_pipeline") or {}).get("narrative_selection") or {}
+    return int(ns.get("max_main_table_criteria", 3))
+
+
+def scan_narrative_realization(text, np_doc, dossier, mm):
+    """Audit that the draft executed the approved narrative plan (§10.2)."""
+    V = []
+    dispo = {d.get("claim_id"): d for d in (np_doc.get("claim_dispositions") or [])}
+    regions, body_count = _marker_regions(text)
+    sm = _span_after_heading(text, r"决策摘要|执行摘要|摘要|decision snapshot")
+    for cid, d in dispo.items():
+        dest = d.get("primary_destination")
+        elig = bool(d.get("summary_eligible"))
+        regs = regions.get(cid, set())
+        if dest == "audit_only" and regs:
+            V.append(_v("high", "narrative-audit-only-in-draft", "§draft",
+                        "audit_only claim {} 出现在成稿（marker 泄漏）".format(cid),
+                        "从正文/表/摘要移除该 claim 与其标记——audit_only 不进人类报告",
+                        protected_claim_ids=[cid]))
+        if dest == "omit_with_reason" and regs:
+            V.append(_v("high", "narrative-omitted-in-draft", "§draft",
+                        "omit_with_reason claim {} 出现在成稿".format(cid),
+                        "移除被省略 claim；若确需保留，改其 disposition 后回 PLAN 重跑",
+                        protected_claim_ids=[cid]))
+        if dest == "main_narrative" and d.get("priority") == "core" and "body" not in regs:
+            V.append(_v("high", "core-argument-missing", "§body",
+                        "core main_narrative claim {} 在正文缺失".format(cid),
+                        "在对应节把该核心 claim 写进正文", protected_claim_ids=[cid]))
+        if "summary" in regs and not elig:
+            V.append(_v("high", "summary-ineligible-claim", "§summary",
+                        "摘要用了 summary_eligible=false 的 claim {}（{}）".format(cid, dest),
+                        "摘要只用 summary_eligible 的 main_narrative claim", protected_claim_ids=[cid]))
+        if dest == "appendix" and "body" in regs:
+            V.append(_v("medium", "appendix-claim-in-body", "§body",
+                        "appendix claim {} 出现在正文".format(cid),
+                        "把附录细节移回附录，正文不重证", protected_claim_ids=[cid]))
+        if dest == "comparison_table" and body_count.get(cid, 0) >= 2:
+            V.append(_v("medium", "comparison-prose-duplication", "§body",
+                        "comparison_table claim {} 在正文被多次重述（{} 次）".format(cid, body_count.get(cid, 0)),
+                        "正文至多一句结论性引用，完整比较留表格", protected_claim_ids=[cid]))
+    if mm and sm:
+        for t in (mm.get("top_takeaways") or []):
+            cids = t.get("claim_ids") or []
+            if cids and not any("summary" in regions.get(c, set()) for c in cids):
+                V.append(_v("high", "takeaway-not-in-summary", "§summary",
+                            "takeaway {} 的 claim {} 未在摘要出现".format(t.get("id", "?"), cids),
+                            "把该 takeaway 的结论写进决策摘要（v1 内锁定绑定）"))
+    levels = [len(m.group(1)) for m in re.finditer(r"^(#{1,6})\s+", text, re.M)]
+    for a, b in zip(levels, levels[1:]):
+        if b - a > 1:
+            V.append(_v("high", "heading-tree-gap", "§headings",
+                        "标题层级从 H{} 跳到 H{}（selection_v1 视为 high）".format(a, b),
+                        "补中间层级或降级标题"))
+            break
+    cs = np_doc.get("comparison_strategy") or {}
+    criteria = (dossier.get("comparison") or {}).get("criteria") or []
+    if _has_cells(dossier) and len(criteria) > _nsel_max_main(dossier):
+        main_crit = cs.get("main_table_criteria") or []
+        expected_main = FIXED_TABLE_COLS + len(main_crit)
+        for tb in _parse_tables(_body_region(text)):
+            if tb["n_cols"] > expected_main:
+                V.append(_v("high", "plan-not-realized", "§table{}".format(tb["index"]),
+                            "narrative plan 要求拆表（主表判据 {}）但主文表 {} 列 > 预期 {}".format(
+                                len(main_crit), tb["n_cols"], expected_main),
+                            "主表只保留 main_table_criteria，其余判据进附录 B 详细矩阵"))
+                break
+    return V
+
+
 def _run_scan(args):
     text = _read_text(args.draft)
     dossier = _load_json(args.dossier, "review-dossier.json")
@@ -426,7 +547,21 @@ def _run_scan(args):
     sv = scan_structural(text, text_plan, dossier)
     tv = scan_table_width(text, dossier)
     pv = scan_protection(text, _read_text(args.baseline, "baseline")) if (args.baseline and os.path.exists(args.baseline)) else []
-    return dv + sv + tv + pv, metrics
+    nv = []
+    mode = (dossier.get("writing_pipeline") or {}).get("narrative_planning") or "legacy"
+    np_path = getattr(args, "narrative_plan", None)
+    mm_path = getattr(args, "message_map", None)
+    if np_path and os.path.exists(np_path):
+        np_doc = _load_json(np_path, "narrative-plan.json")
+        mm = _load_json(mm_path, "message-map.json") if (mm_path and os.path.exists(mm_path)) else None
+        nv = scan_narrative_realization(text, np_doc, dossier, mm)
+    elif mode == "selection_v1":
+        # fail-closed: selection_v1 must be audited against its narrative plan
+        nv = [_v("high", "narrative-plan-missing", "§plan",
+                 "dossier 声明 selection_v1 但未传 --narrative-plan——无法审计信息去向",
+                 "传入 <wd>/writing/narrative-plan.json 后重跑 readability gate")]
+    return dv + sv + tv + pv + nv, metrics
+
 
 
 def cmd_scan(args):
@@ -483,6 +618,8 @@ def build_parser():
         s.add_argument("--dossier", required=True, help="<wd>/synthesis/review-dossier.json")
         s.add_argument("--baseline", help="<wd>/drafts/review-v1.md — enables v1->v2 audit-protection (v2 pass only)")
         s.add_argument("--out-dir", help="audit output dir (default: <wd>/audit)")
+        s.add_argument("--narrative-plan", help="<wd>/writing/narrative-plan.json — enables selection_v1 draft-realization checks (required when dossier.writing_pipeline.narrative_planning=selection_v1)")
+        s.add_argument("--message-map", help="<wd>/writing/message-map.json — enables the takeaway-in-summary check")
         if name == "gate":
             s.add_argument("--subagent", help="audit/readability-semantic-audit.json from the readability sub-agent")
             s.add_argument("--out", help="merged report (default: <audit dir>/readability-audit.json)")

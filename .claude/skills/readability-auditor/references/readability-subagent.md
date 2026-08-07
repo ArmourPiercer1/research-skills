@@ -6,6 +6,7 @@
 - `<wd>/drafts/review-v1.md`（或 v2）— 被审草稿
 - `<wd>/writing/text-plan.json` — 期望的节/段结构（每段声明的 `role` 与 `topic_sentence`）
 - `<wd>/synthesis/review-dossier.json` — 事实源（claims / warrants / comparison / reader_model）
+- **（仅 selection_v1）** `<wd>/writing/narrative-plan.json` — 主计划（claim 去向 + 3–6 核心论证 + 比较拆分）；据它判草稿是否兑现计划
 - 判据：[paragraph-roles.md](paragraph-roles.md)、[rhetorical-structure.md](rhetorical-structure.md)、[reader-expectation.md](reader-expectation.md)
 
 ## 你要判的（§10.3，确定性层判不了的）
@@ -19,6 +20,14 @@
 7. **比较口径** — 比较是否在同一评价口径下？跨模态/跨任务的量是否被当作可直接比较？→ `incomparable-comparison`（high）。
 8. **摘要** — 摘要是否只是正文的高密度压缩复刻，而非"一句话判断 + 3–5 关键发现 + 最大不确定 + 下一步"？→ `abstract-overload`（medium）。
 9. **限定淹没** — 重要结论是否被括号限定与引用簇淹没到难以识别？→ `conclusion-drowned`（medium）。
+
+### selection_v1 追加（对照 narrative-plan.json，§10.3）
+确定性层已抓 marker 层面的去向泄漏（audit_only 入正文等）；你在**语义层**补判"计划兑现"：
+10. **core arguments 实现** — 草稿是否真把每条 core argument 论证到位（不是只出现 claim 标记）？缺失或空转 → `core-argument-missing`（high）。
+11. **每节知识增量** — 每节是否产生 narrative-plan/text-plan 声明的 `reader_leaves_knowing`，而不是复述前文？→ `knowledge-gain-unrealized`（high）。
+12. **去向偏离** — 是否把 `audit_only`/`appendix` 的内容用语义方式（不带标记）拉回正文重证？→ `destination-leakage`（high/medium）。
+13. **第二组织轴线** — 是否又按另一维度把正文重走一遍（与 `organizing_axis` 不一致）？→ `narrative-plan-deviation`（high）。
+14. **摘要是否压缩叙事树** — 摘要是否压缩 narrative tree 主线，而非另建一套结构？→ `narrative-plan-deviation`（medium）。
 
 ## 产物（用写文件工具）
 `<wd>/audit/readability-semantic-audit.json`：

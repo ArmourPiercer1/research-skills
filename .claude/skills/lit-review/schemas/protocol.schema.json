@@ -78,7 +78,7 @@
     },
     "writing_pipeline": {
       "type": "object",
-      "description": "optional Stage-0 writing-mode switch (Fast Track, plan doc 20260806 §4.1). Cross-skill decision: lit-review Stage 7 reads this to decide whether to run the global-logic-reviewer / prose-editor diagnostic sub-agents (non-gating) before the constrained revise. Contract only — litpool.py stores meta.protocol verbatim and never validates it.",
+      "description": "optional Stage-0 writing-mode switch. Two orthogonal axes: (1) readability_pipeline (Fast Track, plan doc 20260806 §4.1) toggles the non-gating editor-suggestion layer; (2) narrative_planning (Narrative Selection v1, plan doc 20260807 §4.1) toggles the pre-draft claim-disposition + narrative-tree + semantic-outline gate. Cross-skill decision: `synth.py dossier` projects this object verbatim into review-dossier.writing_pipeline so review-writer(plan.py) and readability-auditor(readability.py) know the mode from their single input without reading the pool. Contract only — litpool.py stores meta.protocol verbatim and never validates it; the deterministic scripts read the projected copy.",
       "additionalProperties": true,
       "properties": {
         "readability_pipeline": {
@@ -86,6 +86,27 @@
           "enum": ["default", "external_fastpath"],
           "default": "default",
           "description": "default = existing quality chain unchanged; external_fastpath = add the non-gating editor-suggestion layer between combine and revise"
+        },
+        "narrative_planning": {
+          "type": "string",
+          "enum": ["legacy", "selection_v1"],
+          "default": "legacy",
+          "description": "legacy = existing plan.py coverage rule unchanged (every dossier claim into a paragraph OR omitted_claims). selection_v1 = require writing/narrative-plan.json (100% claim disposition + 3–6 core arguments + comparison split contract) and a fail-closed pre-draft semantic outline gate before drafting. Fail-closed: a selection_v1 run that cannot produce a passing narrative plan STOPS; it must be re-run explicitly as legacy, never silently downgraded (plan doc §4.1)."
+        },
+        "semantic_outline_gate": {
+          "type": "boolean",
+          "default": true,
+          "description": "selection_v1 only — require an independent pre-draft semantic-outline-reviewer sub-agent (writing/semantic-outline-audit.json) and gate the draft on zero HIGH semantic violations (plan.py outline-gate). Ignored in legacy."
+        },
+        "narrative_selection": {
+          "type": "object",
+          "description": "selection_v1 tunables read by plan.py check. Defaults apply when the object or a field is absent.",
+          "additionalProperties": true,
+          "properties": {
+            "min_core_arguments": {"type": "integer", "minimum": 1, "default": 3, "description": "lower bound on core_arguments count (§5.4)"},
+            "max_core_arguments": {"type": "integer", "minimum": 1, "default": 6, "description": "upper bound on core_arguments count (§5.4)"},
+            "max_main_table_criteria": {"type": "integer", "minimum": 1, "default": 3, "description": "when dossier.comparison.criteria exceeds this, the narrative plan MUST split: main_table_criteria ≤ this, the rest to appendix_criteria (§5.5)"}
+          }
         },
         "external_fastpath": {
           "type": "object",

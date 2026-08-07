@@ -1,0 +1,13 @@
+{
+  "one_sentence_answer": "首版传感器采用解析几何路线、闭环决策器首选 GP-BO、并以 VAE/OOD 作独立安全监督层，但所有结论须在本装置实测校准。",
+  "source_argument_ids": ["A1", "A2", "A3"],
+  "top_takeaways": [
+    {"id": "T1", "argument_id": "A1", "statement": "首版传感器采用解析几何/角向傅里叶，规避 CNN 的 sim-to-real 数据成本", "strength": "moderate", "claim_ids": ["C-03"]},
+    {"id": "T2", "argument_id": "A2", "statement": "闭环决策器首选 GP-BO，因四变量、少样本场景样本效率是首要约束", "strength": "moderate", "claim_ids": ["C-02"]},
+    {"id": "T3", "argument_id": "A3", "statement": "以 VAE/OOD 作与主决策器解耦的独立安全监督层", "strength": "tentative", "claim_ids": ["C-05"]},
+    {"id": "T4", "argument_id": "A2", "statement": "目前无直接面向 MeV-UED 四轴对中的统一 benchmark，结论须在本装置实测", "strength": "strong", "claim_ids": ["C-06"]}
+  ],
+  "central_uncertainty": "跨模态迁移证据到本装置的有效性尚未验证；无直接 benchmark。",
+  "recommended_action": "以解析传感器 + GP-BO 闭环 + VAE 守卫搭首版，先在本装置做迁移风险实测。",
+  "do_not_overstate": ["目前无直接 MeV-UED 四轴样品对中 SOTA benchmark", "不声称解析法在本任务已优于学习法"]
+}

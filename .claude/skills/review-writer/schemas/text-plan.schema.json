@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://local/review-writer/text-plan.schema.json",
   "title": "hierarchical text plan",
-  "description": "Writer PLAN artifact at <wd>/writing/text-plan.json (upgrade doc §5.3-5.4). The auditable chapter plan the draft is written from: one main organizing axis, per-section reader_question + takeaway, and paragraph cards each with ONE primary rhetorical role, a topic sentence, its claim_ids, and a citation budget. This is what turns 'concept-complete' into 'coherent'. `plan.py check` enforces: every dossier claim is covered by some paragraph OR listed in omitted_claims (with reason); every section has reader_question+takeaway; every paragraph's role is in the enum and unique-per-paragraph; claim-bearing paragraphs carry an integer citation_budget. Semantic checks (does the prose match the role, <=3 method families/paragraph, single axis) are the readability auditor's job, not this gate.",
+  "description": "Writer PLAN artifact at <wd>/writing/text-plan.json (upgrade doc §5.3-5.4; Narrative Selection v1 §6.2). The auditable chapter plan the draft is written from: one main organizing axis, per-section reader_question + takeaway, and paragraph cards each with ONE primary rhetorical role, a topic sentence, its claim_ids, and a citation budget. In selection_v1 each section also declares a `surface` (front_matter/main_narrative/comparison_table/appendix/coverage_limitations), the `argument_ids` it realizes, `reader_enters_knowing`/`reader_leaves_knowing` knowledge deltas, transitions, and an explicit `heading_level` — and is cross-validated against writing/narrative-plan.json (a body paragraph may only carry main_narrative claims, audit_only/omit claims may not appear anywhere, every core argument is realized, section order respects the argument DAG, heading levels step by one). `plan.py check` enforces this. Backward compatible: the new fields are optional in schema and become required only under selection_v1 (enforced by plan.py, not schema).",
   "type": "object",
   "additionalProperties": true,
   "required": ["sections"],
@@ -15,8 +15,20 @@
         "required": ["section_id", "title", "reader_question", "takeaway", "paragraphs"],
         "additionalProperties": true,
         "properties": {
-          "section_id": {"type": "string", "description": "e.g. S4 (unique)"},
+          "section_id": {"type": "string", "description": "e.g. S4 (unique); a logical id, NOT the Markdown heading number (§12)"},
           "title": {"type": "string"},
+          "surface": {
+            "type": "string",
+            "enum": ["front_matter", "main_narrative", "comparison_table", "appendix", "coverage_limitations"],
+            "description": "selection_v1 (required): which report surface this section is. main_narrative sections may only realize main_narrative claims and MUST declare reader_enters/leaves_knowing; comparison_table/appendix sections realize table/appendix claims (§6.2)."
+          },
+          "heading_level": {"type": "integer", "minimum": 1, "description": "selection_v1 (required): the Markdown heading depth (H2=2 …). plan.py forbids a level jump >1 (no H2→H4). Decouples logical section_id from heading numbering (§12)."},
+          "argument_ids": {"type": "array", "items": {"type": "string"}, "description": "selection_v1: the core_argument ids this section realizes; every core argument must be realized by ≥1 main_narrative section (§6.2)"},
+          "narrative_priority": {"type": "string", "enum": ["core", "supporting", "detail", "traceability"], "description": "selection_v1: the section's narrative weight"},
+          "reader_enters_knowing": {"type": "array", "items": {"type": "string"}, "description": "selection_v1 (required on main_narrative sections): what the reader already knows entering this section"},
+          "reader_leaves_knowing": {"type": "array", "items": {"type": "string"}, "description": "selection_v1 (required on main_narrative sections): the NEW knowledge the reader leaves with (§6.2 / knowledge gain)"},
+          "transition_from_previous": {"type": "string", "description": "selection_v1: the bridge in from the previous section"},
+          "transition_to_next": {"type": "string", "description": "selection_v1: the bridge out to the next section"},
           "reader_question": {"type": "string", "description": "the question this section answers (§6.2)"},
           "takeaway": {"type": "string", "description": "the section's one-line conclusion (§6.3)"},
           "claim_ids": {"type": "array", "items": {"type": "string"}, "description": "optional section-level claim bucket"},
@@ -38,8 +50,9 @@
                   "enum": ["orientation", "main_claim", "evidence", "comparison", "mechanism_or_warrant", "counterevidence", "boundary", "project_implication", "transition", "section_takeaway"],
                   "description": "at most one secondary role"
                 },
+                "argument_id": {"type": "string", "description": "selection_v1: the core_argument this paragraph serves"},
                 "topic_sentence": {"type": "string", "description": "the paragraph's leading sentence, summarizing what follows"},
-                "claim_ids": {"type": "array", "items": {"type": "string"}, "description": "dossier claims realized in this paragraph"},
+                "claim_ids": {"type": "array", "items": {"type": "string"}, "description": "dossier claims realized in this paragraph (selection_v1: must respect the section surface's allowed destinations)"},
                 "citation_budget": {"type": "integer", "minimum": 0, "description": "max citation clusters in this paragraph (§6.4 / §6.10); required on claim-bearing paragraphs"}
               }
             }

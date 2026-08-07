@@ -1,0 +1,56 @@
+{
+  "version": "1.0",
+  "central_question": "MeV-UED 四轴样品自动对中（路线 C）首版应采用什么传感与闭环决策架构？",
+  "one_sentence_answer": "首版传感器采用解析几何路线、闭环决策器首选 GP-BO、并以 VAE/OOD 作独立安全监督层，但所有结论须在本装置实测校准。",
+  "organizing_axis": "按子系统决策展开：传感器 → 闭环决策器 → 安全监督层",
+  "claim_dispositions": [
+    {"claim_id": "C-01", "primary_destination": "comparison_table", "priority": "supporting", "summary_eligible": false, "reason": "GP-BO 样本效率作为比较矩阵证据，不在正文重复展开"},
+    {"claim_id": "C-02", "primary_destination": "main_narrative", "priority": "core", "summary_eligible": true, "primary_argument_id": "A2", "section_hint": "S4"},
+    {"claim_id": "C-03", "primary_destination": "main_narrative", "priority": "core", "summary_eligible": true, "primary_argument_id": "A1", "section_hint": "S2"},
+    {"claim_id": "C-04", "primary_destination": "comparison_table", "priority": "supporting", "summary_eligible": false, "reason": "CNN 反演边界作为矩阵对照，正文仅一句结论性引用"},
+    {"claim_id": "C-05", "primary_destination": "main_narrative", "priority": "core", "summary_eligible": true, "primary_argument_id": "A3", "section_hint": "S5"},
+    {"claim_id": "C-06", "primary_destination": "main_narrative", "priority": "supporting", "summary_eligible": true, "section_hint": "S4"}
+  ],
+  "core_arguments": [
+    {
+      "argument_id": "A1",
+      "thesis": "首版传感器应采用解析几何/角向傅里叶，而非 CNN 反演",
+      "why_it_matters": "决定 MVP 能否在少量真实数据下上线，避免 sim-to-real 数据成本",
+      "core_claim_ids": ["C-03"],
+      "supporting_claim_ids": [],
+      "boundary_claim_ids": ["C-04"],
+      "reader_nugget": "解析法适合作首版传感器，但其信号源迁移必须实测",
+      "depends_on": []
+    },
+    {
+      "argument_id": "A2",
+      "thesis": "闭环决策器首选 GP-BO",
+      "why_it_matters": "四个可控变量、每次实验代价高，样本效率是首要约束",
+      "core_claim_ids": ["C-02"],
+      "supporting_claim_ids": ["C-01"],
+      "boundary_claim_ids": ["C-06"],
+      "reader_nugget": "GP-BO 的样本效率适配少样本闭环，但目标函数须在对中任务实测",
+      "depends_on": ["A1"]
+    },
+    {
+      "argument_id": "A3",
+      "thesis": "以 VAE/OOD 作与主决策器解耦的独立安全监督层",
+      "why_it_matters": "跨模态迁移风险高，需要独立守卫兜底",
+      "core_claim_ids": ["C-05"],
+      "supporting_claim_ids": [],
+      "boundary_claim_ids": [],
+      "reader_nugget": "安全层应独立于主决策器，阈值须域内校准",
+      "depends_on": ["A2"]
+    }
+  ],
+  "comparison_strategy": {
+    "required": true,
+    "main_table_criteria": ["精度证据", "直接性", "样本效率"],
+    "appendix_criteria": ["实时性", "数据成本"],
+    "main_table_purpose": "支持首版架构选择，不承载完整证据账本"
+  },
+  "appendix_strategy": {
+    "claim_ids": [],
+    "purpose": "完整判据矩阵与未获取清单进附录，不改变主结论"
+  }
+}

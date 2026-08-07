@@ -16,6 +16,8 @@ sota_evidence_class: "<benchmark | fragmented_evidence | decision_landscape> (do
 > - `decision_landscape`：为项目选型、证据来自相邻领域、需工程推断 → 重心 = 决策判据 / 证据地图 / 推荐架构 / 验证计划。
 >
 > **体裁诚实**：若直接面向本任务的证据很少、多为迁移证据，标题与正文用"技术景观与迁移评估/路线决策报告"，不用"统一 benchmark SOTA"叙事——避免每节都要补边界声明。
+>
+> **selection_v1（当 `dossier.writing_pipeline.narrative_planning == selection_v1`）**：**章节以 `text-plan` 为准，不用本模板的固定编号**——本模板只固定保留报告头、决策摘要、覆盖局限与附录框架；正文各节的标题与顺序读 `text-plan.sections`（`section_id` 只是逻辑 id，**最终 Markdown 标题层级由 `text-plan.heading_level` 给出且只能逐级增加**，禁止 `## 2 → ## 3.1` 缺层）。比较表主表**只放** `narrative-plan.comparison_strategy.main_table_criteria`，完整判据（`appendix_criteria`）进附录 B；`audit_only`/`omit_with_reason` claim 绝不落任何区域。
 
 # <主题> — 技术景观、证据边界与路线建议
 
@@ -41,7 +43,7 @@ sota_evidence_class: "<benchmark | fragmented_evidence | decision_landscape> (do
 
 > 据 `dossier.comparison.cells` 成表：行=方案/方法族、列=判据、每格 = `value` + 绑定 `claim_id`（人类版不显示 claim_id，但每格须有据）。**只填 cells 里有的**——`cells` 不存在就不出空表（改用叙述）。第二组织轴线只在这张表承担，正文不再写一遍长篇横向对比散文。
 >
-> **列数上限 6（Fast Track）**：固定 3 列（`直接性 / 主要边界 / 本项目角色`）+ 判据列；判据 >3（总列 >6）时**拆表**——主文留与读者决策最相关的 3 个判据做简表，完整 `cells`（含 value+claim_id 绑定）进附录 B 详细证据矩阵。
+> **列数上限 6（Fast Track）**：固定 3 列（`直接性 / 主要边界 / 本项目角色`）+ 判据列；判据 >3（总列 >6）时**拆表**——主文留与读者决策最相关的 3 个判据做简表，完整 `cells`（含 value+claim_id 绑定）进附录 B 详细证据矩阵。**selection_v1 下主表判据严格取 `narrative-plan.comparison_strategy.main_table_criteria`、附录 B 用 `appendix_criteria`**（拆分是 plan 合同，不再由模板临时决定；主表超列 `readability.py --narrative-plan` 判 `plan-not-realized` high）。
 
 | 方法族 | 《判据1》 | 《判据2》 | … | 直接性 | 主要边界 | 本项目角色 |
 | --- | --- | --- | --- | --- | --- | --- |

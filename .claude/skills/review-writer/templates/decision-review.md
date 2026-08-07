@@ -8,6 +8,8 @@ claim_scope: "允许: <...> / 不允许: <...> (dossier.header.claim_scope)"
 ---
 
 > **写作指引（完稿后连同本行删除）**：只从 `review-dossier.json` 写；引用 `[@pool_id]` 取自各 claim 的 `citations`；每个承证句尾附 `<!-- @claim <id> @strength <s> -->`；不新增事实/引用、不改 strength、不删限定。强比较词须挂 ≥moderate 且有 direct 证据的 claim。
+>
+> **selection_v1（当 `dossier.writing_pipeline.narrative_planning == selection_v1`）**：**章节以 `text-plan` 为准**——本模板只固定保留报告头、执行摘要、覆盖局限与附录框架；正文各节标题/顺序读 `text-plan.sections`，**Markdown 标题层级由 `text-plan.heading_level` 给出且只逐级增加**（禁跳级）。第四节比较表主表**只放** `narrative-plan.comparison_strategy.main_table_criteria`，完整判据（`appendix_criteria`）进附录详细矩阵；`audit_only`/`omit_with_reason` claim 绝不落任何区域，`appendix` claim 不在正文重证。
 
 # <决策问题> — 技术决策评审
 

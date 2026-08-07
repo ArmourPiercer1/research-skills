@@ -1,0 +1,67 @@
+{
+  "benchmark": "narrative-selection-v1",
+  "plan_doc": "docs/third-party-suggestions/20260807-0-research-skills-next-stage-narrative-selection-plan.md",
+  "purpose": "Record the structural difference Narrative Selection v1 must make over plain Fast Track, and pin the deterministic fixture's expected gate outcomes + metrics.",
+  "deterministic_fixture": {
+    "dossier": "fixtures/dossier.json — 6 claims, comparison has 5 criteria (>3 → split contract required)",
+    "expected_gates": {
+      "plan_check_selection_v1": "pass",
+      "outline_gate": "pass (semantic zero-high)",
+      "readability_gate_with_narrative_plan": "pass"
+    },
+    "expected_metrics": {
+      "total_claims": 6,
+      "destination_counts": {"main_narrative": 4, "comparison_table": 2, "appendix": 0, "audit_only": 0, "omit_with_reason": 0},
+      "main_narrative_ratio": 0.667,
+      "core_argument_count": 3,
+      "summary_takeaway_count": 4,
+      "main_table_criteria_count": 3,
+      "appendix_criteria_count": 2,
+      "duplicate_primary_claims": 0,
+      "planned_section_count": 8
+    }
+  },
+  "negative_matrix": {
+    "note": "each negative mutates exactly one thing and fails with the listed code (covered by the two unittest suites)",
+    "plan_py_check": {
+      "N1": "disposition-missing", "N2": "disposition-duplicate", "N3": "omit-no-reason",
+      "N4": "takeaway-ineligible-claim (audit_only in message-map)", "N5": "summary-eligible-illegal (appendix as summary takeaway)",
+      "N6": "core-no-argument", "N7": "core-claim-two-arguments", "N8": "argument-cycle",
+      "N9": "takeaway-ineligible-claim (summary_eligible=false in message-map)", "N10": "banned-claim-in-plan (audit_only in text-plan)",
+      "N11": "core-claim-unplanned", "N12": "comparison-not-partition", "N13": "comparison-main-too-wide",
+      "N14": "heading-tree-gap", "N15": "section-no-knowledge-delta"
+    },
+    "outline_gate": {"N16": "semantic HIGH -> fail", "N17": "missing semantic audit -> fail"},
+    "readability_gate": {"N18": "narrative-audit-only-in-draft", "N19": "core-argument-missing", "N20": "plan-not-realized"}
+  },
+  "smoke_test": {
+    "hard_conditions": [
+      "synth.py check = pass", "plan.py check = pass", "outline-gate = pass",
+      "factual gate = pass", "readability gate = pass", "surface = pass",
+      "citation mismatch = 0", "number drift = 0", "strength drift = 0",
+      "internal schema leakage = 0", "audit-only/omitted leakage = 0"
+    ],
+    "recorded_fields": [
+      "directly_usable", "manual_edit_minutes", "main_narrative_claim_count",
+      "destination_counts", "core_argument_count", "main_table_columns",
+      "visible_duplication", "factual_gate", "readability_gate", "surface_gate"
+    ]
+  },
+  "ab_indicators": [
+    {"id": "S1", "dimension": "main-text claim count", "legacy_expectation": "≈ all dossier claims pushed into body", "selection_v1_expectation": "main_narrative claim count < total dossier claims"},
+    {"id": "S2", "dimension": "main comparison table width", "legacy_expectation": "may reach full FIXED+criteria (e.g. 8+ cols)", "selection_v1_expectation": "main table ≤ 6 columns; rest in appendix B"},
+    {"id": "S3", "dimension": "heading tree", "legacy_expectation": "occasional H2→H4 gaps", "selection_v1_expectation": "no heading-level gaps (heading_level steps by 1)"},
+    {"id": "S4", "dimension": "core arguments", "legacy_expectation": "implicit / none", "selection_v1_expectation": "3–6 explicit core arguments, each realized by a section"},
+    {"id": "S5", "dimension": "summary traceability", "legacy_expectation": "summary may restate body density", "selection_v1_expectation": "every takeaway maps to a core argument + summary_eligible claim"},
+    {"id": "S6", "dimension": "appendix role", "legacy_expectation": "detailed matrix often in body", "selection_v1_expectation": "appendix carries the detailed matrix / unacquired list"},
+    {"id": "S7", "dimension": "conclusion duplication", "legacy_expectation": "same conclusion re-argued across sections", "selection_v1_expectation": "no core claim is a main_claim in >1 section"},
+    {"id": "S8", "dimension": "knowledge gain per section", "legacy_expectation": "some sections restate prior content", "selection_v1_expectation": "each main_narrative section declares & realizes reader_leaves_knowing"},
+    {"id": "S9", "dimension": "human perception", "legacy_expectation": "feels like local sentence edits of the same draft", "selection_v1_expectation": "information selection + main-line reorganization is visible"}
+  ],
+  "runs": [
+    {"task": "ued-autocenter", "mode": "legacy_fasttrack", "status": "TODO — user runs the writing model", "fields": {}},
+    {"task": "ued-autocenter", "mode": "selection_v1", "status": "TODO — user runs the writing model", "fields": {}},
+    {"task": "second-real-task", "mode": "legacy_fasttrack", "status": "TODO — user runs the writing model", "fields": {}},
+    {"task": "second-real-task", "mode": "selection_v1", "status": "TODO — user runs the writing model", "fields": {}}
+  ]
+}

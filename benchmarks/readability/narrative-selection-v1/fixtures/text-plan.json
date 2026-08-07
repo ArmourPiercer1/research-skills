@@ -1,0 +1,135 @@
+{
+  "organizing_axis": "按子系统决策展开：传感器 → 闭环决策器 → 安全监督层",
+  "sections": [
+    {
+      "section_id": "S1",
+      "surface": "front_matter",
+      "heading_level": 2,
+      "title": "报告头与决策摘要",
+      "reader_question": "这份报告为谁写、要回答什么、结论适用范围？",
+      "takeaway": "一句话结论 + 3–5 关键发现 + 最大不确定 + 下一步。",
+      "argument_ids": [],
+      "narrative_priority": "core",
+      "transition_from_previous": "",
+      "transition_to_next": "由决策摘要进入各子系统的证据展开",
+      "paragraphs": [
+        {"paragraph_id": "S1-P1", "role": "orientation", "topic_sentence": "本报告为路线 C 首版对中架构选型提供依据。", "claim_ids": []}
+      ]
+    },
+    {
+      "section_id": "S2",
+      "surface": "main_narrative",
+      "heading_level": 2,
+      "title": "首版传感器路线",
+      "reader_question": "首版传感器应采用解析还是学习路线？",
+      "takeaway": "首版采用解析几何路线，规避 CNN 的数据成本。",
+      "argument_ids": ["A1"],
+      "narrative_priority": "core",
+      "reader_enters_knowing": ["路线 C 需要一个能连续估计误倾的传感器"],
+      "reader_leaves_knowing": ["解析几何可从可见结构连续估计误倾，适合作首版传感器", "其信号源迁移必须在本装置实测"],
+      "transition_from_previous": "从决策摘要进入第一项子系统决策",
+      "transition_to_next": "选定传感器后，比较各方案在关键判据上的表现",
+      "paragraphs": [
+        {"paragraph_id": "S2-P1", "role": "orientation", "topic_sentence": "首版传感器的核心约束是少真实数据下可用。", "claim_ids": []},
+        {"paragraph_id": "S2-P2", "role": "main_claim", "topic_sentence": "解析几何/角向傅里叶可从可见结构连续估计误倾。", "claim_ids": ["C-03"], "argument_id": "A1", "citation_budget": 2},
+        {"paragraph_id": "S2-P3", "role": "section_takeaway", "topic_sentence": "因此首版传感器采用解析路线，CNN 反演的迁移边界见比较矩阵。", "claim_ids": []}
+      ]
+    },
+    {
+      "section_id": "S3",
+      "surface": "comparison_table",
+      "heading_level": 2,
+      "title": "方案比较矩阵",
+      "reader_question": "各候选方案在关键判据上如何比较？",
+      "takeaway": "主表按精度证据/直接性/样本效率三判据比较，其余判据进附录。",
+      "argument_ids": ["A1", "A2"],
+      "narrative_priority": "supporting",
+      "transition_from_previous": "承接传感器路线，给出跨方案的判据对照",
+      "transition_to_next": "由比较结论进入闭环决策器选型",
+      "paragraphs": [
+        {"paragraph_id": "S3-P1", "role": "comparison", "topic_sentence": "主表在精度证据、直接性、样本效率上对照三条方案族。", "claim_ids": ["C-01", "C-04"], "citation_budget": 3}
+      ]
+    },
+    {
+      "section_id": "S4",
+      "surface": "main_narrative",
+      "heading_level": 2,
+      "title": "闭环决策器选型",
+      "reader_question": "闭环决策器首选什么算法？",
+      "takeaway": "首选 GP-BO；但无直接 benchmark，须实测。",
+      "argument_ids": ["A2"],
+      "narrative_priority": "core",
+      "reader_enters_knowing": ["传感器已定为解析路线，需要一个少样本闭环决策器"],
+      "reader_leaves_knowing": ["GP-BO 的样本效率适配四变量少样本闭环", "目前无直接 benchmark，结论须实测"],
+      "transition_from_previous": "在选定传感器后决定闭环决策器",
+      "transition_to_next": "决策器之外，还需独立安全监督层",
+      "paragraphs": [
+        {"paragraph_id": "S4-P1", "role": "main_claim", "topic_sentence": "GP-BO 适合作为路线 C 首批闭环决策器候选。", "claim_ids": ["C-02"], "argument_id": "A2", "citation_budget": 2},
+        {"paragraph_id": "S4-P2", "role": "boundary", "topic_sentence": "但目前无直接面向 MeV-UED 四轴对中的统一 benchmark。", "claim_ids": ["C-06"], "argument_id": "A2", "citation_budget": 1}
+      ]
+    },
+    {
+      "section_id": "S5",
+      "surface": "main_narrative",
+      "heading_level": 2,
+      "title": "安全监督层",
+      "reader_question": "如何为跨模态迁移风险兜底？",
+      "takeaway": "以 VAE/OOD 作独立安全监督层，阈值域内校准。",
+      "argument_ids": ["A3"],
+      "narrative_priority": "core",
+      "reader_enters_knowing": ["主决策器采用 GP-BO，迁移风险仍在"],
+      "reader_leaves_knowing": ["VAE/OOD 可作与主决策器解耦的独立守卫", "阈值须在本装置域内校准"],
+      "transition_from_previous": "在决策器之上叠加独立守卫",
+      "transition_to_next": "最后交代覆盖局限",
+      "paragraphs": [
+        {"paragraph_id": "S5-P1", "role": "main_claim", "topic_sentence": "VAE/OOD 可作独立安全监督层。", "claim_ids": ["C-05"], "argument_id": "A3", "citation_budget": 1}
+      ]
+    },
+    {
+      "section_id": "S6",
+      "surface": "coverage_limitations",
+      "heading_level": 2,
+      "title": "覆盖局限",
+      "reader_question": "本报告的证据覆盖有哪些局限？",
+      "takeaway": "多为跨模态迁移证据；完整未获取清单见附录 A。",
+      "argument_ids": [],
+      "narrative_priority": "supporting",
+      "transition_from_previous": "在给出结论后交代其证据边界",
+      "transition_to_next": "细节清单见附录",
+      "paragraphs": [
+        {"paragraph_id": "S6-P1", "role": "boundary", "topic_sentence": "直接面向本任务的证据很少，多为跨模态迁移。", "claim_ids": []}
+      ]
+    },
+    {
+      "section_id": "S7",
+      "surface": "appendix",
+      "heading_level": 2,
+      "title": "附录 A：未获取全文清单",
+      "reader_question": "哪些文献未获取全文？",
+      "takeaway": "完整机器清单，不进正文。",
+      "argument_ids": [],
+      "narrative_priority": "detail",
+      "transition_from_previous": "",
+      "transition_to_next": "",
+      "paragraphs": [
+        {"paragraph_id": "S7-P1", "role": "evidence", "topic_sentence": "未获取与仅摘要 ID 的完整清单。", "claim_ids": []}
+      ]
+    },
+    {
+      "section_id": "S8",
+      "surface": "appendix",
+      "heading_level": 2,
+      "title": "附录 B：详细证据矩阵",
+      "reader_question": "完整判据矩阵是什么？",
+      "takeaway": "含实时性/数据成本等附录判据的完整矩阵。",
+      "argument_ids": [],
+      "narrative_priority": "detail",
+      "transition_from_previous": "",
+      "transition_to_next": "",
+      "paragraphs": [
+        {"paragraph_id": "S8-P1", "role": "comparison", "topic_sentence": "完整判据矩阵（含附录判据）与每格 claim 绑定。", "claim_ids": [], "citation_budget": 4}
+      ]
+    }
+  ],
+  "omitted_claims": []
+}

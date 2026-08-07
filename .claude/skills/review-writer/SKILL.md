@@ -25,17 +25,27 @@ description: 把 literature-synthesis 产出的 review-dossier.json 写成成稿
 | `message-map.json` | 一句话结论 + 3–5 条 takeaway（各绑 claim_id）+ 最大不确定性 + 推荐动作 + do-not-overstate | [message-map](schemas/message-map.schema.json) |
 | `text-plan.json` | 一条主组织轴线；每节 reader_question + takeaway；每段一张卡：**单一修辞角色** + 主题句 + claim_ids + 引用预算 | [text-plan](schemas/text-plan.schema.json) |
 | `terminology-map.json` | 术语首次出现在哪节、怎么加注（**只放置、不重定义**，定义在 dossier.terminology） | [terminology-map](schemas/terminology-map.schema.json) |
+| `narrative-plan.json` *(仅 selection_v1)* | **主叙事选择**：为 100% claim 定去向（正文/表/附录/仅审计/省略）+ 3–6 条核心论证 + 宽表拆分合同 | [narrative-plan](schemas/narrative-plan.schema.json) |
 
 段落修辞角色枚举（每段恰一个 primary、至多一个 secondary）：`orientation / main_claim / evidence / comparison / mechanism_or_warrant / counterevidence / boundary / project_implication / transition / section_takeaway`。一段承担三种以上方法族或两个以上互不从属的主结论 → 必须拆段。
+
+**两种规划模式（读 `dossier.writing_pipeline.narrative_planning`，默认 `legacy`）**：
+- **`legacy`（默认）**：现有流程——直接产 reader-brief/message-map/text-plan/terminology-map，`plan.py check` 用现有覆盖规则（每条 claim 进某段或 `omitted_claims`）。
+- **`selection_v1`（Narrative Selection v1，plan doc 20260807）**：**draft 之前先做信息选择**。次序 = 先 `reader-brief` → 再起 **narrative-planner 子代理**（按 [references/narrative-planner.md](references/narrative-planner.md)，只读 dossier）产 `narrative-plan.json` → 再据它**派生** `message-map`/`text-plan`/`terminology-map`。`message-map` 每条 takeaway 绑一条 core argument、只用 `summary_eligible` claim、`one_sentence_answer` 与 narrative plan 一致；`text-plan` 每节声明 `surface`/`argument_ids`/`reader_enters_knowing`/`reader_leaves_knowing`/`heading_level`，正文段只用 main_narrative claim，audit_only/omit claim 不得出现。成稿前多两道闸：`plan.py check`（selection 分支）+ 独立**语义提纲闸** `plan.py outline-gate`。**fail-closed**：跑不出通过的 narrative plan 就停、须显式改回 legacy，不静默降级。
 
 **计划闸（fail-closed，非零即停）**——先过闸才准 draft：
 
 ```powershell
 uv run --no-project python "${HOME}/.claude/skills/review-writer/scripts/plan.py" check `
-  --dossier "<工作目录>/synthesis/review-dossier.json"   # 默认从此推出 <工作目录>/writing/
+  --dossier "<工作目录>/synthesis/review-dossier.json"   # 默认从此推出 <工作目录>/writing/；自动按 dossier.writing_pipeline 选 legacy/selection_v1 分支
+
+# selection_v1 追加：独立子代理产 writing/semantic-outline-audit.json 后，过语义提纲闸
+uv run --no-project python "${HOME}/.claude/skills/review-writer/scripts/plan.py" outline-gate `
+  --plan-check "<工作目录>/writing/narrative-plan-check.json" `
+  --semantic  "<工作目录>/writing/semantic-outline-audit.json"
 ```
 
-强制：**claim 覆盖 100%**（每条 dossier claim 要么进某段，要么进 `text-plan.omitted_claims` 且写明理由）、每节有 reader_question+takeaway、每段角色 ∈ 枚举、承证段有整数 citation_budget、message-map 3–5 条 takeaway 且各 claim 存在、terminology-map 不带 definition。**语义**（角色是否名副其实、单轴、≤3 方法族）不在这里判——交 readability-auditor。
+强制（legacy）：**claim 覆盖 100%**（每条 dossier claim 要么进某段，要么进 `text-plan.omitted_claims` 且写明理由）、每节有 reader_question+takeaway、每段角色 ∈ 枚举、承证段有整数 citation_budget、message-map 3–5 条 takeaway 且各 claim 存在、terminology-map 不带 definition。**selection_v1 追加**：100% claim disposition（恰一条、去向×优先级合法）、3–6 核心论证且 core claim 唯一 primary argument、depends_on 无环、比较判据主/附分区完整、message-map/text-plan 与 narrative plan 交叉对齐、标题层级不跳级、每 main_narrative 节有知识增量，且语义提纲闸零 high。**语义**（角色是否名副其实、单轴、≤3 方法族）不在这里判——交 readability-auditor。
 
 ### 2. DRAFT — 严格照 text-plan 写 `drafts/review-v1.md`
 
@@ -45,6 +55,8 @@ uv run --no-project python "${HOME}/.claude/skills/review-writer/scripts/plan.py
 2. **再写决策摘要**（§0）：正文完成后，**依据最终正文压缩**写摘要（不是 message-map 字段机械拼接）；每条结论须可定位至正文某处，claim 绑定来自 message-map。
 
 > **为什么必须 v1 内两步**：`readability.py scan_protection`（v2 轮 `--baseline`）不允许 v1→v2 增删 `@claim` 标记集。摘要结论若拖到 v2 才加/删，会触发 `marker-set-changed` 拦停。摘要措辞可在 revise 轮重写，但每条 takeaway 的 **claim 绑定必须保持不变**。
+
+> **selection_v1 追加约束（信息选择在 v1 生成前已定）**：draft 严格照 `narrative-plan.json` 的去向落字——`audit_only`/`omit_with_reason` claim **绝不进正文/摘要/表**（其标记不得出现在 draft）；`appendix` claim 只进附录、不在正文重证；`comparison_table` claim 主要在表格实现、正文至多一句结论性引用；主表只放 `comparison_strategy.main_table_criteria`，完整判据进附录 B。这样 v1→v2 无需大删 claim，`marker` 保护逻辑不放宽。draft 后 `readability.py gate --narrative-plan …` 会审计去向是否被兑现（§10）。
 
 ### 3. REVISE — 只按 violation 改一次 → `drafts/review-v2.md`
 

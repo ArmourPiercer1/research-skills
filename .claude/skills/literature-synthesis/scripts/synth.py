@@ -202,6 +202,12 @@ def cmd_dossier(args):
     reader_model = proto.get("reader_model") or ({"audience": proto.get("audience", [])} if proto.get("audience") else {})
     if reader_model:
         dossier["reader_model"] = reader_model
+    # writing pipeline — projected VERBATIM from the protocol so review-writer(plan.py) and
+    # readability-auditor(readability.py) read the mode (legacy | selection_v1, fastpath) from their
+    # single input without touching the pool (§9; keeps the writer-only-reads-dossier firewall). No
+    # disposition is written here — that stays a presentation decision in writing/narrative-plan.json.
+    if proto.get("writing_pipeline"):
+        dossier["writing_pipeline"] = proto["writing_pipeline"]
     # RST relations + Toulmin warrants + terminology — projected from the ledger (writer must not invent, §12)
     if claims_doc.get("claim_relations"):
         dossier["claim_relations"] = claims_doc["claim_relations"]
@@ -248,7 +254,7 @@ def cmd_dossier(args):
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with open(out, "w", encoding="utf-8") as fh:
         json.dump(dossier, fh, ensure_ascii=False, indent=2)
-    enrich = [k for k in ("reader_model", "claim_relations", "warrants", "terminology", "comparison") if k in dossier]
+    enrich = [k for k in ("reader_model", "writing_pipeline", "claim_relations", "warrants", "terminology", "comparison") if k in dossier]
     print("wrote dossier -> {} ({} claim(s), {} section(s){})".format(
         out, len(dossier_claims), len(sections),
         (", + " + ", ".join(enrich)) if enrich else ""))

@@ -169,6 +169,18 @@
           "reader_assumption": {"type": "string"}
         }
       }
+    },
+    "writing_pipeline": {
+      "type": "object",
+      "description": "OPTIONAL writing-mode switch, projected VERBATIM from pool.meta.protocol.writing_pipeline by `synth.py dossier` (§9). Lets review-writer(plan.py) and readability-auditor(readability.py) read the mode (narrative_planning: legacy|selection_v1; readability_pipeline: default|external_fastpath) from their single input — no pool read, firewall intact. Absent on legacy dossiers (mode defaults to legacy). additionalProperties:true — the projection is opaque here; the protocol schema documents the shape.",
+      "additionalProperties": true,
+      "properties": {
+        "readability_pipeline": {"type": "string", "enum": ["default", "external_fastpath"]},
+        "narrative_planning": {"type": "string", "enum": ["legacy", "selection_v1"]},
+        "semantic_outline_gate": {"type": "boolean"},
+        "narrative_selection": {"type": "object", "additionalProperties": true},
+        "external_fastpath": {"type": "object", "additionalProperties": true}
+      }
     }
   }
 }
