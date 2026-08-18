@@ -9,8 +9,9 @@ from pathlib import Path
 from typing import Any
 
 try:
-    from cloakbrowser import launch
-    _HAS_CLOAKBROWSER = True
+    from .browser_backend import launch
+    from .browser_backend import is_available as _browser_backend_available
+    _HAS_CLOAKBROWSER = _browser_backend_available()
 except ImportError:
     launch = None  # type: ignore[assignment]
     _HAS_CLOAKBROWSER = False
@@ -357,7 +358,9 @@ def webvpn_login(config: dict[str, Any]) -> bool:
 
     from .config import DATA_DIR
     cache_dir = Path(config.get("cache_dir", str(DATA_DIR / "cache")))
-    cookie_file = cache_dir / "instsci_cookies.json"
+    # Canonical name matches the loader in instsci.instsci_cookie_path; the
+    # loader also accepts the legacy underscore variant for migration.
+    cookie_file = cache_dir / "instsci-cookies.json"
 
     return open_login_browser(base, config, cookie_file=cookie_file, max_wait=600)
 

@@ -41,6 +41,7 @@
 3. **冗余与重复论证**：同一论断（如 GP-BO 选型）在多少节重复出现且**没有新增角度**；摘要与各节、各节彼此之间是否有重复论证。
 4. **收束（A4）**：段落/节末是否以结论句、含义或指向下一节的设问收束，而不是以"详见下文"、裸引用或证据列表收尾。
 5. **结构与 nugget（A5/A6/A7）**：全文是否只有一条主组织轴线（text-plan.organizing_axis）；每节是否先讲"什么/为什么"再讲"怎么做"（claim-first/GPS）；摘要的 `one_sentence_answer` 是否与正文主张一致（nugget 漂移）。
+6. **跨节分类轴稳定（仅 conceptual_v1，§18）**：**只看节与节之间**分类轴是否一致——如 §3 建立 observable taxonomy，§4 却把 acquisition modality 当同一 taxonomy 继续编号 → `conceptual-axis-drift-across-sections`。**不逐段查 route**（那是语义子代理 + 成稿后 `readability.py --conceptual-architecture` 的事）；你只报"两节之间分类维度悄悄换了"。
 
 ## 输出契约：`writing/global-edit-plan.json`
 
@@ -52,7 +53,7 @@
     {
       "id": "G-01",
       "severity": "critical | important | minor",
-      "type": "redundant-conclusion | missing-transition | section-no-new-knowledge | weak-closer | nugget-drift | abstract-leaks-body | axis-switch",
+      "type": "redundant-conclusion | missing-transition | section-no-new-knowledge | weak-closer | nugget-drift | abstract-leaks-body | axis-switch | conceptual-axis-drift-across-sections",
       "sections": ["S3", "S4"],
       "message": "（指明问题与证据位置，引用原文）",
       "suggested_action": "（可执行的具体动作，如"删 §4 对 GP-BO 的重证，改为引用决策摘要"）"

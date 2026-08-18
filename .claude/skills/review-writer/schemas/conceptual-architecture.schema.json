@@ -1,0 +1,158 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://local/review-writer/conceptual-architecture.schema.json",
+  "title": "conceptual architecture",
+  "description": "The pre-draft conceptual-architecture plan at <wd>/writing/conceptual-architecture.json (Conceptual Architecture & Rhetorical Signaling v1, plan doc 20260810 §4-§9). Produced by the review-writer conceptual-structure-planner sub-agent ONLY when dossier.writing_pipeline.conceptual_architecture == 'conceptual_v1'. It sits BETWEEN narrative/text plan and the draft, and for each classification-heavy section it records: the primary classification question, the classification axes in use (and each axis's conceptual LEVEL), which named objects are non-peer (acquisition/extraction/optimizer/output/metric — NOT same-level methods), how method routes compose across axes (crosswalk), the discourse commitments the prose will make (enumeration/contrast/composition/comparison/shared_property), and the Markdown signaling that will make the structure visible. This is a PRESENTATION+ONTOLOGY decision, NOT a fact: it never adds claims/methods/citations and never changes strength — it only organizes the CONCEPTUAL relations among already-validated dossier content (distinct from dossier.claim_relations, which are rhetorical: supports/contrasts/qualifies/causes/enables/limits). This schema is a contract; `conceptual.py check` (conceptual_v1) is the deterministic runtime gate and the semantic-outline-reviewer judges the classifications it cannot.",
+  "type": "object",
+  "required": ["version", "sections"],
+  "additionalProperties": true,
+  "properties": {
+    "version": {"type": "string", "description": "e.g. 1.0"},
+    "sections": {
+      "type": "array",
+      "description": "one entry per classification-heavy section (logic_shape != simple_argument). Simple sections need no entry — not every section builds a taxonomy (§4.1/§33).",
+      "items": {
+        "type": "object",
+        "required": ["id", "section_id", "logic_shape", "classification_question"],
+        "additionalProperties": true,
+        "properties": {
+          "id": {"type": "string", "description": "the conceptual-structure id, e.g. CA-S3 (unique). text-plan sections reference this via conceptual_structure_id (§14)."},
+          "section_id": {"type": "string", "description": "the text-plan section_id this structure belongs to, e.g. S3 (must exist in text-plan)."},
+          "logic_shape": {
+            "type": "string",
+            "enum": ["simple_argument", "taxonomy", "two_axis_matrix", "pipeline", "causal_chain", "comparison", "process", "problem_solution"],
+            "description": "the logical SHAPE of the section (§4.2). v1 fully supports simple_argument/taxonomy/two_axis_matrix/pipeline/comparison; causal_chain/process/problem_solution are accepted but only structurally checked. Do NOT force two_axis_matrix onto every domain (§33)."
+          },
+          "classification_question": {"type": "string", "description": "the primary classification question the section answers, e.g. '可利用哪些物理信息，又如何从这些信息求出状态？' (§3.3). Any section using 三类/两条路线/另一类/相对/第一·第二·第三 must be able to state this."},
+          "primary_axis": {"type": "string", "description": "the axis_id used as the FIRST/primary classification dimension (§4.2)"},
+          "secondary_axes": {"type": "array", "items": {"type": "string"}, "description": "axis_ids used as additional dimensions (two_axis_matrix uses exactly one secondary)"},
+          "reader_map_sentence": {"type": "string", "description": "the explicit map sentence the prose must give before enumerating, e.g. '先按物理 observable 分类，再按 inference mechanism 说明各路线如何组合' (§9.2)"},
+          "axes": {
+            "type": "array",
+            "description": "the classification axes (§6). Each axis groups peer categories that all answer the SAME question and sit at the SAME conceptual level.",
+            "items": {
+              "type": "object",
+              "required": ["axis_id", "question", "concept_level", "categories"],
+              "additionalProperties": true,
+              "properties": {
+                "axis_id": {"type": "string", "description": "unique within the section, e.g. observable / inference"},
+                "question": {"type": "string", "description": "the single question this axis answers, e.g. '图样中什么物理信息携带状态？'"},
+                "concept_level": {
+                  "type": "string",
+                  "enum": ["acquisition_modality", "physical_observable", "feature_representation", "extraction_operator", "inference_mechanism", "optimizer", "method_workflow", "output_semantics", "evaluation_metric", "boundary_condition", "enabler"],
+                  "description": "the functional level ALL categories on this axis share (§5). The vocabulary is generic writing-layer function types, NOT a domain ontology (§6.6/§37)."
+                },
+                "categories": {
+                  "type": "array",
+                  "minItems": 1,
+                  "description": "the peer categories on this axis — mutually the SAME level, so 相对/另一类 language is legal only between two of these (§8.2).",
+                  "items": {
+                    "type": "object",
+                    "required": ["id", "label"],
+                    "additionalProperties": true,
+                    "properties": {
+                      "id": {"type": "string", "description": "unique across ALL axes in the section, e.g. O1 / M2"},
+                      "label": {"type": "string", "description": "human category label, e.g. 菊池带几何"},
+                      "claim_ids": {"type": "array", "items": {"type": "string"}, "description": "dossier claims this category rests on"}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "concept_levels": {
+            "type": "array",
+            "description": "the non-peer object ledger (§5.1/§20.3): named objects that are NOT same-level methods and must not be enumerated alongside routes — e.g. Hough=extraction_operator, PED=acquisition_modality/enabler, Gauss-Newton=optimizer, orientation=output_semantics. This is what stops pipeline-stage-mixing and category-level-mismatch.",
+            "items": {
+              "type": "object",
+              "required": ["object", "level"],
+              "additionalProperties": true,
+              "properties": {
+                "object": {"type": "string", "description": "the named object, e.g. PED"},
+                "level": {
+                  "type": "string",
+                  "enum": ["acquisition_modality", "physical_observable", "feature_representation", "extraction_operator", "inference_mechanism", "optimizer", "method_workflow", "output_semantics", "evaluation_metric", "boundary_condition", "enabler"]
+                },
+                "claim_ids": {"type": "array", "items": {"type": "string"}},
+                "note": {"type": "string", "description": "why it is non-peer / where it belongs in a route"}
+              }
+            }
+          },
+          "routes": {
+            "type": "array",
+            "description": "the method-route crosswalk (§7) — the most important structure. A route is NOT one taxonomy node; it COMPOSES one category from several axes (observable × mechanism × …). Writing a route in a fixed order (observable → representation/extraction → inference → output → acquisition/precondition → boundary) dissolves false either/ors like 'ACOM 是几何法还是模板法'.",
+            "items": {
+              "type": "object",
+              "required": ["route_id", "label"],
+              "additionalProperties": true,
+              "properties": {
+                "route_id": {"type": "string", "description": "unique, e.g. R-ACOM"},
+                "label": {"type": "string", "description": "route label, e.g. 斑点模板 ACOM"},
+                "observable_ids": {"type": "array", "items": {"type": "string"}, "description": "category ids on the observable axis this route uses (must exist)"},
+                "representation": {"type": "string", "description": "how the signal becomes a computable quantity"},
+                "extraction_operators": {"type": "array", "items": {"type": "string"}, "description": "extraction operators used (e.g. Hough/Radon) — free labels or category ids"},
+                "inference_mechanism_id": {"type": ["string", "null"], "description": "the inference-axis category id this route uses (must exist if non-null)"},
+                "optimizer": {"type": ["string", "null"], "description": "optimizer if any, e.g. Gauss-Newton"},
+                "acquisition_modalities": {"type": "array", "items": {"type": "string"}},
+                "enablers": {"type": "array", "items": {"type": "string"}, "description": "acquisition/enabling conditions, e.g. PED optional/common"},
+                "outputs": {"type": "array", "items": {"type": "string"}, "description": "output_semantics produced, e.g. orientation/phase — must be non-empty for a complete route (§7)"},
+                "evaluation_metrics": {"type": "array", "items": {"type": "string"}},
+                "claim_ids": {"type": "array", "items": {"type": "string"}},
+                "boundary_claim_ids": {"type": "array", "items": {"type": "string"}}
+              }
+            }
+          },
+          "discourse_commitments": {
+            "type": "array",
+            "description": "the structural promises the prose will make (§8). The deterministic checker enforces per-type integrity (enumeration count==member count, contrast same_axis actually same-axis, comparison items exist); the semantic reviewer judges whether each commitment is conceptually sound.",
+            "items": {
+              "type": "object",
+              "required": ["type"],
+              "additionalProperties": true,
+              "properties": {
+                "type": {"type": "string", "enum": ["enumeration", "contrast", "composition", "comparison", "shared_property"]},
+                "id": {"type": "string", "description": "unique commitment id, e.g. E1 (referable by signal_plan targets)"},
+                "statement": {"type": "string", "description": "enumeration/shared_property: the promise stated, e.g. '传统方法使用三组核心物理 observable'"},
+                "count": {"type": "integer", "description": "enumeration: the promised member count — MUST equal len(member_ids) (§12.1/L5)"},
+                "member_ids": {"type": "array", "items": {"type": "string"}, "description": "enumeration: the category ids enumerated"},
+                "realization": {"type": "string", "description": "enumeration: how it will be signaled, e.g. bold_leadins/bullet_list/subheading"},
+                "left": {"type": "string", "description": "contrast: category id on one side"},
+                "right": {"type": "string", "description": "contrast: category id on the other side"},
+                "relation": {"type": "string", "description": "contrast: the relation asserted, e.g. alternative_inference_mechanisms"},
+                "same_axis": {"type": "boolean", "description": "contrast: true means left/right are peer categories on ONE axis; strong 相对/另一类 wording is ONLY legal when this is true and the checker verifies both truly share an axis (§8.2/L6)"},
+                "component_a": {"type": "string", "description": "composition: first component id (e.g. an observable category)"},
+                "component_b": {"type": "string", "description": "composition: second component id (e.g. an inference category)"},
+                "result": {"type": "string", "description": "composition: the route_id the components compose into"},
+                "items": {"type": "array", "items": {"type": "string"}, "description": "comparison/shared_property: the route_ids (or category ids) involved — each must exist (§12.1/L7)"},
+                "basis": {"type": "string", "description": "comparison: the basis of comparison, e.g. reported angular error scale"},
+                "comparability": {"type": "string", "description": "comparison: e.g. order_of_magnitude_only / not_a_benchmark / directly_comparable"},
+                "pre_caveat_required": {"type": "boolean", "description": "comparison: when true the prose MUST state the caveat BEFORE any ranking (§8.4); realized-order is audited in the draft"},
+                "caveat": {"type": "string", "description": "comparison: the caveat text, e.g. 'source modality/output/error definition differ'"},
+                "property": {"type": "string", "description": "shared_property: the property claimed common, e.g. training_free"},
+                "support": {"type": "string", "description": "shared_property: 'all' only if it truly holds for every item; else scope it"},
+                "non_shared_properties": {"type": "array", "items": {"type": "string"}, "description": "shared_property: route-specific constraints that must NOT be over-generalized into a shared property (§8.5/§2.9)"}
+              }
+            }
+          },
+          "signal_plan": {
+            "type": "array",
+            "description": "how the semantic structure will be made visible (§9). Signaling SERVES structure — do not bold every term (§9.2/§32). Each entry names a target that must exist among the section's axes/categories/routes/commitments.",
+            "items": {
+              "type": "object",
+              "required": ["signal", "target_kind", "target"],
+              "additionalProperties": true,
+              "properties": {
+                "id": {"type": "string"},
+                "signal": {"type": "string", "enum": ["bold_leadin", "bullet_list", "subheading", "comparison_table", "transition_sentence", "definition_sentence", "caveat_callout"]},
+                "target_kind": {"type": "string", "enum": ["axis", "category", "route", "commitment", "section"], "description": "what kind of object `target` refers to (drives the deterministic existence check §12.1/L8)"},
+                "target": {"type": "string", "description": "the id being signaled: an axis_id / category id / route_id / commitment id / section_id (must exist for its target_kind)"},
+                "rationale": {"type": "string"}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+

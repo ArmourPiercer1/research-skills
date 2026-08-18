@@ -1,6 +1,6 @@
-# SciWrite 改写方法：五道 pass 的仓库合同版
+# SciWrite 改写方法：五道 pass 的仓库合同版（+ conceptual_v1 第六道）
 
-> 本文件把 [labarba/sciwrite](https://github.com/labarba/sciwrite)（CC BY 4.0，commit 64b128b）的"Manuscript Writing Review"五道 audit pass **改写为当前仓库的句级诊断合同**。改写要点：上游针对英文期刊手稿（被动/名词化/冠词），本仓库针对中文技术综述/决策报告；上游给整篇报告，本角色只给**诊断与建议**（采纳权在 writer）；上游允许"interactive 逐段改写"，本角色**不改稿**。方法来源与许可见 [attribution.md](attribution.md)。使用本方法时保留上述归属。
+> 本文件把 [labarba/sciwrite](https://github.com/labarba/sciwrite)（CC BY 4.0，commit 64b128b）的"Manuscript Writing Review"五道 audit pass **改写为当前仓库的句级诊断合同**，并补充一道仓库自有的 conceptual_v1 专属 pass（Pass 6 关系措辞，非 SciWrite 内容）。改写要点：上游针对英文期刊手稿（被动/名词化/冠词），本仓库针对中文技术综述/决策报告；上游给整篇报告，本角色只给**诊断与建议**（采纳权在 writer）；上游允许"interactive 逐段改写"，本角色**不改稿**。方法来源与许可见 [attribution.md](attribution.md)。使用本方法时保留上述归属。
 
 ## Pass 1 — 冗余清除（Clutter）
 
@@ -38,6 +38,23 @@
 - **电话游戏审计**：只经综述/教材转述、无一手来源的数字，标注"建议核验一手来源"。
 - 引用绑定：每个数字/强论断是否紧贴其支持引用；引用是否只是装饰。
 - 迁移证据 vs 直接证据：措辞是否把"相邻领域的证据"暗示为"本任务直接证据"（此为报告性建议，事实裁决归 review-auditor）。
+
+## Pass 6 — 关系措辞（Discourse Relation Wording）
+
+> conceptual_v1 专属（`writing_pipeline.conceptual_architecture=conceptual_v1` 时起）。只查**关系连接词**是否让概念结构在句面显性、准确，不改分类本身——分类结构的对错归 conceptual.py 与语义 outline reviewer，这里只管"句子有没有把已定的关系说清楚"。
+
+优先检查以下关系连接词是否缺失、含糊或用错方向：
+
+| 连接词 | 该显性化的关系 | 常见问题 |
+|---|---|---|
+| 分为 | 枚举/分类（一轴分几类） | 承诺"分为三类"却只显性展开两类；或全无"分为"，并列类别糊成一段 |
+| 相对 / 相比 | 对比（同轴两对象） | 拿不同轴的对象作"相比"（跨轴误比）；比较缺参照系 |
+| 另一类 | 枚举的下一并列项 | 该起新类时用"此外/而"，读者读不出这是同轴的又一类 |
+| 共同 / 均 | 归纳（多对象共享属性） | 把某条路线专属约束写成"均/共同"（过度一般化，对应语义 S8） |
+| 因此 / 从而 | 因果/推理链 | 有"因此"但前件与后件无因果；或该标因果处只用"，"顺连 |
+
+- 建议粒度：`{location, original, suggestion, pass:"relation-wording", rationale}`，只动连接词与从句边界，**不新增/删除事实、不改数字、不改 strength、不迁移证据方向**（同六红线）。
+- 与 conceptual 审计的分工：readability `--conceptual-architecture` 判"关系有没有被结构性信号兑现（reader map / 加粗 lead-in / caveat 位置）"；本 pass 判"句子层面连接词是否准确"。两者互补，都是建议非闸。
 
 ## 输出实例格式
 

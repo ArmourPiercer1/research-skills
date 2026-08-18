@@ -539,6 +539,84 @@ def scan_narrative_realization(text, np_doc, dossier, mm):
     return V
 
 
+# ---------------------------------------------------------------------------
+# Conceptual Architecture v1 (plan doc 20260810 §16): draft-realization checks —
+# does the DRAFT realize writing/conceptual-architecture.json? Deterministic part
+# only (§16.2): reader-map present, enumeration bold lead-ins signaled, comparison
+# caveat precedes the ranking table, planned subheading/table realized. The semantic
+# judgments (§16.1: taxonomy drift, axis switch, level conflation) stay the semantic
+# sub-agent's job (merged via --subagent). Runs only when --conceptual-architecture
+# is supplied (required when dossier.writing_pipeline.conceptual_architecture=conceptual_v1).
+# ---------------------------------------------------------------------------
+
+_CAVEAT_CUE = re.compile(r"数量级|不可比|不构成统一|口径不同|不能直接比较|仅作参照|只能作[^。]*参照|并不相同")
+_BOLD_LEADIN = re.compile(r"^\s*(?:[-*]\s+)?\*\*[^*\n]+\*\*", re.M)
+_TABLE_ROW = re.compile(r"^\s*\|.*\|\s*$", re.M)
+
+
+def _norm(s):
+    return re.sub(r"\s+", "", s or "")
+
+
+def _section_region(text, title):
+    """(start,end) of the heading whose text matches `title` (either contains the
+    other), else None. Lets us scope a check to one section's prose."""
+    if not title:
+        return None
+    heads = _heading_iter(text)
+    for i, (pos, _lv, txt) in enumerate(heads):
+        if title in txt or txt in title:
+            nxt = heads[i + 1][0] if i + 1 < len(heads) else len(text)
+            return (pos, nxt)
+    return None
+
+
+def scan_conceptual_realization(text, arch, dossier, text_plan):
+    """Audit that the draft realized the approved conceptual architecture (§16.2)."""
+    V = []
+    tp_title = {s.get("section_id"): s.get("title") for s in (text_plan or {}).get("sections", [])}
+    body = _body_region(text)
+    for sec in (arch.get("sections") or []):
+        sid = sec.get("section_id")
+        span = _section_region(text, tp_title.get(sid)) or _section_region(text, sid)
+        region = text[span[0]:span[1]] if span else body
+        rms = _norm(sec.get("reader_map_sentence"))
+        if rms and rms[:16] not in _norm(region):
+            V.append(_v("medium", "missing-reader-map", "§{}".format(sid),
+                        "节 {} 缺少 reader map 句（进入分类前先说分几轴、每轴几类）".format(sid),
+                        "在节首写 reader_map_sentence，先给两轴地图再展开"))
+        n_bold = len(_BOLD_LEADIN.findall(region))
+        for dc in (sec.get("discourse_commitments") or []):
+            typ = dc.get("type")
+            if typ == "enumeration":
+                cnt = dc.get("count") or len(dc.get("member_ids") or [])
+                if isinstance(cnt, int) and cnt >= 3 and n_bold < cnt:
+                    V.append(_v("medium", "enumeration-under-signaled", "§{}".format(sid),
+                                "enumeration {} 承诺 {} 个一级类，正文只有 {} 个加粗 lead-in（类别藏在长段里）".format(
+                                    dc.get("id"), cnt, n_bold),
+                                "每个一级类用 **类名** 段首 lead-in 显性化，勿把并列类别塞进一段散文"))
+            elif typ == "comparison" and dc.get("pre_caveat_required"):
+                tbl = _TABLE_ROW.search(region)
+                cue = _CAVEAT_CUE.search(region)
+                tbl_off = tbl.start() if tbl else None
+                cue_off = cue.start() if cue else None
+                if tbl_off is not None and (cue_off is None or cue_off > tbl_off):
+                    V.append(_v("high", "comparison-caveat-too-late", "§{}".format(sid),
+                                "比较 {} 要求先给不可比 caveat，但排名表出现在 caveat 之前/全无 caveat".format(dc.get("id")),
+                                "把可比性 caveat（各路线口径/任务/误差定义不同，数字仅数量级参照）写在排名表之前"))
+        for sg in (sec.get("signal_plan") or []):
+            kind = sg.get("signal")
+            if kind == "subheading" and not _heading_iter(region):
+                V.append(_v("medium", "signal-not-realized", "§{}".format(sid),
+                            "signal {} 计划用小标题但该节正文无子标题".format(sg.get("id")),
+                            "为该目标补一个子标题"))
+            elif kind == "comparison_table" and not _TABLE_ROW.search(region):
+                V.append(_v("medium", "signal-not-realized", "§{}".format(sid),
+                            "signal {} 计划用比较表但该节正文无表格".format(sg.get("id")),
+                            "用一张 ≤6 列比较表承载多路线×多属性比较"))
+    return V
+
+
 def _run_scan(args):
     text = _read_text(args.draft)
     dossier = _load_json(args.dossier, "review-dossier.json")
@@ -560,7 +638,18 @@ def _run_scan(args):
         nv = [_v("high", "narrative-plan-missing", "§plan",
                  "dossier 声明 selection_v1 但未传 --narrative-plan——无法审计信息去向",
                  "传入 <wd>/writing/narrative-plan.json 后重跑 readability gate")]
-    return dv + sv + tv + pv + nv, metrics
+    cv = []
+    ca_mode = (dossier.get("writing_pipeline") or {}).get("conceptual_architecture") or "off"
+    ca_path = getattr(args, "conceptual_architecture", None)
+    if ca_path and os.path.exists(ca_path):
+        arch = _load_json(ca_path, "conceptual-architecture.json")
+        cv = scan_conceptual_realization(text, arch, dossier, text_plan)
+    elif ca_mode == "conceptual_v1":
+        # fail-closed: conceptual_v1 must be audited against its architecture
+        cv = [_v("high", "conceptual-architecture-missing", "§plan",
+                 "dossier 声明 conceptual_v1 但未传 --conceptual-architecture——无法审计概念结构是否兑现",
+                 "传入 <wd>/writing/conceptual-architecture.json 后重跑 readability gate")]
+    return dv + sv + tv + pv + nv + cv, metrics
 
 
 
@@ -620,6 +709,7 @@ def build_parser():
         s.add_argument("--out-dir", help="audit output dir (default: <wd>/audit)")
         s.add_argument("--narrative-plan", help="<wd>/writing/narrative-plan.json — enables selection_v1 draft-realization checks (required when dossier.writing_pipeline.narrative_planning=selection_v1)")
         s.add_argument("--message-map", help="<wd>/writing/message-map.json — enables the takeaway-in-summary check")
+        s.add_argument("--conceptual-architecture", help="<wd>/writing/conceptual-architecture.json — enables conceptual_v1 draft-realization checks (required when dossier.writing_pipeline.conceptual_architecture=conceptual_v1)")
         if name == "gate":
             s.add_argument("--subagent", help="audit/readability-semantic-audit.json from the readability sub-agent")
             s.add_argument("--out", help="merged report (default: <audit dir>/readability-audit.json)")

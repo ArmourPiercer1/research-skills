@@ -1,0 +1,38 @@
+{
+  "header": {
+    "review_type": "state_of_the_art",
+    "sota_evidence_class": "fragmented_evidence",
+    "title": "UED/TEM 衍射图样的样品误倾（misorientation/tilt）反演方法"
+  },
+  "writing_pipeline": {
+    "narrative_planning": "legacy",
+    "conceptual_architecture": "conceptual_v1"
+  },
+  "claims": [
+    {"claim_id": "C-01", "statement": "菊池带/带轴几何在衍射图样中编码晶体取向与偏离带轴的倾角。", "strength": "strong"},
+    {"claim_id": "C-02", "statement": "斑点/圆盘的积分强度随样品倾角与厚度变化，可用于定量反演。", "strength": "moderate"},
+    {"claim_id": "C-03", "statement": "会聚束圆盘内部的强度结构（CBED/PACBED）对局部倾角与厚度敏感。", "strength": "moderate"},
+    {"claim_id": "C-04", "statement": "ACOM 在 observable 层利用斑点几何，在 inference 层用模板/字典匹配求取向。", "strength": "strong"},
+    {"claim_id": "C-05", "statement": "Correa 等以积分强度的正演残差最小化反演倾角与厚度。", "strength": "moderate"},
+    {"claim_id": "C-06", "statement": "全图样 IDIC 以整幅灰度图配准、用 Gauss–Newton 求解倾矢量。", "strength": "moderate"},
+    {"claim_id": "C-07", "statement": "Cattaneo 等以菊池/TDS 几何做显式几何构造求取向与倾角。", "strength": "moderate"},
+    {"claim_id": "C-08", "statement": "Hough/Radon 是把带/斑点几何转为可计算量的特征提取算子，而非独立反演路线。", "strength": "strong"},
+    {"claim_id": "C-09", "statement": "PED（进动电子衍射）是降低动力学效应的采集手段/使能条件，不是一种推断机制。", "strength": "strong"},
+    {"claim_id": "C-10", "statement": "各路线报告的角度误差因模态/任务/误差定义不同而不可直接构成统一 benchmark，只能作数量级比较。", "strength": "moderate"},
+    {"claim_id": "C-11", "statement": "symmetry/quality score 在中间步骤是 operator，在对称任务中也可作为最终输出。", "strength": "moderate"}
+  ],
+  "comparison": {
+    "criteria": ["精度尺度", "所需采集条件", "输出语义", "主要边界"],
+    "alternatives": {
+      "R-ACOM": {"cells": {"精度尺度": "~1°", "输出语义": "orientation/phase"}},
+      "R-Correa": {"cells": {"精度尺度": "亚度", "输出语义": "tilt/thickness"}},
+      "R-IDIC": {"cells": {"精度尺度": "mrad", "输出语义": "tilt vector"}},
+      "R-Cattaneo": {"cells": {"精度尺度": "~0.1°", "输出语义": "orientation/tilt"}}
+    }
+  },
+  "terminology": [
+    {"term": "ACOM", "definition": "自动晶体取向映射"},
+    {"term": "PED", "definition": "进动电子衍射"},
+    {"term": "CBED", "definition": "会聚束电子衍射"}
+  ]
+}

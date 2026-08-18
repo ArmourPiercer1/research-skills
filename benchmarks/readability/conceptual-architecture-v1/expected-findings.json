@@ -1,0 +1,67 @@
+{
+  "benchmark": "conceptual-architecture-v1",
+  "plan_doc": "docs/third-party-suggestions/20260810-research-skills-next-stage-conceptual-architecture-rhetorical-signaling-plan.md",
+  "description": "A/B 自动指标 + 语义预期（plan §28/§29/§30）。A 组 = selection_v1 基线成品；B 组 = selection_v1 + conceptual_v1 成品。确定性指标由 conceptual.py check / readability.py gate --conceptual-architecture 离线取；语义与冷读者项由人工 A/B 填。fixture ued-misorientation/ 提供 known-bad passage（problem-passage.md）、planned 架构（expected-conceptual-architecture.json）、正样本草稿（good-draft.md）、冷读者探针（conceptual-reconstruction-probe.md）、rubric。",
+  "deterministic_fixture": {
+    "dossier": "ued-misorientation/dossier.json — writing_pipeline.conceptual_architecture=conceptual_v1；11 claim；comparison 4 判据 4 路线",
+    "architecture": "ued-misorientation/expected-conceptual-architecture.json — 2 轴（observable O1-3 / inference M1-4）+ 4 routes + 5 discourse_commitments + 6 signal_plan",
+    "expected_gates": {
+      "conceptual_py_check": "pass（id 唯一且解析、enumeration 计数一致、same-axis contrast 成立、signal target 存在、复杂节有 architecture）",
+      "readability_gate_with_conceptual_architecture_on_good_draft": "good-draft.md 的概念子集零 high（missing-reader-map / enumeration-under-signaled / comparison-caveat-too-late 均不触发）"
+    },
+    "expected_metrics": {
+      "sections_with_architecture": 1,
+      "total_axes": 2,
+      "total_categories": 7,
+      "total_routes": 4,
+      "routes_fully_specified": 3,
+      "commitments_by_type": {"enumeration": 1, "contrast": 1, "composition": 1, "comparison": 1, "shared_property": 1}
+    }
+  },
+  "deterministic_negative_matrix": {
+    "note": "conceptual.py check L1-L12（每个恰一处变异、断言对应 violation code）+ readability.py gate 概念草稿变异（CN 系列），由 review-writer/tests/test_conceptual_architecture.py 覆盖",
+    "conceptual_py_check": {
+      "L1": "duplicate-axis-id", "L2": "duplicate-category-id",
+      "L3": "route-bad-observable", "L4": "route-bad-mechanism",
+      "L5": "enumeration-count-mismatch", "L6": "contrast-axis-mismatch",
+      "L7": "comparison-bad-item", "L8": "signal-bad-target",
+      "L9": "conceptual-structure-id-unknown", "L10": "section-no-architecture",
+      "L11": "route-no-output", "L12": "duplicate-route-id"
+    },
+    "readability_gate_conceptual": {
+      "CN1": "comparison-caveat-too-late (high) — caveat 移到排名表之后",
+      "CN2": "missing-reader-map (medium) — 删 reader_map_sentence",
+      "CN3": "enumeration-under-signaled (medium) — 三个 observable lead-in 去粗体",
+      "CN4": "conceptual-architecture-missing (high, fail-closed) — conceptual_v1 但未传 --conceptual-architecture"
+    }
+  },
+  "semantic_matrix": {
+    "note": "problem-passage.md（known-bad）经语义 outline reviewer 的 Conceptual Coherence checks 应识别（plan §29 S1-S10 / §20.5）。人工或语义子代理判定，非确定性。",
+    "S1": "classification-axis-conflation — 特征检测与匹配/配准并列（不同轴）",
+    "S2": "category-level-mismatch — ACOM/PED/Gauss–Newton/打分 同层为『方法谱系』",
+    "S3": "pipeline-stage-mixing — PED 写成 inference route",
+    "S4": "output-operator-conflation — 反演 vs 打分 写成互斥两路线",
+    "S5": "taxonomy-promise-drift — 承诺三组特征后转 Hough/matching/ACOM/PED，未沿三组展开",
+    "S6": "route-composition-incorrect — ACOM『几何法还是模板法』组合关系不明",
+    "S7": "comparison-basis-invalid + comparison-caveat-too-late — 先立高/低精度档再撤销",
+    "S8": "scope-overgeneralization — 结尾『传统法都要求定量/近带轴/特定几何』",
+    "S9": "under-signaled-taxonomy / enumeration-under-signaled — 三类枚举埋在长段",
+    "S10": "unnecessary-axis-switch — 中途从 observable 轴静默切到 output/acquisition"
+  },
+  "ab_indicators": [
+    {"key": "observable_axis_recovered", "target": "cold reader 列全 3 类 observable（Q1 full）", "baseline_expectation": "partial（三组承诺后滑轴，读者数不清）", "judge_from": "conceptual-reconstruction-probe Q1 + matched_categories"},
+    {"key": "inference_axis_recovered", "target": "cold reader 区分 4 类 mechanism（Q2 full）", "baseline_expectation": "partial", "judge_from": "probe Q2"},
+    {"key": "acom_composition_understood", "target": "读者答出 几何=observable、模板匹配=mechanism（Q3 full）", "baseline_expectation": "miss（当作几何法 vs 模板法二选一）", "judge_from": "probe Q3 + cross_axis_confusions"},
+    {"key": "ped_layer_correct", "target": "读者答 PED=采集/使能（Q4 full）", "baseline_expectation": "miss（当作 inference route）", "judge_from": "probe Q4"},
+    {"key": "comparison_caveat_before_ranking", "target": "caveat 在排名表之前", "baseline_expectation": "先排名后 caveat", "judge_from": "readability.py gate --conceptual-architecture（comparison-caveat-too-late）"},
+    {"key": "enumeration_signaled", "target": "三类 observable 用 bold lead-in / bullet 显性化", "baseline_expectation": "埋在长段", "judge_from": "readability.py gate（enumeration-under-signaled）"},
+    {"key": "scope_not_overgeneralized", "target": "route-specific 约束不写成全类共性", "baseline_expectation": "结尾过度概括", "judge_from": "语义 outline reviewer（scope-overgeneralization）"},
+    {"key": "reconstructed_map_matches_planned", "target": "冷读者重建地图与 planned axes/routes 高度一致", "baseline_expectation": "明显偏离", "judge_from": "probe planned-vs-reconstructed 对照"},
+    {"key": "factual_readability_surface_no_regression", "target": "三闸均 pass、无退化", "baseline_expectation": "pass（A 组本身合规）", "judge_from": "audit.py gate ∥ readability.py gate ∥ readability.py surface"}
+  ],
+  "attribution_note": "本阶段不以缩短字符数为 KPI（plan §35）；B 组段落可能字符持平甚至略增，只要从『混层长段』变为『三类 observable + 四路线 crosswalk』即为改善。模型级 A/B（B 组实际重生成 + 人工判分）由用户执行，填入 runs[]。",
+  "runs": [
+    {"task": "ued-misorientation", "mode": "selection_v1", "status": "TODO — user runs the writing model", "fields": {}},
+    {"task": "ued-misorientation", "mode": "selection_v1+conceptual_v1", "status": "TODO — user runs the writing model", "fields": {}}
+  ]
+}

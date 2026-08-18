@@ -78,7 +78,7 @@
     },
     "writing_pipeline": {
       "type": "object",
-      "description": "optional Stage-0 writing-mode switch. Two orthogonal axes: (1) readability_pipeline (Fast Track, plan doc 20260806 §4.1) toggles the non-gating editor-suggestion layer; (2) narrative_planning (Narrative Selection v1, plan doc 20260807 §4.1) toggles the pre-draft claim-disposition + narrative-tree + semantic-outline gate. Cross-skill decision: `synth.py dossier` projects this object verbatim into review-dossier.writing_pipeline so review-writer(plan.py) and readability-auditor(readability.py) know the mode from their single input without reading the pool. Contract only — litpool.py stores meta.protocol verbatim and never validates it; the deterministic scripts read the projected copy.",
+      "description": "optional Stage-0 writing-mode switch. Three orthogonal axes: (1) readability_pipeline (Fast Track, plan doc 20260806 §4.1) toggles the non-gating editor-suggestion layer; (2) narrative_planning (Narrative Selection v1, plan doc 20260807 §4.1) toggles the pre-draft claim-disposition + narrative-tree + semantic-outline gate; (3) conceptual_architecture (Conceptual Architecture v1, plan doc 20260810 §22) toggles the pre-draft conceptual-structure plan (logic_shape + concept-level axes + method routes + rhetorical signal plan) and its deterministic check. Cross-skill decision: `synth.py dossier` projects this object verbatim into review-dossier.writing_pipeline so review-writer(plan.py, conceptual.py) and readability-auditor(readability.py) know the mode from their single input without reading the pool. Contract only — litpool.py stores meta.protocol verbatim and never validates it; the deterministic scripts read the projected copy.",
       "additionalProperties": true,
       "properties": {
         "readability_pipeline": {
@@ -97,6 +97,12 @@
           "type": "boolean",
           "default": true,
           "description": "selection_v1 only — require an independent pre-draft semantic-outline-reviewer sub-agent (writing/semantic-outline-audit.json) and gate the draft on zero HIGH semantic violations (plan.py outline-gate). Ignored in legacy."
+        },
+        "conceptual_architecture": {
+          "type": "string",
+          "enum": ["off", "conceptual_v1"],
+          "default": "off",
+          "description": "off = no conceptual-structure layer (existing behavior unchanged). conceptual_v1 = require writing/conceptual-architecture.json (per-section logic_shape + concept-level axes whose categories partition the section's claims + method routes composing observable×mechanism + a rhetorical signal plan) and gate it with conceptual.py check before drafting; readability.py gate then audits draft realization of the reader-map / enumeration signals / caveat-before-ranking with --conceptual-architecture. Fail-closed: a conceptual_v1 run whose conceptual plan cannot pass STOPS; it must be re-run explicitly as off, never silently downgraded (plan doc 20260810 §22, §37.12). Orthogonal to narrative_planning — conceptual_v1 typically layers on top of selection_v1 but each axis toggles independently."
         },
         "narrative_selection": {
           "type": "object",

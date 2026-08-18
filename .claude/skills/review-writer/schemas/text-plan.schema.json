@@ -25,6 +25,9 @@
           "heading_level": {"type": "integer", "minimum": 1, "description": "selection_v1 (required): the Markdown heading depth (H2=2 …). plan.py forbids a level jump >1 (no H2→H4). Decouples logical section_id from heading numbering (§12)."},
           "argument_ids": {"type": "array", "items": {"type": "string"}, "description": "selection_v1: the core_argument ids this section realizes; every core argument must be realized by ≥1 main_narrative section (§6.2)"},
           "narrative_priority": {"type": "string", "enum": ["core", "supporting", "detail", "traceability"], "description": "selection_v1: the section's narrative weight"},
+          "classification_complexity": {"type": "string", "enum": ["simple", "moderate", "complex", "high"], "description": "conceptual_v1: how classification-heavy the section is. moderate/complex/high sections MUST have a conceptual-architecture.json entry (conceptual.py check enforces §4.1/L10); simple sections need none."},
+          "conceptual_structure_id": {"type": "string", "description": "conceptual_v1: the id of this section's entry in writing/conceptual-architecture.json (e.g. CA-S3). conceptual.py check verifies it resolves (§14/L9)."},
+          "logic_shape": {"type": "string", "enum": ["simple_argument", "taxonomy", "two_axis_matrix", "pipeline", "causal_chain", "comparison", "process", "problem_solution"], "description": "conceptual_v1: mirror of the architecture section's logic_shape, surfaced on the text-plan section so the writer sees the intended shape without loading the architecture file (§14)."},
           "reader_enters_knowing": {"type": "array", "items": {"type": "string"}, "description": "selection_v1 (required on main_narrative sections): what the reader already knows entering this section"},
           "reader_leaves_knowing": {"type": "array", "items": {"type": "string"}, "description": "selection_v1 (required on main_narrative sections): the NEW knowledge the reader leaves with (§6.2 / knowledge gain)"},
           "transition_from_previous": {"type": "string", "description": "selection_v1: the bridge in from the previous section"},
@@ -51,6 +54,10 @@
                   "description": "at most one secondary role"
                 },
                 "argument_id": {"type": "string", "description": "selection_v1: the core_argument this paragraph serves"},
+                "concept_axis": {"type": "string", "description": "conceptual_v1: the axis_id this paragraph classifies along (§14). Orthogonal to `role`: role is the rhetorical function, concept_axis is which classification dimension the paragraph operates on."},
+                "concept_ids": {"type": "array", "items": {"type": "string"}, "description": "conceptual_v1: the category ids (from the architecture axes) this paragraph realizes"},
+                "route_ids": {"type": "array", "items": {"type": "string"}, "description": "conceptual_v1: the route_ids this paragraph explains (for crosswalk paragraphs)"},
+                "discourse_move": {"type": "string", "enum": ["orient", "enumerate", "define", "crosswalk", "explain_route", "compare", "qualify", "synthesize", "transition"], "description": "conceptual_v1: what CONCEPTUAL operation this paragraph performs (§14). Distinct from `role` (the rhetorical function in the argument): a paragraph can be role=comparison and discourse_move=crosswalk."},
                 "topic_sentence": {"type": "string", "description": "the paragraph's leading sentence, summarizing what follows"},
                 "claim_ids": {"type": "array", "items": {"type": "string"}, "description": "dossier claims realized in this paragraph (selection_v1: must respect the section surface's allowed destinations)"},
                 "citation_budget": {"type": "integer", "minimum": 0, "description": "max citation clusters in this paragraph (§6.4 / §6.10); required on claim-bearing paragraphs"}

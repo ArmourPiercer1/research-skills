@@ -7,6 +7,7 @@
 - `<wd>/writing/text-plan.json` — 期望的节/段结构（每段声明的 `role` 与 `topic_sentence`）
 - `<wd>/synthesis/review-dossier.json` — 事实源（claims / warrants / comparison / reader_model）
 - **（仅 selection_v1）** `<wd>/writing/narrative-plan.json` — 主计划（claim 去向 + 3–6 核心论证 + 比较拆分）；据它判草稿是否兑现计划
+- **（仅 conceptual_v1）** `<wd>/writing/conceptual-architecture.json` — 概念结构（分类轴 + concept levels + method routes + signal plan）；据它判草稿概念关系是否写对
 - 判据：[paragraph-roles.md](paragraph-roles.md)、[rhetorical-structure.md](rhetorical-structure.md)、[reader-expectation.md](reader-expectation.md)
 
 ## 你要判的（§10.3，确定性层判不了的）
@@ -28,6 +29,14 @@
 12. **去向偏离** — 是否把 `audit_only`/`appendix` 的内容用语义方式（不带标记）拉回正文重证？→ `destination-leakage`（high/medium）。
 13. **第二组织轴线** — 是否又按另一维度把正文重走一遍（与 `organizing_axis` 不一致）？→ `narrative-plan-deviation`（high）。
 14. **摘要是否压缩叙事树** — 摘要是否压缩 narrative tree 主线，而非另建一套结构？→ `narrative-plan-deviation`（medium）。
+
+### conceptual_v1 追加（对照 conceptual-architecture.json，§16.1）
+确定性层已抓信号兑现（reader-map/枚举 lead-in/caveat 顺序）；你在**语义层**补判"概念关系是否写对"（词义级，脚本判不了）：
+15. **分类承诺兑现** — 节首承诺的 taxonomy（如"三类 observable"）是否在正文写满、后文没静默换轴？→ `taxonomy-promise-drift`（high）。
+16. **层级不并列** — 是否把不同 concept level 当同层方法并列（extraction operator / optimizer / acquisition / output 混进 inference route 列表，如 PED 写成一条反演路线）？→ `pipeline-stage-mixing` / `category-level-mismatch`（high）。
+17. **组合非互斥** — 跨轴组合是否被写成互斥二选一（"几何法 vs 模板法"而非 observable×mechanism）？→ `false-dichotomy` / `route-composition-incorrect`（high）。
+18. **输出≠算子** — 是否把最终 output 与中间 operator 当互斥（"反演 vs 打分"）？→ `output-operator-conflation`（high）。
+19. **范围不过度概括** — 是否把部分 route 的约束写成全类共性（结尾"传统法都要求…"）？→ `scope-overgeneralization`（high）。
 
 ## 产物（用写文件工具）
 `<wd>/audit/readability-semantic-audit.json`：

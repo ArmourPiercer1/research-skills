@@ -1,6 +1,6 @@
 ---
 name: prose-editor
-description: 对综述草稿做**句级**科学散文编辑诊断——五道 pass（冗余清除/主动语态/句子架构/术语一致/数字与引用核验），方法改写自 SciWrite（CC BY 4.0，见 references/attribution.md）。只产诊断与建议（writing/prose-review.json），**不回改稿文本**；采纳权在 review-writer 的受约束 REVISE。是 Fast Track 编辑建议层（非 fail-closed 闸）——双闸（事实+可读性）仍是唯一硬闸。Use when reviewing a drafted literature/decision review for sentence-level clarity, clutter, voice, terminology consistency, or number/citation integrity before finalizing. 全局结构 → readability-auditor(global-logic-reviewer)；事实正确性 → review-auditor；写作成稿 → review-writer。
+description: 对综述草稿做**句级**科学散文编辑诊断——五道 pass（冗余清除/主动语态/句子架构/术语一致/数字与引用核验）+ conceptual_v1 时第六道关系措辞（分为/相对/共同/因此等连接词准确性），方法改写自 SciWrite（CC BY 4.0，见 references/attribution.md）。只产诊断与建议（writing/prose-review.json），**不回改稿文本**；采纳权在 review-writer 的受约束 REVISE。是 Fast Track 编辑建议层（非 fail-closed 闸）——双闸（事实+可读性）仍是唯一硬闸。Use when reviewing a drafted literature/decision review for sentence-level clarity, clutter, voice, terminology consistency, or number/citation integrity before finalizing. 全局结构 → readability-auditor(global-logic-reviewer)；事实正确性 → review-auditor；写作成稿 → review-writer。
 ---
 
 # prose-editor — 句级科学散文编辑诊断
@@ -16,7 +16,7 @@ description: 对综述草稿做**句级**科学散文编辑诊断——五道 pa
 
 **不读**：pool、evidence ledger、全文文献、检索工具、其他第三方 skill。**只读不改**。
 
-## 五道 pass（方法改写自 SciWrite，见 [sciwrite-derived-method.md](references/sciwrite-derived-method.md)）
+## 五道 pass（+ conceptual_v1 第六道；方法改写自 SciWrite，见 [sciwrite-derived-method.md](references/sciwrite-derived-method.md)）
 
 按序逐句过，每个实例给 `{location, original, suggestion, pass, reason}`：
 
@@ -25,6 +25,7 @@ description: 对综述草稿做**句级**科学散文编辑诊断——五道 pa
 3. **句子架构**：主语—谓语被埋（间隔 >12 字）→ 重排；变句长节奏（连续同长句拆开）；一句一个主 claim（B5 one-idea-per-sentence）。
 4. **术语一致（Banana Rule）**：同一技术概念不得换同义词（"贝叶斯优化"不能一会"GP-BO"一会"高斯过程法"）；缩写首现给全称（括号），全文统一；不代 `dossier.terminology` 定义的术语。
 5. **数字与引用核验（只报不改）**：数字跨句/跨表一致性、引用是否紧贴其支持的论断（"电话游戏"审计：只经二手转述的数字标出）、是否误把迁移证据写成直接证据。
+6. **关系措辞（relation-wording）** — 仅 `writing_pipeline.conceptual_architecture=conceptual_v1` 时起：查关系连接词（分为/相对/另一类/共同/均/相比/因此）是否让已定的概念关系在句面显性、准确——承诺"分为三类"须显性展开三类、"相比/相对"不得跨轴误比、路线专属约束不得写成"均/共同"。只动连接词与从句边界，不碰分类结构本身（分类对错归 conceptual.py + 语义 outline reviewer）。
 
 ## 编辑红线（绝对不做）
 

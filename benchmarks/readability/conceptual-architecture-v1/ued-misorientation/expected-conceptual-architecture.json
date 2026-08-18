@@ -1,0 +1,123 @@
+{
+  "version": "1.0",
+  "sections": [
+    {
+      "id": "CA-S3",
+      "section_id": "S3",
+      "logic_shape": "two_axis_matrix",
+      "classification_question": "传统误倾反演方法可利用哪些物理信息（observable），又如何从这些信息求出状态（inference mechanism）？",
+      "primary_axis": "observable",
+      "secondary_axes": ["inference"],
+      "reader_map_sentence": "以下先按图样中携带状态信息的物理 observable 分为三组，再按如何从 observable 求解状态的 inference mechanism 说明各方法路线如何跨这两轴组合。",
+      "axes": [
+        {
+          "axis_id": "observable",
+          "question": "图样中什么物理信息携带样品取向/倾角？",
+          "concept_level": "physical_observable",
+          "categories": [
+            {"id": "O1", "label": "菊池带/带轴几何", "claim_ids": ["C-01"]},
+            {"id": "O2", "label": "斑点/圆盘积分强度", "claim_ids": ["C-02"]},
+            {"id": "O3", "label": "圆盘内部强度结构（CBED/PACBED）", "claim_ids": ["C-03"]}
+          ]
+        },
+        {
+          "axis_id": "inference",
+          "question": "怎样从这些观测量求出取向/倾角状态？",
+          "concept_level": "inference_mechanism",
+          "categories": [
+            {"id": "M1", "label": "显式几何求解", "claim_ids": ["C-07"]},
+            {"id": "M2", "label": "模板/字典匹配", "claim_ids": ["C-04"]},
+            {"id": "M3", "label": "正演残差/全图样配准", "claim_ids": ["C-05", "C-06"]},
+            {"id": "M4", "label": "对称/质量评分", "claim_ids": ["C-11"]}
+          ]
+        }
+      ],
+      "concept_levels": [
+        {"object": "Hough/Radon", "level": "extraction_operator", "claim_ids": ["C-08"], "note": "把带/斑点几何转成可计算量的提取算子，不能与 M1–M4 并列为反演路线。"},
+        {"object": "Gauss–Newton", "level": "optimizer", "claim_ids": ["C-06"], "note": "是 M3 路线内部的求解器，不是独立方法。"},
+        {"object": "PED", "level": "enabler", "claim_ids": ["C-09"], "note": "降低动力学效应的采集使能条件，不是 inference route。"},
+        {"object": "CBED/PACBED", "level": "acquisition_modality", "claim_ids": ["C-03"], "note": "数据/采集模态，产生 O3。"},
+        {"object": "orientation/tilt", "level": "output_semantics", "claim_ids": ["C-04", "C-07"], "note": "最终输出，不是一种方法。"},
+        {"object": "symmetry score", "level": "output_semantics", "claim_ids": ["C-11"], "note": "在中间步骤是 operator，在对称任务中可为最终输出。"}
+      ],
+      "routes": [
+        {
+          "route_id": "R-ACOM",
+          "label": "斑点模板 ACOM",
+          "observable_ids": ["O1"],
+          "representation": "投影倒易点阵/斑点几何",
+          "extraction_operators": [],
+          "inference_mechanism_id": "M2",
+          "optimizer": null,
+          "acquisition_modalities": ["平行束衍射"],
+          "enablers": ["PED optional/common"],
+          "outputs": ["orientation", "phase"],
+          "evaluation_metrics": ["angular error"],
+          "claim_ids": ["C-04"],
+          "boundary_claim_ids": []
+        },
+        {
+          "route_id": "R-Correa",
+          "label": "积分强度正演拟合",
+          "observable_ids": ["O2"],
+          "representation": "斑点/圆盘积分强度向量",
+          "extraction_operators": [],
+          "inference_mechanism_id": "M3",
+          "optimizer": null,
+          "acquisition_modalities": [],
+          "enablers": [],
+          "outputs": ["tilt", "thickness"],
+          "evaluation_metrics": [],
+          "claim_ids": ["C-05"],
+          "boundary_claim_ids": []
+        },
+        {
+          "route_id": "R-IDIC",
+          "label": "全图样配准 IDIC",
+          "observable_ids": [],
+          "representation": "整幅灰度衍射图样",
+          "extraction_operators": [],
+          "inference_mechanism_id": "M3",
+          "optimizer": "Gauss–Newton",
+          "acquisition_modalities": [],
+          "enablers": [],
+          "outputs": ["tilt vector"],
+          "evaluation_metrics": [],
+          "claim_ids": ["C-06"],
+          "boundary_claim_ids": []
+        },
+        {
+          "route_id": "R-Cattaneo",
+          "label": "菊池几何显式构造",
+          "observable_ids": ["O1"],
+          "representation": "菊池/TDS 带几何",
+          "extraction_operators": ["Hough/Radon"],
+          "inference_mechanism_id": "M1",
+          "optimizer": null,
+          "acquisition_modalities": [],
+          "enablers": [],
+          "outputs": ["orientation", "tilt"],
+          "evaluation_metrics": [],
+          "claim_ids": ["C-07"],
+          "boundary_claim_ids": []
+        }
+      ],
+      "discourse_commitments": [
+        {"type": "enumeration", "id": "E1", "statement": "传统方法使用三组核心物理 observable", "count": 3, "member_ids": ["O1", "O2", "O3"], "realization": "bold_leadins"},
+        {"type": "contrast", "id": "K1", "left": "M1", "right": "M2", "relation": "alternative_inference_mechanisms", "same_axis": true},
+        {"type": "composition", "id": "K2", "component_a": "O1", "component_b": "M2", "result": "R-ACOM"},
+        {"type": "comparison", "id": "CMP1", "items": ["R-ACOM", "R-Correa", "R-IDIC", "R-Cattaneo"], "basis": "reported angular error scale", "comparability": "order_of_magnitude_only", "pre_caveat_required": true, "caveat": "各路线的采集模态、任务与误差定义不同，数字不构成统一 benchmark"},
+        {"type": "shared_property", "id": "SP1", "statement": "四条路线都无需训练数据", "items": ["R-ACOM", "R-Correa", "R-IDIC", "R-Cattaneo"], "property": "training_free", "support": "all", "non_shared_properties": ["quantitative_intensity_required", "near_zone_axis_required", "convergent_probe_required"]}
+      ],
+      "signal_plan": [
+        {"id": "SG1", "signal": "transition_sentence", "target_kind": "section", "target": "CA-S3", "rationale": "进入分类前先给两轴地图句"},
+        {"id": "SG2", "signal": "bold_leadin", "target_kind": "category", "target": "O1", "rationale": "三组 observable 是一级 peer，需显性化"},
+        {"id": "SG3", "signal": "bold_leadin", "target_kind": "category", "target": "O2", "rationale": "三组 observable 是一级 peer，需显性化"},
+        {"id": "SG4", "signal": "bold_leadin", "target_kind": "category", "target": "O3", "rationale": "三组 observable 是一级 peer，需显性化"},
+        {"id": "SG5", "signal": "comparison_table", "target_kind": "commitment", "target": "CMP1", "rationale": "多路线×多属性用表"},
+        {"id": "SG6", "signal": "caveat_callout", "target_kind": "commitment", "target": "CMP1", "rationale": "排名前先给不可比 caveat"}
+      ]
+    }
+  ]
+}
+

@@ -7,8 +7,8 @@
 | 维度 | 说明 |
 | --- | --- |
 | 何时 | **draft 之前**（Stage 6.9），在 `plan.py check`（selection_v1）通过之后 |
-| 读什么 | 计划四件 + dossier + 模板；**不读 draft**（尚不存在）、不读 pool/全文 |
-| 判什么 | 主线是否唯一、每条论证是否服务答案、每节是否新增知识、摘要是否可回溯、比较拆分是否合理、是否漏掉重要反证 |
+| 读什么 | 计划四件 + dossier + 模板（`conceptual_v1` 时再加 `conceptual-architecture.json`）；**不读 draft**（尚不存在）、不读 pool/全文 |
+| 判什么 | 主线是否唯一、每条论证是否服务答案、每节是否新增知识、摘要是否可回溯、比较拆分是否合理、是否漏掉重要反证；`conceptual_v1` 时**再加一组概念一致性判断**（分类轴、层级、组合、比较顺序，见下） |
 | 不判什么 | **事实是否正确**（review-auditor 的事）、**句子是否顺**（prose-editor）、**段内修辞**（成稿后 readability 语义子代理） |
 | 产物 | `<wd>/writing/semantic-outline-audit.json`（[schema](../schemas/semantic-outline-audit.schema.json)） |
 | 性质 | **闸**——`plan.py outline-gate` 据它裁决；零 high 才 draft |
@@ -22,6 +22,7 @@
 - `<wd>/writing/narrative-plan.json` — **主计划**（claim 去向 + 3–6 核心论证 + 比较拆分）
 - `<wd>/writing/message-map.json` — 摘要（one_sentence_answer + takeaways）
 - `<wd>/writing/text-plan.json` — 篇章结构（节 surface/argument_ids/knowledge deltas/heading_level）
+- `<wd>/writing/conceptual-architecture.json` — **仅 `conceptual_v1`**：概念层级/分类轴/路线 crosswalk/话语承诺/信号计划（[schema](../../review-writer/schemas/conceptual-architecture.schema.json)）
 - 对应 `review-writer/templates/<review_type>.md`
 
 **只读不改**（不调用 Edit/Write 改计划；用写文件工具只写自己的 audit JSON）。
@@ -50,6 +51,28 @@
 ### Low
 
 `title-wording` / `minor-ordering` / `minor-signposting`。
+
+## Conceptual Coherence checks（§13；仅 `conceptual_v1`）
+
+`conceptual.py check` 已挡住 id 不存在/重复、引用不解析、same-axis contrast 形式不成立、enumeration 计数不符、signal target 缺失等**可确定**问题。你在此判**词义/本体正确性**——脚本按字面判不了的（§12.2）。读 `conceptual-architecture.json` 连同 dossier，逐节核对：分类承诺是否兑现、轴是否静默切换、路线组合是否写清、是否把不同层级当同层方法、比较 caveat 是否在排名前、scope 是否过度概括。
+
+### High（任一即挡住 draft）
+
+1. **classification-axis-conflation**：同一 peer 列表的成员回答**不同问题**（what information? / how infer? / how acquire? / what output? 混在一起）。
+2. **category-level-mismatch**：一个 taxonomy 声称列"方法"，成员却分别是 algorithm / modality / workflow / optimizer / output，且未说明维度不同。
+3. **false-dichotomy**：把**可组合**的对象写成 `A vs B`（如"特征检测 vs 匹配/配准"——二者实为 pipeline 前后级，可共存）。
+4. **pipeline-stage-mixing**：acquisition / extraction / inference / output 在同一层级并列（如 PED 与 matching/registration 同层）。
+5. **output-operator-conflation**：把最终输出类型与中间计算 operator 当互斥路线（如"反演 vs 打分"——score 可是中间量，也可在对称任务中成为输出）。
+6. **taxonomy-promise-drift**：节首承诺"三类 observable"，正文没写满三类，或后文静默换轴。
+7. **route-composition-incorrect**：`routes[]` 的 observable × mechanism 组合与 dossier 事实不符，或该组合关系在计划里根本没表达。
+8. **comparison-basis-invalid**：比较量不在同一口径，却没限定为"order-of-magnitude only / not a benchmark"。
+9. **scope-overgeneralization**：把部分 route 的约束（`non_shared_properties`）写成全类共性（对应结尾"传统法都要求…"）。
+
+### Medium
+
+`missing-reader-map`（两主轴却无地图句）/ `under-signaled-taxonomy`（≥3 peer 却无 bold/bullet/subheading）/ `weak-crosswalk`（route 未按 observable→…→boundary 统一顺序）/ `ambiguous-category-label` / `comparison-caveat-too-late`（caveat 在排名后）/ `unnecessary-axis-switch`（无必要地在节中途换分类轴）。
+
+> 判据要点：**concept level 以 `concept_levels[]` 台账为准**——Hough=extraction_operator、PED=enabler、Gauss–Newton=optimizer、orientation=output_semantics，均**不得**与 inference routes 并列。**强并列语言只在 same-axis peer 间合法**（这与 prose-editor 第六道 relation-wording pass 一致，但那是句级 advisory，本处对计划判 high）。
 
 ## 产物（用写文件工具）
 

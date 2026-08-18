@@ -77,3 +77,6 @@ __pycache__/
 
 # 不必要的参考资料
 .claude/skills/wos-research/references/papers
+
+#测试集中的文档
+evals/resources/

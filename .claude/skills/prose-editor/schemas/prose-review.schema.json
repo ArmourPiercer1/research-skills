@@ -33,7 +33,7 @@
         "properties": {
           "id": {"type": "string", "description": "e.g. P3-02"},
           "severity": {"type": "string", "enum": ["high", "medium", "low"], "description": "advisory priority only — never gates"},
-          "pass": {"type": "string", "enum": ["clutter", "voice-verbs", "sentence-architecture", "terminology", "numbers-citations"]},
+          "pass": {"type": "string", "enum": ["clutter", "voice-verbs", "sentence-architecture", "terminology", "numbers-citations", "relation-wording"]},
           "location": {"type": "string", "description": "§3a 第2句 …"},
           "original": {"type": "string"},
           "suggestion": {"type": "string"},

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from enum import Enum
 from pathlib import Path
 
@@ -146,12 +147,38 @@ def get_paper(
 
 @app.command("browser-status")
 def browser_status() -> None:
-    """Check CloakBrowser availability."""
+    """Check browser backend availability and which browser kernel is in effect."""
     from .config import load_config
     from .browser_engine import is_available
+    from .browser_backend import browser_info
+    import importlib.metadata as _md
+
     config = load_config()
     available = is_available(config)
-    print(f"  CloakBrowser: {'available' if available else 'not installed'}")
+    print(f"  Browser backend: {'available' if available else 'not installed'}")
+    if not available:
+        return
+    info = browser_info(config)
+    print(f"  backend: {info.get('backend', '?')}")
+    for pkg in ("patchright", "cloakbrowser"):
+        try:
+            print(f"  {pkg} package: {_md.version(pkg)}")
+        except Exception:
+            pass
+    if info.get("binary"):
+        print(f"  browser kernel: {info['binary']} (version {info.get('version') or '?'})")
+    else:
+        print(f"  browser kernel: {info.get('binary') or '?'}")
+
+
+@app.command("browser-doctor")
+def browser_doctor_cmd() -> None:
+    """Report reusable shared browser runtime options without installing anything."""
+    import json as _json
+
+    from .browser_discovery import doctor
+
+    print(_json.dumps(doctor(), ensure_ascii=False))
 
 
 @app.command("browser-doctor")
@@ -375,15 +402,27 @@ def batch_fetch_cmd(
     output: str = typer.Option(".", help="Output directory (default: current directory)"),
     format: str = typer.Option("json", help="Output format: json, text"),
     scihub: bool = typer.Option(False, "--scihub", help="Use Sci-Hub racing engine (includes grey sources) instead of institutional cascade"),
+    runs_dir: str = typer.Option("", "--runs-dir", help="ScanSci Find run directory: use its download queue as input and its preprint arXiv IDs as fallbacks for failed DOIs"),
 ) -> None:
     """Batch fetch papers. Default: institutional cascade. Use --scihub for grey-source racing."""
     import json as _json
     from .config import load_config as _load_config
 
-    dois = [
-        line.strip() for line in Path(input_file).read_text(encoding="utf-8").splitlines()
-        if line.strip() and not line.startswith("#")
-    ]
+    fallbacks: dict[str, list[str]] | None = None
+    if runs_dir:
+        from .discovery import build_download_queue, build_preprint_fallbacks
+        run_identifiers = build_download_queue(runs_dir)
+        fallbacks = build_preprint_fallbacks(runs_dir) or None
+        if not run_identifiers:
+            print(f"  No identifiers found in {runs_dir}/download_queue.json")
+            return
+        dois = run_identifiers
+        print(f"  Using ScanSci Find queue from {runs_dir}: {len(dois)} identifiers")
+    else:
+        dois = [
+            line.strip() for line in Path(input_file).read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.startswith("#")
+        ]
     if not dois:
         print("  No DOIs/URLs found in input file.")
         return
@@ -398,7 +437,7 @@ def batch_fetch_cmd(
     if _auto_scihub:
         # Use the source-racing engine (includes Sci-Hub/SciBban/LibGen)
         from .sources import batch_download
-        results = batch_download(dois, output_dir=output, scihub_enabled=True)
+        results = batch_download(dois, output_dir=output, scihub_enabled=True, fallbacks=fallbacks)
         # Verify file existence for each "success" result before writing report
         _verify_batch_results(results, output)
         if format == "json":
@@ -604,7 +643,7 @@ def search_cmd(
       scansci-pdf search --author-id A5102961214 --limit 10 --sort cited_by_count
     """
     import json as _json
-    from .search import search_papers
+    from .search import search_papers_v2 as search_papers
 
     if author or author_id:
         # Author-based search
@@ -631,6 +670,246 @@ def search_cmd(
             print(f"    {authors}  ({r.get('year', '?')})  cited={cited}  doi:{r.get('doi', '?')}")
             if i < len(results):
                 print()
+
+
+@app.command("plan")
+def plan_cmd(
+    query: str = typer.Argument(help="Research topic"),
+    domain: str = typer.Option("general", "--domain", help="Domain profile (general/medicine/computer_science/chinese_general/...)"),
+    depth: str = typer.Option("standard", "--depth", help="Depth: quick/standard/systematic"),
+    question: str = typer.Option("", "--question", help="Research question"),
+    year_from: int = typer.Option(None, "--year-from"),
+    year_to: int = typer.Option(None, "--year-to"),
+) -> None:
+    """Build an auditable search protocol without running a search (ScanSci Find)."""
+    from .discovery import find_cli_available, plan
+    if not find_cli_available():
+        print("Error: scansci-find CLI not available. Install it, e.g.: pip install -e D:\\Projects\\active\\scansci-find")
+        raise typer.Exit(1)
+    print(json.dumps(plan(query, domain=domain, depth=depth, question=question,
+                          year_from=year_from, year_to=year_to), ensure_ascii=False, indent=2))
+
+
+@app.command("estimate")
+def estimate_cmd(
+    query: str = typer.Argument(help="Research topic"),
+    domain: str = typer.Option("general", "--domain"),
+    depth: str = typer.Option("standard", "--depth"),
+    question: str = typer.Option("", "--question"),
+    year_from: int = typer.Option(None, "--year-from"),
+    year_to: int = typer.Option(None, "--year-to"),
+) -> None:
+    """Estimate result volume before spending a full search budget (ScanSci Find)."""
+    from .discovery import find_cli_available, estimate
+    if not find_cli_available():
+        print("Error: scansci-find CLI not available. Install it, e.g.: pip install -e D:\\Projects\\active\\scansci-find")
+        raise typer.Exit(1)
+    print(json.dumps(estimate(query, domain=domain, depth=depth, question=question,
+                              year_from=year_from, year_to=year_to), ensure_ascii=False, indent=2))
+
+
+@app.command("smoke")
+def smoke_cmd(
+    query: str = typer.Argument(help="Research topic"),
+    domain: str = typer.Option("general", "--domain"),
+    records: int = typer.Option(4, "--records", help="Records per source (default 4)"),
+) -> None:
+    """Fetch a few records per source and validate the candidate contract (ScanSci Find)."""
+    from .discovery import find_cli_available, smoke
+    if not find_cli_available():
+        print("Error: scansci-find CLI not available. Install it, e.g.: pip install -e D:\\Projects\\active\\scansci-find")
+        raise typer.Exit(1)
+    print(json.dumps(smoke(query, domain=domain, records_per_source=records), ensure_ascii=False, indent=2))
+
+
+@app.command("calibrate")
+def calibrate_cmd(
+    query: str = typer.Argument(help="Research topic"),
+    domain: str = typer.Option("general", "--domain"),
+    depth: str = typer.Option("standard", "--depth"),
+    sample_size: int = typer.Option(100, "--sample-size"),
+) -> None:
+    """Run a bounded calibration sample before a high-recall search (ScanSci Find)."""
+    from .discovery import find_cli_available, calibrate
+    if not find_cli_available():
+        print("Error: scansci-find CLI not available. Install it, e.g.: pip install -e D:\\Projects\\active\\scansci-find")
+        raise typer.Exit(1)
+    print(json.dumps(calibrate(query, domain=domain, depth=depth, sample_size=sample_size), ensure_ascii=False, indent=2))
+
+
+@app.command("verify")
+def verify_cmd(
+    input_file: str = typer.Argument(help="Candidates JSON file (from discovery search)"),
+    limit: int = typer.Option(None, "--limit"),
+) -> None:
+    """Verify DOI/PMID/arXiv identifiers against authoritative APIs (ScanSci Find)."""
+    from .discovery import find_cli_available, verify
+    if not find_cli_available():
+        print("Error: scansci-find CLI not available. Install it, e.g.: pip install -e D:\\Projects\\active\\scansci-find")
+        raise typer.Exit(1)
+    print(json.dumps(verify(input_file, limit=limit), ensure_ascii=False, indent=2))
+
+
+@app.command("resolve-oa")
+def resolve_oa_cmd(
+    input_file: str = typer.Argument(help="Candidates JSON file (from discovery search)"),
+    limit: int = typer.Option(None, "--limit"),
+) -> None:
+    """Resolve DOI open-access locations through Unpaywall (ScanSci Find)."""
+    from .discovery import find_cli_available, resolve_oa
+    if not find_cli_available():
+        print("Error: scansci-find CLI not available. Install it, e.g.: pip install -e D:\\Projects\\active\\scansci-find")
+        raise typer.Exit(1)
+    print(json.dumps(resolve_oa(input_file, limit=limit), ensure_ascii=False, indent=2))
+
+
+@app.command("build-queue")
+def build_queue_cmd(
+    input_path: str = typer.Argument(help="Discovery output dir (with download_queue.json) or candidates JSON file"),
+    out: str = typer.Option("", "--out", help="Write identifier list to file (one per line)"),
+) -> None:
+    """Build a download identifier queue from ScanSci Find output — feed to 'scansci-pdf batch'."""
+    from pathlib import Path as _Path
+    from .discovery import build_download_queue
+    import json as _json
+
+    p = _Path(input_path)
+    if p.is_dir():
+        identifiers = build_download_queue(p)
+    else:
+        try:
+            candidates = _json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            print(f"Error: cannot read {input_path}")
+            raise typer.Exit(1)
+        if isinstance(candidates, dict):
+            candidates = candidates.get("candidates", [])
+        identifiers = []
+        for c in candidates:
+            for key in ("doi", "arxiv_id"):
+                if c.get(key):
+                    identifiers.append(str(c[key]))
+                    break
+    # Resolve any bare titles (no DOI/arXiv) through the built-in resolver
+    unresolved = [i for i in identifiers if i]
+    for i in unresolved:
+        print(i)
+    if out:
+        _Path(out).write_text("\n".join(unresolved) + "\n", encoding="utf-8")
+        print(f"\nWrote {len(unresolved)} identifiers to {out} (use: scansci-pdf batch {out})")
+    else:
+        print(f"\n{len(unresolved)} identifiers ready (use: scansci-pdf batch <file>)")
+
+
+@app.command("find")
+def find_cmd(
+    query: str = typer.Argument(help="Research topic"),
+    out: str = typer.Option(..., "--out", help="Output directory for ScanSci Find artifacts"),
+    domain: str = typer.Option("general", "--domain"),
+    depth: str = typer.Option("quick", "--depth", help="quick/standard/systematic"),
+    limit: int = typer.Option(20, "--limit"),
+    expand_citations: bool = typer.Option(False, "--expand-citations"),
+    citation_rounds: int = typer.Option(None, "--citation-rounds"),
+    citation_source: str = typer.Option("semantic", "--citation-source"),
+    verify_identifiers: bool = typer.Option(False, "--verify-identifiers"),
+    resolve_oa: bool = typer.Option(False, "--resolve-oa"),
+    find_preprints: bool = typer.Option(False, "--find-preprints", help="Find lawful preprint copies of paywalled candidates"),
+    code_links: bool = typer.Option(False, "--code-links", help="Attach Papers with Code code-availability metadata"),
+    sort: str = typer.Option("", "--sort", help="relevance | recency | citations"),
+    year_from: int = typer.Option(None, "--year-from"),
+    year_to: int = typer.Option(None, "--year-to"),
+) -> None:
+    """Full discovery search via ScanSci Find's 13-source engine.
+
+    Writes candidates.json / download_queue.json / coverage & PRISMA reports
+    into --out. Follow up with 'scansci-pdf build-queue <dir>' then
+    'scansci-pdf batch <queue file>' to download.
+    """
+    from .discovery import build_download_queue, find_cli_available, search
+    if not find_cli_available():
+        print("Error: scansci-find CLI not available. Install it, e.g.: pip install -e D:\\Projects\\active\\scansci-find")
+        raise typer.Exit(1)
+    payload = search(
+        query, out, domain=domain, depth=depth, limit=limit,
+        expand_citations=expand_citations, citation_source=citation_source,
+        citation_rounds=citation_rounds,
+        verify_identifiers=verify_identifiers, resolve_oa=resolve_oa,
+        find_preprints=find_preprints, code_links=code_links, sort=sort,
+        year_from=year_from, year_to=year_to,
+    )
+    queue = build_download_queue(out)
+    print(f"  Query: {query}")
+    print(f"  Domain: {domain} | Depth: {depth} | Total candidates: {payload.get('total', 0)}")
+    print(f"  Download queue: {len(queue)} identifiers")
+    print(f"  Artifacts: {out}")
+    if queue:
+        print(f"  Next: scansci-pdf build-queue {out} --out queue.txt && scansci-pdf batch queue.txt")
+
+
+@app.command("manifest")
+def manifest_cmd(
+    input_file: str = typer.Argument(help="oa_manifest.json produced by scansci-find"),
+    output: str = typer.Option(".", help="Output directory"),
+    scihub: bool = typer.Option(False, "--scihub", help="Allow grey sources for non-eligible entries"),
+    use_tor: bool = typer.Option(False, "--use-tor"),
+    use_vpnsci: bool = typer.Option(True, "--use-vpnsci", help="Enable WebVPN/institutional phase for needs_institution entries"),
+) -> None:
+    """Download per a ScanSci Find oa_manifest.
+
+    Eligible entries (open_pdf/preprint with a PDF URL) are fetched directly
+    from the manifest URL; needs_institution entries go through the racing
+    engine with the institutional phase enabled. Writes download_results.json
+    so scansci-find reconcile can write results back into the candidate set.
+    """
+    import json as _json
+    from pathlib import Path as _Path
+
+    from .identifiers import safe_filename
+    from .pdf_utils import download_pdf, is_pdf_file
+    from .sources import _update_doi_index, download
+
+    payload = _json.loads(_Path(input_file).read_text(encoding="utf-8"))
+    entries = payload.get("entries") if isinstance(payload, dict) else payload
+    if not isinstance(entries, list):
+        print("  Invalid manifest: expected a list of entries or {'entries': [...]}")
+        raise typer.Exit(1)
+    config = load_config()
+    out_dir = _Path(output)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    results = []
+    direct_hits = 0
+    for entry in entries:
+        identifier = str(entry.get("identifier") or "").strip()
+        if not identifier:
+            continue
+        status = str(entry.get("download_status") or "")
+        pdf_url = str(entry.get("pdf_url") or "").strip()
+        if status == "eligible" and pdf_url:
+            out_path = out_dir / f"{safe_filename(identifier)}.pdf"
+            result = download_pdf(pdf_url, out_path, config, source="oa_manifest")
+            if result and result.get("success") and is_pdf_file(out_path):
+                result["identifier"] = identifier
+                result["doi"] = identifier
+                result["cached"] = False
+                _update_doi_index(out_dir, identifier, out_path, source="oa_manifest", strategy=config.get("download_strategy", ""), config=config)
+                results.append(result)
+                direct_hits += 1
+                continue
+            print(f"  Direct PDF failed for {identifier}, falling back to engine")
+        result = download(identifier, out_dir, scihub_enabled=scihub, use_tor=use_tor, use_vpnsci=use_vpnsci)
+        results.append(result)
+
+    succeeded = sum(1 for r in results if r and r.get("success"))
+    report = {
+        "total": len(results),
+        "direct_downloads": direct_hits,
+        "succeeded": succeeded,
+        "failed": len(results) - succeeded,
+        "results": results,
+    }
+    (out_dir / "download_results.json").write_text(_json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(_json.dumps(report, indent=2, ensure_ascii=False))
 
 
 @app.command("config-cmd")

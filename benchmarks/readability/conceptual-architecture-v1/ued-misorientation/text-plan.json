@@ -1,0 +1,30 @@
+{
+  "organizing_axis": "先按物理 observable 分类，再按 inference mechanism 展开各方法路线",
+  "sections": [
+    {
+      "section_id": "S1",
+      "title": "研究问题与范围",
+      "heading_level": 2,
+      "classification_complexity": "simple",
+      "reader_question": "为什么要反演样品误倾？",
+      "takeaway": "误倾反演是定量电子衍射与四维 STEM 的前置步骤。",
+      "paragraphs": [
+        {"paragraph_id": "S1-P1", "role": "orientation", "topic_sentence": "样品误倾影响衍射条件与定量分析。", "claim_ids": []}
+      ]
+    },
+    {
+      "section_id": "S3",
+      "title": "传统误倾反演方法的概念结构",
+      "heading_level": 2,
+      "classification_complexity": "complex",
+      "conceptual_structure_id": "CA-S3",
+      "logic_shape": "two_axis_matrix",
+      "reader_question": "传统方法可利用哪些物理信息，又如何从这些信息求出状态？",
+      "takeaway": "方法沿 observable × inference 两轴组合，而非彼此互斥的单一分类。",
+      "paragraphs": [
+        {"paragraph_id": "S3-P1", "role": "orientation", "topic_sentence": "先给出两轴地图：先分 observable，再分 inference。", "claim_ids": ["C-01", "C-02", "C-03"]},
+        {"paragraph_id": "S3-P2", "role": "comparison", "topic_sentence": "各路线由 observable × mechanism 组合而成。", "claim_ids": ["C-04", "C-05", "C-06", "C-07"], "citation_budget": 3}
+      ]
+    }
+  ]
+}

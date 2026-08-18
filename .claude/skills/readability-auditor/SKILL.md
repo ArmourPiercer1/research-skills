@@ -50,6 +50,18 @@ description: 对综述草稿做独立**可读性**审计并把守第二道硬闸
 
 **分工**：成稿前 `semantic-outline-reviewer` 审的是**计划本身能不能写**（主线唯一、每节有增量、摘要可回溯、比较拆分合理、没漏重要反证）——把结构不良的提纲挡在 draft 之前；成稿后 `readability.py --narrative-plan` + 语义子代理审的是**草稿是否兑现了计划**。前者**只读计划不读 draft**（此刻 draft 尚不存在），后者读 draft。二者都**不改文件、不判事实**。selection_v1 是 **fail-closed**：提纲闸不过就回 PLAN 改 narrative-plan、不静默降级。
 
+## Conceptual Architecture v1（conceptual_v1：成稿前概念闸兼职 + 成稿后信号兑现审计）
+
+`dossier.writing_pipeline.conceptual_architecture == "conceptual_v1"` 时（与 selection_v1 正交，可叠加），readability-auditor 再多担两项：
+
+| 角色/检查 | 何时 | 读什么 | 产物 | 闸 |
+| --- | --- | --- | --- | --- |
+| [semantic-outline-reviewer](references/semantic-outline-reviewer.md) 的 Conceptual Coherence checks | **draft 前**（Stage 6.9，随提纲闸一并） | + `writing/conceptual-architecture.json` | 并入 `semantic-outline-audit.json` | 跨轴混淆/层级错配/假二分/轴静默切换即 high（挡 draft） |
+| `readability.py gate --conceptual-architecture`（确定性） | **draft 后** | draft + conceptual-architecture | 并入 `readability-audit.json` | 信号未兑现即 high |
+| [conceptual-reconstruction-probe](references/conceptual-reconstruction-probe.md)（仅 benchmark） | 成品后 | 成品 + reader_question，**不读架构** | `reconstructed-conceptual-map.json` | 非闸，只做回归对照 |
+
+**成稿后确定性检查（§16.2）**：`--conceptual-architecture` 按 architecture 抽查草稿——`missing-reader-map`（进枚举前无地图句，medium）、`enumeration-under-signaled`（≥3 peer 却无 bold lead-in/bullet，medium）、`comparison-caveat-too-late`（排名表出现在不可比 caveat 之前，high）、`signal-not-realized`（signal_plan 承诺的小标题/表未出现，medium）。dossier 声明 conceptual_v1 而缺 `--conceptual-architecture` → 自判 high `conceptual-architecture-missing` fail-closed。**词义级正确性**（Hough 是否 extraction operator、ACOM 组合是否成立）不在确定性层，归 semantic-outline-reviewer 的 Conceptual Coherence checks。
+
 ## 硬闸（fail-closed）
 
 ```powershell
@@ -60,6 +72,7 @@ uv run --no-project python "${HOME}/.claude/skills/readability-auditor/scripts/r
   --dossier "<工作目录>/synthesis/review-dossier.json" `
   --subagent "<工作目录>/audit/readability-semantic-audit.json"
 # v2 复审时加 --baseline "<工作目录>/drafts/review-v1.md" 开启审计保护
+# selection_v1 加 --narrative-plan … --message-map …；conceptual_v1 加 --conceptual-architecture "<工作目录>/writing/conceptual-architecture.json"
 ```
 
 **零 high-severity 才 `status=pass`**（密度 alert 是 medium/low、不单独拦停；拦停的是不含糊的结构破损、审计保护破损、以及语义层判 high 的过载/轴切换/缺桥）。产 `<wd>/audit/readability-audit.json`。
