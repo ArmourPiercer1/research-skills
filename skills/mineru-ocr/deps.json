@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "skill": "mineru-ocr",
+  "python": {
+    "requires": ">=3.8",
+    "packages": [
+      "requests>=2.31"
+    ]
+  },
+  "models": [],
+  "secrets": {
+    "required": [
+      "MINERU_API_KEY"
+    ],
+    "optional": []
+  },
+  "apps": [],
+  "mcp": []
+}

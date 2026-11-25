@@ -20,15 +20,15 @@ expected-structural-changes.json   A/B 结构指标与闸期望
 
 ```powershell
 # 1) 计划闸（selection_v1）——应 pass
-uv run --no-project python "${HOME}/.claude/skills/review-writer/scripts/plan.py" check `
+uv run --no-project python "${SKILLS_ROOT}/review-writer/scripts/plan.py" check `
   --dossier fixtures/dossier.json --writing fixtures --out $env:TEMP\npc.json
 
 # 2) 提纲闸——plan-check pass + 语义零 high 应 pass（先造一份零-high 的 semantic-outline-audit.json）
-uv run --no-project python "${HOME}/.claude/skills/review-writer/scripts/plan.py" outline-gate `
+uv run --no-project python "${SKILLS_ROOT}/review-writer/scripts/plan.py" outline-gate `
   --plan-check $env:TEMP\npc.json --semantic <零high的语义审计.json>
 
 # 3) 可读性去向审计（对 draft-v1.md）——应 pass（零 high）
-uv run --no-project python "${HOME}/.claude/skills/readability-auditor/scripts/readability.py" gate `
+uv run --no-project python "${SKILLS_ROOT}/readability-auditor/scripts/readability.py" gate `
   --draft fixtures/draft-v1.md --text-plan fixtures/text-plan.json --dossier fixtures/dossier.json `
   --narrative-plan fixtures/narrative-plan.json --message-map fixtures/message-map.json
 ```
@@ -36,8 +36,8 @@ uv run --no-project python "${HOME}/.claude/skills/readability-auditor/scripts/r
 完整负样本矩阵 N1–N20（每个恰一处变异、断言对应 violation code）由两套单测覆盖：
 
 ```powershell
-uv run --no-project python -m unittest discover -s .claude/skills/review-writer/tests
-uv run --no-project python -m unittest discover -s .claude/skills/readability-auditor/tests
+uv run --no-project python -m unittest discover -s skills/review-writer/tests
+uv run --no-project python -m unittest discover -s skills/readability-auditor/tests
 ```
 
 ## 真实任务 smoke test（§17；模型级 A/B 由用户执行）

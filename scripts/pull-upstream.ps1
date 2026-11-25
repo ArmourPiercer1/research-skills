@@ -36,7 +36,7 @@
         or records the cleanup as a small follow-up commit.
   It NEVER untracks a SKILL.md, so canonical skills are always safe. If upstream
   meaningfully changes its own skill/SKILL.md and you want those edits, recover
-  it from git history and port them into skills/scansci-pdf/ by hand.
+  it from git history and port them into scansci-pdf/skills/scansci-pdf/ by hand.
 
   Usage (from the repo root):
       pwsh scripts/pull-upstream.ps1            # pull both

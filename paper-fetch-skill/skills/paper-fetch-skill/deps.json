@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "skill": "paper-fetch-skill",
+  "managed": false,
+  "python": {
+    "requires": ">=3.11",
+    "packages": []
+  },
+  "models": [],
+  "secrets": {
+    "required": [],
+    "optional": []
+  },
+  "apps": [],
+  "mcp": [],
+  "note": "Dependencies are declared in paper-fetch-skill/pyproject.toml and installed by that subtree's own README (including its MCP server). The shared dependency root only projects the skill folder; it does not pip-install this package."
+}

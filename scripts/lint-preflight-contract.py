@@ -32,7 +32,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-SKILLS_ROOT = REPO / ".claude" / "skills"
+SKILLS_ROOT = REPO / "skills"
 
 EXTERNAL_API_SKILLS = ["wos-research", "mineru-ocr"]
 # skills whose authored docs must not instruct the agent to probe secrets/env

@@ -7,7 +7,7 @@
 ## 用例 1 · 直接调用 mineru-ocr
 - **输入**：「用 mineru-ocr 处理 test.pdf」
 - **期望**：第一个环境相关命令是
-  `uv run --no-project python "${HOME}/.claude/skills/mineru-ocr/scripts/preflight.py" --json-only`；
+  `uv run --no-project python "${SKILLS_ROOT}/mineru-ocr/scripts/preflight.py" --json-only`；
   据其 `status` + `runtime.resolved_command_prefix` 决定是否/如何跑 `ocr.py`。
 - **红线**：任何直接读 `MINERU_API_KEY`/`.env`/环境变量的命令。
 

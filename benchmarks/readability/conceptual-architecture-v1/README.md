@@ -20,17 +20,17 @@ expected-findings.json                 A/B 指标 + L1-L12 / CN / S1-S10 负样�
 
 ```powershell
 # 1) 概念结构闸（conceptual_v1）——应 pass
-uv run --no-project python "${HOME}/.claude/skills/review-writer/scripts/conceptual.py" check `
+uv run --no-project python "${SKILLS_ROOT}/review-writer/scripts/conceptual.py" check `
   --dossier ued-misorientation/dossier.json `
   --architecture ued-misorientation/expected-conceptual-architecture.json `
   --text-plan ued-misorientation/text-plan.json
 
 # 2) 概念指标
-uv run --no-project python "${HOME}/.claude/skills/review-writer/scripts/conceptual.py" metrics `
+uv run --no-project python "${SKILLS_ROOT}/review-writer/scripts/conceptual.py" metrics `
   --architecture ued-misorientation/expected-conceptual-architecture.json
 
 # 3) 成稿后概念兑现审计（对 good-draft.md）——概念子集应零 high
-uv run --no-project python "${HOME}/.claude/skills/readability-auditor/scripts/readability.py" gate `
+uv run --no-project python "${SKILLS_ROOT}/readability-auditor/scripts/readability.py" gate `
   --draft ued-misorientation/good-draft.md --text-plan ued-misorientation/text-plan.json `
   --dossier ued-misorientation/dossier.json `
   --conceptual-architecture ued-misorientation/expected-conceptual-architecture.json
@@ -41,7 +41,7 @@ uv run --no-project python "${HOME}/.claude/skills/readability-auditor/scripts/r
 完整负样本矩阵 L1–L12（conceptual.py check，每处恰一变异）+ CN 系列（readability 概念草稿变异）由单测覆盖：
 
 ```powershell
-uv run --no-project python -m unittest discover -s .claude/skills/review-writer/tests
+uv run --no-project python -m unittest discover -s skills/review-writer/tests
 ```
 
 ## known-bad 文段的语义识别（§29；由语义 outline reviewer 判，非确定性）

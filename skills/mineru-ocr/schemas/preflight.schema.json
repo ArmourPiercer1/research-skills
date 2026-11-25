@@ -1,0 +1,86 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://local/shared/preflight.schema.json",
+  "title": "unified skill preflight capability snapshot (v1)",
+  "description": "The single structured output of every external-API skill's scripts/preflight.py. Read-only, deterministic, side-effect-free. This CANONICAL copy lives at shared/schemas/preflight.schema.json for humans and scripts/lint-preflight-contract.py; every skill also carries a byte-identical copy at <skill>/schemas/preflight.schema.json (the runtime one — the repo-root shared/ folder has no SKILL.md so cc-switch never deploys it under ~/skills/). SECURITY: `secrets.*` reports ONLY {present, source} — the schema forbids extra keys (additionalProperties:false) so a plaintext / masked / prefixed value can never leak through this contract.",
+  "type": "object",
+  "required": ["schema_version", "skill", "checked_at", "check_completed", "status", "available"],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {"const": 1},
+    "skill": {"type": "string", "description": "e.g. wos-research / mineru-ocr"},
+    "checked_at": {"type": "string", "description": "ISO-8601 UTC when the snapshot was produced"},
+    "check_completed": {"type": "boolean", "description": "true iff preflight ran to completion; false pairs with status=error"},
+    "status": {
+      "type": "string",
+      "enum": ["available", "degraded", "unavailable", "error"],
+      "description": "available=core executable; degraded=runs with a quality/feature downgrade; unavailable=core capability missing; error=preflight itself failed"
+    },
+    "available": {"type": "boolean", "description": "convenience mirror: true iff status in {available, degraded} (core can run)"},
+    "degraded": {"type": "boolean", "description": "true iff status == degraded"},
+    "blocking": {"type": "array", "items": {"type": "string"}, "description": "check ids that block the core capability (e.g. secret.WOS_API_KEY)"},
+    "warnings": {"type": "array", "items": {"type": "string"}},
+    "needs_user": {"type": "array", "items": {"type": "string"}, "description": "gaps the user must resolve (get a key, install a matching interpreter)"},
+    "agent_can_offer": {"type": "array", "items": {"type": "string"}, "description": "gaps the agent may fix WITH the user's consent (install a package, provision a model)"},
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": {"type": "boolean"},
+      "description": "layered booleans, per skill. mineru: {ocr}. wos: {wos_search, bm25_scoring, specter2_scoring, full_quality_loop}."
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "the actual command the caller should run; removes any reason for the caller to enumerate Python itself",
+      "properties": {
+        "strategy": {"type": "string", "description": "e.g. uv-with / uv / python"},
+        "executable": {"type": "string", "description": "uv, or an absolute interpreter path"},
+        "resolved_command_prefix": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "prepend to the business script + args, e.g. [uv, run, --no-project, --with, requests, python]"
+        }
+      }
+    },
+    "secrets": {
+      "type": "object",
+      "description": "PRESENCE + SOURCE ONLY. Never a plaintext key, prefix, suffix, masked value, or .env content.",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["present"],
+        "additionalProperties": false,
+        "properties": {
+          "present": {"type": "boolean"},
+          "source": {"type": ["string", "null"], "enum": ["env", ".env", "registry", null]}
+        }
+      }
+    },
+    "dependencies": {
+      "type": "object",
+      "description": "python module -> availability + how it is satisfied",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "available": {"type": "boolean"},
+          "source": {"type": ["string", "null"], "description": "uv-with / interpreter / null"}
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "description": "per-check rows kept for the human console mode; not required by consumers",
+      "items": {"type": "object", "additionalProperties": true}
+    },
+    "recommended_actions": {"type": "array", "items": {"type": "string"}},
+    "fingerprint": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "cheap invalidation key for orchestrator-side caching; MUST NOT contain secret contents",
+      "properties": {
+        "skill_commit": {"type": "string"},
+        "runtime": {"type": "string"},
+        "config_mtime": {"type": ["string", "number", "null"]}
+      }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "default": "agents",
+  "_comment": "Discovery directories per Agent Skills client. 'agents' is the vendor-neutral tree; several clients also read it. Verify against the client version you run (see design/portability.md).",
+  "agents": {
+    "agents": {
+      "label": "Vendor-neutral Agent Skills",
+      "user_dir": "~/.agents/skills",
+      "project_dir": ".agents/skills",
+      "note": "Codex, Cursor, Gemini CLI and VS Code also discover this tree."
+    },
+    "claude": {
+      "label": "Claude Code",
+      "user_dir": "~/.claude/skills",
+      "project_dir": ".claude/skills",
+      "note": "Claude Code additionally supports plugins; plain skill folders are enough here."
+    },
+    "codex": {
+      "label": "OpenAI Codex",
+      "user_dir": "~/.agents/skills",
+      "project_dir": ".agents/skills",
+      "note": "Alias of the vendor-neutral tree; AGENTS.md carries repo-level guidance."
+    },
+    "cursor": {
+      "label": "Cursor",
+      "user_dir": "~/.cursor/skills",
+      "project_dir": ".cursor/skills",
+      "note": "Cursor also reads .agents/skills and AGENTS.md."
+    },
+    "copilot": {
+      "label": "GitHub Copilot / VS Code",
+      "user_dir": "~/.copilot/skills",
+      "project_dir": ".github/skills",
+      "note": "VS Code also reads .agents/skills."
+    },
+    "gemini": {
+      "label": "Gemini CLI",
+      "user_dir": "~/.gemini/skills",
+      "project_dir": ".gemini/skills",
+      "note": "Gemini CLI also reads .agents/skills and GEMINI.md."
+    }
+  }
+}

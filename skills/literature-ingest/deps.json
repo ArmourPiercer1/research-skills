@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "skill": "literature-ingest",
+  "python": {
+    "requires": ">=3.9",
+    "packages": [
+      "pyzotero",
+      "pymupdf",
+      "python-dotenv"
+    ]
+  },
+  "models": [],
+  "secrets": {
+    "required": [
+      "ZOTERO_API_KEY",
+      "ZOTERO_LIBRARY_ID"
+    ],
+    "optional": [
+      "ZOTERO_LIBRARY_TYPE",
+      "OBSIDIAN_VAULT",
+      "LITERATURE_INBOX"
+    ]
+  },
+  "apps": [
+    {
+      "name": "Zotero",
+      "why": "本地 23119 端口；Better BibTeX 提供 citekey"
+    },
+    {
+      "name": "Obsidian",
+      "why": "本地 REST API 27124/27123；写文献笔记"
+    }
+  ],
+  "mcp": []
+}

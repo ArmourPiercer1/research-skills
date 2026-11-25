@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "skill": "literature-synthesis",
+  "python": {
+    "requires": ">=3.9",
+    "packages": []
+  },
+  "models": [],
+  "secrets": {
+    "required": [],
+    "optional": []
+  },
+  "apps": [],
+  "mcp": []
+}

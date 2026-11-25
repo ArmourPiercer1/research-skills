@@ -1,0 +1,40 @@
+# research-skills — repo-level defaults.
+#
+# Machine-wide overrides go in <deps_root>/config.toml (created by
+# `python scripts/rs.py deps init`); environment variables win over both.
+# See design/dependencies.md for the full precedence table.
+
+schema_version = 1
+
+[paths]
+# ONE root for every machine-local artifact: venvs, model weights, HF/pip
+# caches, API keys (.env), install state, logs. Nothing is written into the
+# skill directories themselves.
+deps_root = "~/research-skills-dependencies"
+
+# Canonical source of the authored skills, relative to this file. The two
+# vendored subtrees keep their upstream layout and are discovered by scanning.
+skills_root = "skills"
+
+[python]
+# Base interpreter used to create per-skill virtualenvs. Empty = auto-detect
+# a compatible 3.11/3.12 (falling back to the interpreter running the tool).
+base = ""
+
+# Use `uv` to create/install when it is available (much faster), while still
+# producing a normal venv under <deps_root>/venvs/.
+prefer_uv = true
+
+[models]
+# Relative to <deps_root>; SPECTER2 (~441 MB) is downloaded here once.
+specter2 = "models/specter2_base"
+
+[install]
+# Default install target. "agents" = the vendor-neutral .agents/skills tree,
+# which Codex/Cursor/Gemini CLI/VS Code all discover. Add "claude", "cursor",
+# "copilot", "gemini" as needed.
+agents = ["agents"]
+
+# link = symlink/junction (single source of truth); copy = materialize;
+# auto = link, falling back to copy on platforms that refuse it.
+mode = "auto"

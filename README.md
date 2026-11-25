@@ -1,8 +1,33 @@
 # research-skills
 
-一套自用的**科研文献工作流** Claude Code / Claude Agent Skills 源码仓库。围绕一条主线组织：**从"想查一个主题"到"拿到可核验的结构化综述与整理好的文献库"**——检索、下载、OCR、入库、综述，每一环各由一个 skill 负责，彼此可独立使用，也可被上层 skill 编排成完整回路。
+一套自用的**科研文献工作流** Agent Skills 源码仓库。围绕一条主线组织：**从"想查一个主题"到"拿到可核验的结构化综述与整理好的文献库"**——检索、下载、OCR、入库、综述，每一环各由一个 skill 负责，彼此可独立使用，也可被上层 skill 编排成完整回路。
 
-仓库通过 [cc-switch](https://github.com/farion1231/cc-switch) 部署到本机的 `~/.claude/skills/`；其中两个第三方 skill（`paper-fetch-skill`、`scansci-pdf`）额外注册了各自的 MCP 服务。详见下文[部署模型](#部署模型cc-switch)。
+仓库遵循 [Agent Skills 规范](https://agentskills.io/specification)：每个 skill 就是一个含 `SKILL.md` 的目录，因此**不绑定某个特定 agent**。规范源统一放在 `skills/`，由 `scripts/rs.py` 按需投影到 `.agents/skills`（Codex / Cursor / Gemini CLI / VS Code 通用）、`.claude/skills`、`.cursor/skills` 等客户端目录；所有机器本地的依赖（Python venv、SPECTER2 权重、缓存、密钥）统一收进一个**依赖根**，默认 `~/research-skills-dependencies`。详见[跨 agent 部署](#跨-agent-部署)与[依赖根](#依赖根research-skills-dependencies)。
+
+两个第三方 skill（`paper-fetch-skill`、`scansci-pdf`）额外注册了各自的 MCP 服务，不由本仓库的安装器代管。
+
+---
+
+## 快速开始
+
+```bash
+# 1) 建依赖根（Python venv / 模型 / 缓存 / 密钥的唯一落点）
+python scripts/rs.py deps init
+
+# 2) 按各 skill 的 deps.json 安装依赖（无 uv 也行）
+python scripts/rs.py deps install --all
+
+# 3) 置备 SPECTER2（~441 MB，每机一次）
+python scripts/rs.py deps model
+
+# 4) 投影到所有支持的 agent（link 优先，失败自动 copy）
+python scripts/rs.py install --agents all --scope user
+
+# 5) 自检
+python scripts/rs.py doctor
+```
+
+具体目录、配置优先级、link/copy 的差别见[跨 agent 部署](#跨-agent-部署)与[依赖根](#依赖根research-skills-dependencies)；agent 侧的通用约定见 [`AGENTS.md`](AGENTS.md)。
 
 ---
 
@@ -81,55 +106,142 @@
 
 ```
 research-skills/
-├─ .claude/skills/          ← 自研 skill（既是 cc-switch 个人 skill，也是本工作区的项目 skill）
-│  ├─ lit-review/           自研 · 综述编排        SKILL.md + scripts/litpool.py + schemas + templates + references
-│  ├─ wos-research/         自研 · WoS 迭代检索    SKILL.md + scripts/{wos_pool,wos_search,relevance,model_tool,…}.py + …
-│  ├─ literature-ingest/    自研 · 入库 Zotero      SKILL.md + scripts/import_pdf.py + schemas + templates
-│  ├─ mineru-ocr/           自研 · 云端 OCR         SKILL.md + ocr.py（MinerU v4 API）+ 示例 PDF/输出
-│  ├─ evidence-extraction/  自研 · 证据抽取        ┐
-│  ├─ literature-synthesis/ 自研 · 论证综合        │ lit-review 的证据链质量子 skill
-│  ├─ review-writer/        自研 · 成稿写作        │（各含 SKILL.md + scripts + references/templates）
-│  ├─ review-auditor/       自研 · 独立审计        ┘
-│  └─ shared/               跨 skill 权威副本（preflight 契约文本 + schema；无 SKILL.md，非 skill）
-├─ paper-fetch-skill/       subtree ← pf-fork/main        全文获取 skill + paper_fetch 包 + MCP 服务
-├─ scansci-pdf/             subtree ← scansci-fork/master 下载 skill + scansci_pdf 包 + MCP 服务
+├─ skills/                    ← 规范源：自研 skill（每个目录一个 SKILL.md）
+│  ├─ lit-review/             自研 · 综述编排      SKILL.md + scripts/litpool.py + schemas + templates + references
+│  ├─ wos-research/           自研 · WoS 迭代检索  SKILL.md + scripts/{wos_pool,wos_search,relevance,model_tool,…}.py
+│  ├─ literature-ingest/      自研 · 入库 Zotero    SKILL.md + scripts/import_pdf.py + schemas + templates
+│  ├─ mineru-ocr/             自研 · 云端 OCR       SKILL.md + ocr.py（MinerU v4 API）+ 示例 PDF/输出
+│  ├─ evidence-extraction/    自研 · 证据抽取      ┐
+│  ├─ literature-synthesis/   自研 · 论证综合      │ lit-review 的证据链质量子 skill
+│  ├─ review-writer/          自研 · 成稿写作      │（各含 SKILL.md + scripts + references/templates）
+│  ├─ review-auditor/         自研 · 独立审计      │
+│  ├─ readability-auditor/    自研 · 可读性审计    │
+│  ├─ prose-editor/           自研 · 句级编辑诊断  ┘
+│  └─ shared/                 跨 skill 权威副本（preflight 契约文本 + schema；无 SKILL.md，不是 skill）
+├─ paper-fetch-skill/         subtree ← pf-fork/main        全文获取 skill + paper_fetch 包 + MCP 服务
+├─ scansci-pdf/               subtree ← scansci-fork/master 下载 skill + scansci_pdf 包 + MCP 服务
+├─ config/agents.json         agent 发现目录注册表（加新客户端只改这里）
+├─ research-skills.toml       仓库级默认配置（依赖根、Python、安装目标）
 ├─ scripts/
-│  ├─ pull-upstream.ps1     同步两个 subtree 并归一化仓库布局（见下）
-│  └─ lint-preflight-contract.py  强制统一 preflight 契约（扫描 .claude/skills/ 下各 skill）
-├─ benchmarks/              preflight 行为规格
-├─ .gitignore
+│  ├─ rs.py                   安装 / 路径 CLI（list/path/install/status/doctor/run）
+│  ├─ deps.py                 依赖根管理（init/install/model/env/secrets）
+│  ├─ _rscore.py              两者共享的配置、发现、链接实现（纯标准库）
+│  ├─ pull-upstream.ps1       同步两个 subtree 并归一化仓库布局
+│  └─ lint-preflight-contract.py  强制统一 preflight 契约（扫描 skills/）
+├─ tests/                     安装器 / 配置 / 路径解析的单元测试
+├─ design/                    设计说明：portability.md、dependencies.md
+├─ benchmarks/                preflight 行为规格
+├─ AGENTS.md                  通用 agent 入口（所有客户端都读）
 └─ README.md
 ```
+
+> **`.agents/`、`.claude/`、`.cursor/`、`.gemini/`、`.github/skills/` 都是安装产物，已 gitignore。** 规范源永远只在 `skills/` 与两个 subtree 里；安装产物可随时删除重建。
 
 > **本地暂存目录（已 gitignore，不随仓库分发）：** `references/`（Obsidian vault 组织范式、Zotero+Obsidian 工作流草稿）与 `backup/`（`wos-research` 的备份）是本机设计参考/备份，不是仓库的一部分；克隆时不会带上。
 
 ---
 
-## 部署模型（cc-switch）
+## 跨 agent 部署
 
-cc-switch 把本仓库注册为一个 skill 源，同步时**递归扫描仓库里所有名为 `SKILL.md` 的文件**，并把每个部署到 `~/.claude/skills/<该 SKILL.md 所在文件夹的 basename>/`。也就是说——**部署后的 skill 文件夹名 = SKILL.md 直接父文件夹的名字**，而非 frontmatter 里的 `name`。因此本仓库遵循一条布局约定，让二者始终一致：
+**唯一规则：skill 名 = `SKILL.md` 直接父目录的 basename。** 这与 [Agent Skills 规范](https://agentskills.io/specification)一致，也是各客户端发现 skill 的方式。仓库只保留一份源码，安装器把它投影到各客户端的发现目录：
 
-- **自研 skill**：`.claude/skills/<skill-name>/SKILL.md`（如 `.claude/skills/lit-review/SKILL.md` → 部署为 `lit-review`）。递归扫描照样命中；部署目录 = SKILL.md 直接父文件夹 basename = `<skill-name>`，与迁进 `.claude/skills/` 之前完全一致。
-- **subtree skill**：`<skill-name>/skills/<skill-name>/SKILL.md`（仍在仓库根，如 `scansci-pdf/skills/scansci-pdf/SKILL.md` → 部署为 `scansci-pdf`）。上游把 skill 放在 `scansci-pdf/skill/SKILL.md`，会被部署成一个叫 `skill` 的 skill——所以本仓库刻意把它挪到 `skills/scansci-pdf/` 下。
+| 客户端 | 用户级目录 | 项目级目录 |
+|--------|-----------|-----------|
+| 通用目录（Codex / Cursor / Gemini CLI） | `~/.agents/skills/` | `.agents/skills/` |
+| Claude Code | `~/.claude/skills/` | `.claude/skills/` |
+| Cursor | `~/.cursor/skills/` | `.cursor/skills/` |
+| GitHub Copilot / VS Code | `~/.copilot/skills/` | `.github/skills/` |
+| Gemini CLI | `~/.gemini/skills/` | `.gemini/skills/` |
 
-两个 subtree skill 的 **MCP 服务**（`paper-fetch`、`scansci-pdf`）是另行手工注册在 `~/.claude.json` 里的，**不由 cc-switch 管理**。
+注册表在 [`config/agents.json`](config/agents.json)；新增客户端只需加一项，不用改代码。
 
-> `.gitignore` 用 `.claude/*` + `!.claude/skills/` 精确放行：`.claude/skills/**` 被跟踪/推送（cc-switch 才扫得到），`.claude/` 下其余本地态（settings、worktrees、缓存）仍被忽略。
+```bash
+# 1) 建依赖根（一次）
+python scripts/rs.py deps init
 
-> **Windows 长路径**：迁进 `.claude/skills/` 让路径整体加深约 15 字符，`wos-research/references/papers/` 里打包的 ASReview 论文 OCR（长文件夹名 + 64 字符 SHA256 图片名）个别路径因此越过 260 字符 `MAX_PATH`，`git add` 会报 `Filename too long`。仓库已在本机设 `git config core.longpaths true` 解决；**该设置存于本地 `.git/config`、不随 clone/push 携带**——在 Windows 上把本仓库克隆到较深目录时需再设一次（或斟酌这份 OCR 参考件是否仍要入库）。
+# 2) 装到所有客户端（link 优先，失败自动 copy）
+python scripts/rs.py install --agents all --scope user
+
+# 只想装到通用目录 + Claude Code
+python scripts/rs.py install --agents agents,claude --scope user --mode link
+
+# 查看装到哪、是不是最新的
+python scripts/rs.py status
+python scripts/rs.py doctor
+```
+
+- **`link`（默认 `auto`）**：POSIX 建 symlink，Windows 建 junction（无需管理员权限）。源码改完即生效，单一真相源；仓库搬家后 `rs install --force` 重建即可。
+- **`copy`**：物化副本，适合不允许符号链接的环境；`rs status` 会按 `SKILL.md` 哈希标出 stale，`rs install --force` 刷新。
+- **`rs install` 只动自己装的东西**：目标目录存在且不是它装的副本时拒绝覆盖，除非 `--force`。
+- **MCP 服务仍手工注册**：`paper-fetch-skill` 与 `scansci-pdf` 的 MCP server 需要各自的启动命令与密钥，不在 skill 目录投影范围内；见两个 subtree 的 README。
+
+> **cc-switch 仍然可用，但不再是必需。** 它递归扫描仓库里所有 `SKILL.md`，因此 `skills/lit-review/SKILL.md` 仍会被部署为 `lit-review`；不过 `rs` 支持更多客户端、可指定依赖根，也不需要 cc-switch 常驻。
+
+> **frontmatter 可移植性**：只依赖规范字段 `name` + `description`（两者必填）。`argument-hint` 等 Claude 扩展字段会被其他客户端忽略，不影响加载；不写 `allowed-tools`，避免把某家的权限模型当成通用契约。
 
 ---
 
-## 项目 skills（本地测试）
+## 依赖根（`research-skills-dependencies`）
 
-因为自研 skill 现在就位于仓库内的 `.claude/skills/<name>/`，在本工作区打开 Claude Code 时它们**同时**被识别为**项目 skill**——无需 push、无需 cc-switch 同步。这带来两个测试上的便利：
+所有**机器本地**的东西都放在一个目录里，默认 `~/research-skills-dependencies`，可用 `RS_DEPS_ROOT` 或 `research-skills.toml` 改：
 
-- **项目 skill 遮蔽同名个人 skill**：本工作区里 `/lit-review` 等命中的是仓库源码副本，而非 `~/.claude/skills/` 下 cc-switch 部署的旧副本；改完即测。
-- **`${CLAUDE_SKILL_DIR}` 解析到仓库副本**：各 skill 引用自身脚本一律用 `${CLAUDE_SKILL_DIR}/scripts/...`，项目模式下它指向 `.claude/skills/<name>/`，跑的就是当前源码。
+> **为什么 skill 本身不放在这里？** 各 agent 只扫描自己的发现目录（`.claude/skills`、`.agents/skills` 等），把 skill 目录放进依赖根反而不会被发现。所以这里放的是 skill 的**依赖**（venv / 模型 / 密钥 / 缓存），skill 源码由 `rs install` 投影到各 agent 目录。如果你想要单一位置，可以把仓库 clone 到 `~/research-skills-dependencies/research-skills`，再用 `rs install --mode link` 把投影指过去。
 
-一处边界要知道：**跨 skill 调用**（如 `lit-review` 起 `wos-research` / `mineru-ocr` 的脚本或子代理）用的是硬编码的 `${HOME}/.claude/skills/<sibling>/...`，仍命中 **cc-switch 已部署副本**。所以单 skill 测试跑仓库源码，但全链路编排测试里的**兄弟 skill 仍是已部署版本**——要让兄弟也更新，push 后让 cc-switch 重新同步即可。
+```
+~/research-skills-dependencies/
+├─ config.toml              # 机器级覆盖（可选）
+├─ bin/rs                   # 启动器，加进 PATH 后可直接 `rs`
+├─ state/installs.json      # 每个 skill 投影到了哪里
+├─ venvs/<skill>/           # 每个需要包的 skill 一个 venv
+├─ models/specter2_base/    # SPECTER2 权重（~441 MB，每机一份）
+├─ cache/{huggingface,pip,uv}/
+├─ secrets/.env             # API key（chmod 600），不再散落在 skill 目录
+└─ logs/  tmp/
+```
 
-> 发现时机：项目 skill 在**会话启动时**加载。迁移后请**重开一个会话**（或重载窗口），`/` 列表里才会出现仓库副本。
+```bash
+python scripts/rs.py deps install --all     # 建 venv、装各 skill 声明的包
+python scripts/rs.py deps model             # 下载 / 校验 SPECTER2
+python scripts/rs.py deps env --shell bash  # 打印一致的 HF_HOME / PIP_CACHE_DIR / WOS_SPECTER_PATH
+python scripts/rs.py deps secrets check     # 只报 present/missing，绝不打印值
+python scripts/rs.py deps doctor            # 逐 skill 检查 venv / model / secret
+```
+
+- **每个 skill 用 `deps.json` 声明依赖**（Python 版本与包、模型、必需/可选密钥、外部应用）。`deps.py` 只按清单装，不猜。
+- **Python 环境不再漂移**：`rs run <skill> <script>` 用该 skill 的 venv 运行，并注入统一的 `HF_HOME`、`PIP_CACHE_DIR`、`UV_CACHE_DIR`、`WOS_SPECTER_PATH`、`RS_SKILL_DIR`、`RS_SKILLS_ROOT`。没有 `uv` 也能用（普通 `venv` + `pip`）。
+- **密钥解析顺序**：进程 env → `<deps>/secrets/.env` → 各 skill 旧 `.env`（兼容）→ Windows 注册表。仓库与 skill 目录都不应出现真实 key。
+- **旧布局仍兼容**：`WOS_SPECTER_PATH`、`<skill>/.env`、`~/.cache/huggingface` 都继续被读取；只是新装机器走依赖根。
+
+配置优先级（低 → 高）：
+
+```
+内置默认 < <repo>/research-skills.toml
+        < $RS_CONFIG 或 <deps_root>/config.toml
+        < RS_DEPS_ROOT 环境变量
+        < 命令行参数
+```
+
+完整设计、迁移与回滚见 [`design/dependencies.md`](design/dependencies.md)；跨客户端细节见 [`design/portability.md`](design/portability.md)。
+
+---
+
+## 本地开发与测试
+
+规范源在 `skills/`，开发时不必先装到全局。用 **项目级 link** 把当前工作区投影给目标客户端：
+
+```bash
+# Claude Code：让本工作区的 .claude/skills 指向 skills/（junction/symlink）
+python scripts/rs.py install --agents claude --scope project --mode link
+
+# 通用客户端：.agents/skills
+python scripts/rs.py install --agents agents --scope project --mode link
+```
+
+- 投影是链接，改 `skills/` 立即生效；项目级产物已 gitignore，不污染提交。
+- 跨 skill 调用用 `rs run <sibling> <script>` 或相对路径 `<skills_root>/<sibling>/...`，**不再硬编码 `~/.claude/skills`**；因此单 skill 与全链路测试看到的是同一份源码。
+- 重开一个会话（或重载窗口）后，客户端才会重新扫描 skill 列表。
+
+
 
 ---
 
@@ -154,7 +266,9 @@ pwsh scripts/pull-upstream.ps1
 
 ## 约定
 
-- **先自检、再开工。** `wos-research`、`literature-ingest`、`mineru-ocr` 各带一个确定性、只读的 `check_env.py` + 一份配置引导（`references/setup.md` 或 `SETUP.md`）：用你指定的解释器跑自检，它把"缺什么、谁能修、怎么修"报成清单 + 一行 JSON——能自动的（装包、置备模型、建目录）由 agent **先征得你同意再代做**，需你亲自做的（拿 key、开桌面应用）按 setup 引导逐步配。
-- **Python 环境不绑 uv。** 各 skill 脚本可用**任一你指定的解释器**运行，`check_env.py` 会校验你选的那个；仓库内既有命令用 `uv run --no-project [--with …]` 作免装依赖的便捷默认，但不强制——没 uv 就"指定一个解释器 + `pip install` 所需包"即可（`wos-research` 的相关性打分须 Python 3.11/3.12）。
-- **密钥只从环境读，绝不入库/回显。** WoS / Zotero / MinerU 的 key 走进程环境变量或各 skill 目录下的 `.env`（均已 gitignore）；三者都附 `.env.example` 作模板，解析顺序统一为 进程 env → `.env` → Windows 注册表。
-- **运行前置各不相同：** `wos-research` 需 `WOS_API_KEY` + SPECTER2 权重；`literature-ingest` 需 Zotero 桌面端 + Obsidian 同时在跑；`mineru-ocr` 需 `MINERU_API_KEY`；`paper-fetch`/`scansci-pdf` 需对应 MCP 服务已注册。各 skill 的 SKILL.md 开头都写明了自己的环境闸门，并先引导你跑 `check_env.py`。
+- **一个 skill 一个目录，目录名即 skill 名。** 规范源在 `skills/<name>/`；第三方 subtree 在 `<name>/skills/<name>/`。安装器按 `SKILL.md` 的父目录名投影，不读 frontmatter `name`。
+- **依赖声明显式化。** 需要 Python 包 / 模型 / 密钥的 skill 在根目录放 `deps.json`；安装与自检只按清单执行，不靠临时 `pip install`。不需要包的 skill 也写一份空清单，便于 `rs deps doctor` 统一检查。
+- **先自检、再开工。** `wos-research`、`literature-ingest`、`mineru-ocr` 各带一个确定性、只读的 preflight（`scripts/preflight.py`，旧的 `check_env.py` 是兼容 shim）+ 一份配置引导：它把"缺什么、谁能修、怎么修"报成清单 + 一行 JSON——能自动的（装包、置备模型、建目录）由 agent **先征得你同意再代做**，需你亲自做的（拿 key、开桌面应用）按 setup 引导逐步配。
+- **Python 环境不绑 uv，也不绑某个解释器。** 首选 `rs deps install` 建的 per-skill venv；没有 uv 就用 `venv + pip`。临时命令仍可用 `uv run --no-project [--with …]`，但正式运行建议 `rs run <skill> <script>`（wos 的相关性打分须 Python 3.11/3.12）。
+- **密钥只从环境读，绝不入库/回显。** 推荐放在 `<deps_root>/secrets/.env`（chmod 600）；解析顺序为 进程 env → 依赖根 `.env` → skill 旧 `.env`（兼容）→ Windows 注册表。三者都附 `.env.example` 作模板。
+- **运行前置各不相同：** `wos-research` 需 `WOS_API_KEY` + SPECTER2 权重；`literature-ingest` 需 Zotero 桌面端 + Obsidian 同时在跑；`mineru-ocr` 需 `MINERU_API_KEY`；`paper-fetch`/`scansci-pdf` 需对应 MCP 服务已注册。各 skill 的 SKILL.md 开头都写明了自己的环境闸门，并先引导你跑 preflight。

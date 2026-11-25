@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "skill": "wos-research",
+  "python": {
+    "requires": ">=3.11,<3.13",
+    "packages": [
+      "requests>=2.31",
+      "numpy",
+      "sentence-transformers",
+      "huggingface_hub"
+    ],
+    "why": "relevance.py 的语义通道需要 numpy + sentence-transformers；model_tool.py 需要 huggingface_hub。3.13+ 上 numpy BLAS 会崩。"
+  },
+  "models": [
+    {
+      "id": "allenai/specter2_base",
+      "path": "models/specter2_base",
+      "size_mb": 441,
+      "env": "WOS_SPECTER_PATH",
+      "why": "BM25 之外的第二路语义相关性；缺失时 relevance.py --no-sem 降级。"
+    }
+  ],
+  "secrets": {
+    "required": [
+      "WOS_API_KEY"
+    ],
+    "optional": [
+      "CROSSREF_MAILTO",
+      "OPENALEX_EMAIL",
+      "S2_API_KEY"
+    ]
+  },
+  "apps": [],
+  "mcp": []
+}
