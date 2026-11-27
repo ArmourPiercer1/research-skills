@@ -6,6 +6,7 @@
         transport: stdio
         command: /home/user/research-skills-dependencies/venvs/paper-fetch-mcp/bin/paper-fetch-mcp
         env:
+          LD_LIBRARY_PATH: /home/user/research-skills-dependencies/lib/usr/lib/x86_64-linux-gnu
           PAPER_FETCH_ENV_FILE: /home/user/research-skills-dependencies/secrets/.env
         startupTimeoutMs: 120000
         toolCallTimeoutMs: 180000
@@ -18,6 +19,8 @@
         command: /home/user/research-skills-dependencies/venvs/scansci-mcp/bin/scansci-pdf
         args:
           - run
+        env:
+          LD_LIBRARY_PATH: /home/user/research-skills-dependencies/lib/usr/lib/x86_64-linux-gnu
         startupTimeoutMs: 180000
         toolCallTimeoutMs: 600000
         failOnStartupError: true

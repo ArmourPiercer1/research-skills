@@ -268,6 +268,9 @@ DeepSeek Harness 的接线已作为**纯配置 bundle** 落在
 - bundle 里的绝对路径是**机器本地**的（依赖根 + venv），换机需改 `cordis.patch.yml`
   后 `plugin_manager action: install_bundle`；
 - `failOnStartupError: true`：任一 server 起不来会让该行显式失败，而不是静默少工具。
+- 浏览器面还要三个**系统库**（`libasound2` / `libnspr4` / `libnss3`）。无 root 时用
+  `apt-get download` + `dpkg-deb -x` 解到 `<deps>/lib`，再通过 `LD_LIBRARY_PATH`
+  给两个 server；否则 camoufox 起不来、publisher HTML 路径全废。
 
 其它宿主（Claude 的 `.mcp.json`、Codex 的 `config.toml`）仍需照各自 README 手工注册。
 

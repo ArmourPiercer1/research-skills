@@ -33,6 +33,26 @@ Secrets: the stdio child environment is scrubbed, so `paper-fetch` gets its
 `.env` through an explicit `PAPER_FETCH_ENV_FILE`. `scansci-pdf` keeps its own
 config store (`scansci_pdf_config_set`).
 
+## Browser runtime
+
+Publisher HTML paths (`paper-fetch` browser providers) and `scansci-pdf`'s
+stealth login need a real browser plus a few system libraries this image lacks:
+
+```bash
+~/research-skills-dependencies/venvs/paper-fetch-mcp/bin/camoufox fetch
+~/research-skills-dependencies/venvs/scansci-mcp/bin/python -m patchright install chromium
+
+# non-root fix for libasound2 / libnspr4 / libnss3
+cd /tmp && mkdir -p debs && cd debs
+apt-get download libasound2t64 libnspr4 libnss3
+for d in *.deb; do dpkg-deb -x "$d" ~/research-skills-dependencies/lib/; done
+```
+
+Both rows then need `LD_LIBRARY_PATH=~/research-skills-dependencies/lib/usr/lib/x86_64-linux-gnu`
+(already in `cordis.patch.yml`). Without it camoufox fails with
+`XPCOMGlueLoad error … libasound.so.2` and chromium with `libnspr4.so`. The dbus
+warnings chromium prints on launch are harmless.
+
 ## Recreating the virtualenvs
 
 ```bash

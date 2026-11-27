@@ -36,11 +36,12 @@ Installing both into one environment silently breaks `scansci-pdf`.
 - Both rows use `failOnStartupError: true`, so a broken venv fails bundle
   activation instead of silently hiding tools. Repair the venv or set the flag
   to `false`.
-- `paper-fetch` is installed with its `full` extra (PDF + browser libraries).
-  The browser path additionally needs `camoufox` browser binaries, which were
-  not downloaded; the HTTP and PDF paths work without them.
-- `scansci-pdf` is installed with the `vpnsci` and `fast` extras. Stealth
-  browser backends (`patchright`, `cloakbrowser`) are optional and absent, so
-  JavaScript-heavy publisher pages may fall back to other sources.
+- `paper-fetch` is installed with its `full` extra (PDF + browser libraries)
+  and the `camoufox` browser binary. Publisher browser preflight passes for
+  Wiley and Science; paywalled articles still need institutional login.
+- `scansci-pdf` is installed with the `vpnsci`, `fast` and `patchright` extras
+  plus a Chromium build, so the stealth login/browser path is available.
+- Both servers run with `LD_LIBRARY_PATH` pointing at a locally extracted
+  `libasound2t64` / `libnspr4` / `libnss3`; see the bundle README.
 - Institutional access (WebVPN/CARSI) needs an account and a one-time login; it
   is not configured by this bundle.
