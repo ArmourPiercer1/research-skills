@@ -38,6 +38,12 @@
       "user_dir": "~/.gemini/skills",
       "project_dir": ".gemini/skills",
       "note": "Gemini CLI also reads .agents/skills and GEMINI.md."
+    },
+    "dsh": {
+      "label": "DeepSeek Harness",
+      "user_dir": "~/.dsh/skills",
+      "project_dir": ".dsh/skills",
+      "note": "DSH scans .dsh/skills and .agents/skills at both scopes; .dsh/skills has higher precedence (project-dsh rank 100, user-dsh 400)."
     }
   }
 }

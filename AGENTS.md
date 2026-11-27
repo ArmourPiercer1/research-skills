@@ -2,8 +2,8 @@
 
 This repository ships portable [Agent Skills](https://agentskills.io/specification)
 for academic literature workflows. Every client (Claude Code, Codex, Cursor,
-Gemini CLI, VS Code/Copilot, …) reads the same `SKILL.md` files; only the
-discovery directory differs.
+Gemini CLI, VS Code/Copilot, DeepSeek Harness, …) reads the same `SKILL.md`
+files; only the discovery directory differs.
 
 ## Fast start
 
@@ -16,8 +16,10 @@ python scripts/rs.py doctor
 ```
 
 `rs install --agents all` covers `.agents/skills` plus Claude/Cursor/Copilot/
-Gemini. Use `--agents agents,claude` for a narrower install, `--scope project`
+Gemini/DSH. Use `--agents agents,claude` for a narrower install, `--scope project`
 for the current workspace, and `--mode link|copy` to choose projection style.
+DeepSeek Harness reads `.dsh/skills` before `.agents/skills` at both scopes, so
+`--agents dsh` alone is enough for it.
 
 ## Layout rules
 
@@ -27,7 +29,7 @@ for the current workspace, and `--mode link|copy` to choose projection style.
 - **Skill name = basename of the directory containing `SKILL.md`.** Never rename
   the folder without updating references; never change the `name` frontmatter to
   something that disagrees with it.
-- `.agents/`, `.claude/`, `.cursor/`, `.gemini/`, `.github/skills/` are
+- `.agents/`, `.claude/`, `.cursor/`, `.gemini/`, `.dsh/`, `.github/skills/` are
   **install projections**. Edit `skills/` only; regenerate projections with
   `rs install --force`.
 - Frontmatter should stick to the portable fields: `name`, `description`

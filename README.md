@@ -2,7 +2,7 @@
 
 一套自用的**科研文献工作流** Agent Skills 源码仓库。围绕一条主线组织：**从"想查一个主题"到"拿到可核验的结构化综述与整理好的文献库"**——检索、下载、OCR、入库、综述，每一环各由一个 skill 负责，彼此可独立使用，也可被上层 skill 编排成完整回路。
 
-仓库遵循 [Agent Skills 规范](https://agentskills.io/specification)：每个 skill 就是一个含 `SKILL.md` 的目录，因此**不绑定某个特定 agent**。规范源统一放在 `skills/`，由 `scripts/rs.py` 按需投影到 `.agents/skills`（Codex / Cursor / Gemini CLI / VS Code 通用）、`.claude/skills`、`.cursor/skills` 等客户端目录；所有机器本地的依赖（Python venv、SPECTER2 权重、缓存、密钥）统一收进一个**依赖根**，默认 `~/research-skills-dependencies`。详见[跨 agent 部署](#跨-agent-部署)与[依赖根](#依赖根research-skills-dependencies)。
+仓库遵循 [Agent Skills 规范](https://agentskills.io/specification)：每个 skill 就是一个含 `SKILL.md` 的目录，因此**不绑定某个特定 agent**。规范源统一放在 `skills/`，由 `scripts/rs.py` 按需投影到 `.agents/skills`（Codex / Cursor / Gemini CLI / VS Code 通用）、`.claude/skills`、`.cursor/skills`、`.dsh/skills`（DeepSeek Harness）等客户端目录；所有机器本地的依赖（Python venv、SPECTER2 权重、缓存、密钥）统一收进一个**依赖根**，默认 `~/research-skills-dependencies`。详见[跨 agent 部署](#跨-agent-部署)与[依赖根](#依赖根research-skills-dependencies)。
 
 两个第三方 skill（`paper-fetch-skill`、`scansci-pdf`）额外注册了各自的 MCP 服务，不由本仓库的安装器代管。
 
@@ -152,6 +152,7 @@ research-skills/
 | Cursor | `~/.cursor/skills/` | `.cursor/skills/` |
 | GitHub Copilot / VS Code | `~/.copilot/skills/` | `.github/skills/` |
 | Gemini CLI | `~/.gemini/skills/` | `.gemini/skills/` |
+| DeepSeek Harness (DSH) | `~/.dsh/skills/` | `.dsh/skills/` |
 
 注册表在 [`config/agents.json`](config/agents.json)；新增客户端只需加一项，不用改代码。
 
@@ -173,6 +174,7 @@ python scripts/rs.py doctor
 - **`link`（默认 `auto`）**：POSIX 建 symlink，Windows 建 junction（无需管理员权限）。源码改完即生效，单一真相源；仓库搬家后 `rs install --force` 重建即可。
 - **`copy`**：物化副本，适合不允许符号链接的环境；`rs status` 会按 `SKILL.md` 哈希标出 stale，`rs install --force` 刷新。
 - **`rs install` 只动自己装的东西**：目标目录存在且不是它装的副本时拒绝覆盖，除非 `--force`。
+- **DSH 同时读两棵树**：`.dsh/skills` 与 `.agents/skills`，前者优先（project-dsh rank 100 / user-dsh rank 400，`.agents` 为 200 / 500）。装到 `--agents dsh` 即 `.dsh/skills`，无需再装通用目录；`rs install --agents all` 两处都会装，DSH 按优先级取 `.dsh/skills` 那份。
 - **MCP 服务仍手工注册**：`paper-fetch-skill` 与 `scansci-pdf` 的 MCP server 需要各自的启动命令与密钥，不在 skill 目录投影范围内；见两个 subtree 的 README。
 
 > **cc-switch 仍然可用，但不再是必需。** 它递归扫描仓库里所有 `SKILL.md`，因此 `skills/lit-review/SKILL.md` 仍会被部署为 `lit-review`；不过 `rs` 支持更多客户端、可指定依赖根，也不需要 cc-switch 常驻。

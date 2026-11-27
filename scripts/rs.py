@@ -178,11 +178,15 @@ def cmd_install(args: argparse.Namespace) -> int:
     rows = [[r["agent"], r["skill"], r["mode"] or "-", r["action"],
              str(r["target"])] for r in results]
     print(core.render_table(["AGENT", "SKILL", "MODE", "ACTION", "TARGET"], rows))
-    installed = sum(1 for r in results
-                    if r["action"] in ("installed", "would-install"))
+    changed = sum(1 for r in results
+                  if r["action"] in ("installed", "would-install",
+                                     "would-replace"))
     unchanged = sum(1 for r in results if r["action"] == "unchanged")
-    verb = "would install" if args.dry_run else "installed"
-    print("\n{} {}, {} unchanged.".format(installed, verb, unchanged))
+    if args.dry_run:
+        summary = "{} would install or replace, {} unchanged."
+    else:
+        summary = "{} installed, {} unchanged."
+    print("\n" + summary.format(changed, unchanged))
     if args.dry_run:
         print("dry-run：未写文件。去掉 --dry-run 才会真正安装。")
     return 0

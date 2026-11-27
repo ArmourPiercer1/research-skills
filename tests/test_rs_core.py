@@ -187,6 +187,16 @@ class RegistryTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             core.resolve_agent_target("nope", "user", ROOT)
 
+    def test_dsh_target(self):
+        cfg = core.load_agents(ROOT)
+        self.assertIn("dsh", cfg["agents"])
+        with mock.patch("os.path.expanduser", side_effect=lambda p: p.replace("~", "/home/u")):
+            user = core.resolve_agent_target("dsh", "user", ROOT)
+            project = core.resolve_agent_target("dsh", "project", ROOT)
+        # DSH's filesystem provider scans .dsh/skills before .agents/skills.
+        self.assertEqual(user, Path("/home/u/.dsh/skills"))
+        self.assertEqual(project, ROOT / ".dsh" / "skills")
+
 
 if __name__ == "__main__":
     unittest.main()

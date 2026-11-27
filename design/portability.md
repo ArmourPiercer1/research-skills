@@ -52,6 +52,9 @@ scansci-pdf/skills/<name>/SKILL.md         第三方 subtree
 | `cursor` | Cursor | `~/.cursor/skills` | `.cursor/skills` | [Cursor skills](https://cursor.com/docs/skills) |
 | `copilot` | Copilot / VS Code | `~/.copilot/skills` | `.github/skills` | [VS Code agent skills](https://code.visualstudio.com/docs/agent-customization/agent-skills) |
 | `gemini` | Gemini CLI | `~/.gemini/skills` | `.gemini/skills` | [Gemini CLI skills](https://geminicli.com/docs/cli/skills/) |
+| `dsh` | DeepSeek Harness | `~/.dsh/skills` | `.dsh/skills` | `@deepseek-ai/dsh-skill-filesystem` roots（user-dsh rank 400 / project-dsh rank 100） |
+
+DSH 的 filesystem provider 同时扫描 `.dsh/skills` 与 `.agents/skills`，rank 小者优先：项目级 `.dsh/skills`(100) > 项目级 `.agents/skills`(200) > 用户级 `~/.dsh/skills`(400) > 用户级 `~/.agents/skills`(500)。因此 `--agents dsh` 装的是优先级更高的那棵树；没有 `SKILL.md` 的目录（如投影出来的 `shared/`）会被跳过，不产生幽灵 skill。
 
 Codex 与 `agents` 指向同一棵树，因此 `--agents all` 会对同一路径去重，不会装两遍。
 
