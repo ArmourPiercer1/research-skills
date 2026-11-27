@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Research paper MCP servers",
+    "description": "Runs the paper-fetch and scansci-pdf MCP servers from local virtualenvs, exposing 55 tools for fetching paper full text and downloading papers.",
+    "detail": "docs/DETAIL.md"
+  }
+}

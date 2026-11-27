@@ -1,0 +1,23 @@
+- insert:
+    - id: research-skills-paper-fetch-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: paper_fetch
+        transport: stdio
+        command: /home/user/research-skills-dependencies/venvs/paper-fetch-mcp/bin/paper-fetch-mcp
+        env:
+          PAPER_FETCH_ENV_FILE: /home/user/research-skills-dependencies/secrets/.env
+        startupTimeoutMs: 120000
+        toolCallTimeoutMs: 180000
+        failOnStartupError: true
+    - id: research-skills-scansci-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: scansci_pdf
+        transport: stdio
+        command: /home/user/research-skills-dependencies/venvs/scansci-mcp/bin/scansci-pdf
+        args:
+          - run
+        startupTimeoutMs: 180000
+        toolCallTimeoutMs: 600000
+        failOnStartupError: true

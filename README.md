@@ -82,7 +82,7 @@ python scripts/rs.py doctor
 把"搜一次就完"升级成"带相关性反馈的闭环检索"：一条宽 query 可能返回上千篇但真相关只 ~10%，本 skill 在**无人工标注**的前提下用 BM25 + SPECTER2 委员会 + LLM 精排，给出逐篇相关性分和集合级的**检索质量系数 Q**；Q 不达标就用 Rocchio 伪相关反馈据上一轮结果改写 query（扩同义词、排噪声词）再搜，直到 ΔQ 收敛。交付一个相关性达标的 WoS 文献集 + 一份检索质量审计。需要 WoS Starter API key 和一次性置备的 SPECTER2 权重（~441MB，每机一次）。
 
 **`scansci-pdf` — 下载与检索的重装工具（第三方）。**
-一个 MCP 服务（21 个工具）驱动的学术论文下载器：13+ 下载源并行、100+ 中国高校 WebVPN、Tor、Sci-Hub 兜底，支持按 DOI/arXiv 单篇与批量（可断点续传）下载、OpenAlex 关键词/作者搜索、BibTeX/RIS/EndNote 引文导出、`.bib` 批量导入。它是 `lit-review` 下载环节的主力，也可单独当"论文下载器"用。
+一个 MCP 服务（45 个工具）驱动的学术论文下载器：13+ 下载源并行、100+ 中国高校 WebVPN、Tor、Sci-Hub 兜底，支持按 DOI/arXiv 单篇与批量（可断点续传）下载、OpenAlex 关键词/作者搜索、BibTeX/RIS/EndNote 引文导出、`.bib` 批量导入。它是 `lit-review` 下载环节的主力，也可单独当"论文下载器"用。
 
 ### 全文与 OCR 层
 
@@ -175,7 +175,7 @@ python scripts/rs.py doctor
 - **`copy`**：物化副本，适合不允许符号链接的环境；`rs status` 会按 `SKILL.md` 哈希标出 stale，`rs install --force` 刷新。
 - **`rs install` 只动自己装的东西**：目标目录存在且不是它装的副本时拒绝覆盖，除非 `--force`。
 - **DSH 同时读两棵树**：`.dsh/skills` 与 `.agents/skills`，前者优先（project-dsh rank 100 / user-dsh rank 400，`.agents` 为 200 / 500）。装到 `--agents dsh` 即 `.dsh/skills`，无需再装通用目录；`rs install --agents all` 两处都会装，DSH 按优先级取 `.dsh/skills` 那份。
-- **MCP 服务仍手工注册**：`paper-fetch-skill` 与 `scansci-pdf` 的 MCP server 需要各自的启动命令与密钥，不在 skill 目录投影范围内；见两个 subtree 的 README。
+- **MCP 服务不在投影范围内**：`paper-fetch-skill` 与 `scansci-pdf` 的 MCP server 需要各自的启动命令与密钥，`rs install` 不代管。DSH 的接线已做成配置型 bundle：[`integrations/dsh-mcp-bundle/`](integrations/dsh-mcp-bundle/)（两个 server 共 55 个工具，装好后以 `mcp__paper_fetch__*` / `mcp__scansci_pdf__*` 出现）；其它宿主照各自 subtree 的 README 手工注册。
 
 > **cc-switch 仍然可用，但不再是必需。** 它递归扫描仓库里所有 `SKILL.md`，因此 `skills/lit-review/SKILL.md` 仍会被部署为 `lit-review`；不过 `rs` 支持更多客户端、可指定依赖根，也不需要 cc-switch 常驻。
 

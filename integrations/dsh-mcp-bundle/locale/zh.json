@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "论文抓取 MCP 服务",
+    "description": "用本地虚拟环境启动 paper-fetch 与 scansci-pdf 两个 MCP 服务，提供 55 个工具：抓取论文全文、批量下载文献。",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -132,7 +132,7 @@ mode = "auto"
 | `models[].path` | 相对 `<deps_root>`；`deps model` 下载到这里，脚本自动发现。 |
 | `secrets.required/optional` | `deps secrets check` 只报 present/missing，不打印值。 |
 | `apps` | 需要用户手工运行的外部应用（Zotero、Obsidian）；只作文档提示。 |
-| `mcp` | 预留：MCP server 的注册信息；当前由第三方 skill 自行管理。 |
+| `mcp` | 预留：MCP server 的注册信息；当前由第三方 skill 自行管理（宿主接线见 §13）。 |
 
 约定：**所有 skill 都写 `deps.json`**，即使为空。这样 `rs deps doctor` 能统一遍历，新增依赖时也有固定落点。
 
@@ -214,7 +214,7 @@ mode = "auto"
 
 - **有网机器**：`deps init && deps install --all && deps model`。
 - **打包**：整个 `<deps_root>` 可压缩迁移；`venvs` 与平台绑定，跨 OS 时只迁 `models/` + `secrets/`，在目标机重跑 `deps install --all`。
-- **纯离线**：`models/` 与 Python 包需提前准备 wheelhouse；当前 `deps install` 不支持 `--find-links`，后续可加（见 §13）。
+- **纯离线**：`models/` 与 Python 包需提前准备 wheelhouse；当前 `deps install` 不支持 `--find-links`，后续可加（见 §14）。
 - **降级**：wos 无模型时 `relevance.py --no-sem` 只跑 BM25；mineru 无 key 时走 PDF 文本层 fallback。
 
 ## 11. 迁移与兼容
@@ -246,10 +246,35 @@ python scripts/rs.py doctor
 - 删除安装投影：`rs uninstall --agents all --scope user`。
 - 恢复旧行为：设 `WOS_SPECTER_PATH`、把 key 放回 `<skill>/.env`，即可绕过依赖根。
 
-## 13. 已知限制 / 后续
+## 13. MCP server 注册
+
+MCP server 既不是 skill 也不是依赖包，`rs install` 只做目录投影，**不会**替宿主
+写 MCP 配置（各宿主 schema 不同）。两个 vendored 子树各自带 server：
+
+| server | 包 | 启动命令 | 工具数 |
+|--------|-----|----------|--------|
+| `paper_fetch` | `paper-fetch[full]` | `venvs/paper-fetch-mcp/bin/paper-fetch-mcp` | 10 |
+| `scansci_pdf` | `scansci-pdf[vpnsci,fast]` | `venvs/scansci-mcp/bin/scansci-pdf run` | 45 |
+
+**为什么两个 venv**：`paper-fetch` 要求 `mcp>=2`，而 `scansci-pdf` 1.9.0 仍
+`import mcp.server.fastmcp`（MCP SDK 2.x 已移除），必须 `mcp[cli]<2`。同环境无法共存。
+
+DeepSeek Harness 的接线已作为**纯配置 bundle** 落在
+[`integrations/dsh-mcp-bundle/`](../integrations/dsh-mcp-bundle/)：`cordis.patch.yml`
+用 `insert` 行挂两个 `@deepseek-ai/dsh-mcp-client` 实例（`transport: stdio`），
+`serverName` 决定工具前缀 `mcp__paper_fetch__*` / `mcp__scansci_pdf__*`。注意：
+
+- stdio 子进程环境是**清洗过的**，密钥路径必须显式传（`PAPER_FETCH_ENV_FILE`）；
+- bundle 里的绝对路径是**机器本地**的（依赖根 + venv），换机需改 `cordis.patch.yml`
+  后 `plugin_manager action: install_bundle`；
+- `failOnStartupError: true`：任一 server 起不来会让该行显式失败，而不是静默少工具。
+
+其它宿主（Claude 的 `.mcp.json`、Codex 的 `config.toml`）仍需照各自 README 手工注册。
+
+## 14. 已知限制 / 后续
 
 1. **无锁文件**：只记录包名，不 pin 版本。后续可让 `deps install` 生成 `requirements.lock` / `uv.lock`。
 2. **无 wheelhouse**：离线安装需手工准备。
 3. **第三方 subtree 以 `managed: false` 标记**：`paper-fetch-skill` / `scansci-pdf` 的依赖与 MCP 由各自 `pyproject.toml` / README 管理，`deps install` 会跳过而不是误报"纯标准库"。若要统一，需要支持 `project_root` + editable 安装。
 4. **Windows 路径**：junction 仅支持本地卷；跨卷时自动回退 copy。venv 路径过长时仍可能触发 `MAX_PATH`，建议把 `deps_root` 放在较短路径（如 `C:\rs-deps`）。
-5. **MCP 注册**：仍是客户端私有配置，未抽象。
+5. **MCP 注册**：仍是客户端私有配置，未抽象；目前只有 DSH 有可复用的 bundle（§13），Claude/Codex 等仍需手工注册。

@@ -1,0 +1,23 @@
+{
+  "name": "@local/dsh-research-skills-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Connects the paper-fetch and scansci-pdf MCP servers from the research-skills repository to DeepSeek Harness.",
+  "type": "module",
+  "exports": {
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
