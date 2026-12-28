@@ -1,17 +1,18 @@
 ---
 name: lit-review
-description: 端到端文献调研编排入口——把一个主题做成"下载+OCR 的真实文献语料 + 每条结论强度校准且经独立审计的结构化综述"，复用兄弟 skill（检索/下载/OCR/证据抽取/综合/写作/审计/入库），按 规划→接地检索→引用滚雪球→证据账本→论点账本→成稿→独立审计 的回路推进。Use when the user wants 文献调研 / 文献综述 / 文献回顾 / 研究现状梳理, or a literature review that surveys and synthesizes multiple papers on a topic. 单篇已知论文 → 用 paper-fetch-skill；重型 PRISMA/meta 系统性综述 → 交给 deep-research。
+description: 端到端文献调研编排入口——把一个主题做成"你自备 PDF 经 OCR 的真实文献语料 + 每条结论强度校准且经独立审计的结构化综述"，复用兄弟 skill（检索/OCR/证据抽取/综合/写作/审计/入库），按 规划→接地检索→引用滚雪球→语料接入→证据账本→论点账本→成稿→独立审计 的回路推进。本仓库不提供文献下载，全文由用户自己的渠道提供。Use when the user wants 文献调研 / 文献综述 / 文献回顾 / 研究现状梳理, or a literature review that surveys and synthesizes multiple papers on a topic. 单篇已知论文 → 先自行取得全文，再交给 evidence-extraction / literature-ingest；重型 PRISMA/meta 系统性综述 → 交给 deep-research。
+license: MITNC-1.0
 ---
 
 # lit-review
 
 > **路径约定（跨 agent）**：`${SKILL_DIR}` = 本 `SKILL.md` 所在目录；`${SKILLS_ROOT}` = 所有 skill 的公共安装根（即 `${SKILL_DIR}/..`）。已配置依赖根时优先用 `rs run <skill> <script>`；文中的 `uv run --no-project` 是零配置兜底。直接调用脚本时请把这两个占位符替换为实际绝对路径（或先 export），不要硬编码 `~/.claude`。
 
-把一个研究主题，做成两个一等交付物：**① 真实获取的文献语料（结构化源码优先，PDF 才 OCR）**，**② 基于该语料、经"证据账本 → 论点账本 → 独立审计"链路产出、每条结论都强度校准且可核验的结构化综述**。
+把一个研究主题，做成两个一等交付物：**① 真实获取的文献语料（PDF + 可选 OCR 的 Markdown）**，**② 基于该语料、经"证据账本 → 论点账本 → 独立审计"链路产出、每条结论都强度校准且可核验的结构化综述**。
 
-本 skill 只做**编排**：真正的检索、下载、OCR、证据抽取、综合、写作、审计、入库都**复用兄弟 skill 与 MCP 工具**（映射见 [references/tool-map.md](references/tool-map.md)）。你的职责是把它们串成这条回路——
+本 skill 只做**编排**：检索、OCR、证据抽取、综合、写作、审计、入库都**复用兄弟 skill**（映射见 [references/tool-map.md](references/tool-map.md)）；**全文由你自备**（见[语料接入](references/acquisition.md)），本仓库不含任何下载器。你的职责是把它们串成这条回路——
 
-> **规划 → 接地检索 → 引用滚雪球 → 证据账本 → 论点账本 → 成稿写作 → 独立审计**
+> **规划 → 接地检索 → 引用滚雪球 → 语料接入 → 证据账本 → 论点账本 → 成稿写作 → 独立审计**
 
 五个贯穿始终的 leading word：**候选池**（唯一真相源）、**接地**（引用只能来自候选池里真实检索到的记录）、**滚雪球**（沿引用图扩覆盖）、**概念矩阵**（论文 × 概念，写作只看它）、**饱和**（新一轮几乎无新增即停）。
 
@@ -30,7 +31,7 @@ uv run --no-project python "${SKILL_DIR}/scripts/litpool.py" <子命令> --pool 
 - **报告必须基于全文撰写，不得只凭摘要**：仅有摘要（`abstract-only`）或未获取全文的条目**不得作为报告引用**——它们进 `unacquired.md` 与综述"覆盖局限"作缺口说明，绝不作论据。
 - 每条综合判断都挂 **来源定位**（概念矩阵单元格的 原句 + 章节/页），且原句来自**全文**。
 - 已获取全文中查无此据时，写"未在已获取全文中找到"，而非凭记忆或摘要补全。
-- （`quick` 速览是**摘要级例外**：不下载全文、产物明标"基于摘要的速览、非全文接地报告"，不适用本条全文强制；见「模式」。）
+- （`quick` 速览是**摘要级例外**：不取全文、产物明标"基于摘要的速览、非全文接地报告"，不适用本条全文强制；见「模式」。）
 
 ## 质量链（证据 → 论点账本 → 篇章计划 → 成稿 → 双审计）
 
@@ -70,8 +71,8 @@ skill 里的自然语言规则可能因上下文压缩、子代理换弱模型�
 
 开工前先定档（细则与伸缩规则见 [references/modes.md](references/modes.md)）：
 
-- **quick 速览** — 阶段 0(轻)→1→2→短综合 + 阅读清单。不滚雪球、不下载/OCR；产物是**摘要级速览**（明标"基于摘要、非全文接地报告"），不受"报告须全文接地"约束。要正式的全文接地综述用 standard/deep。
-- **standard 标准（默认）** — 阶段 0→7 全流程，滚雪球 1 轮，下载 + OCR + 走完整**质量链**（证据账本 → 论点账本 → 成稿 → 独立审计）。
+- **quick 速览** — 阶段 0(轻)→1→2→短综合 + 阅读清单。不滚雪球、不取全文/OCR；产物是**摘要级速览**（明标"基于摘要、非全文接地报告"），不受"报告须全文接地"约束。要正式的全文接地综述用 standard/deep。
+- **standard 标准（默认）** — 阶段 0→7 全流程，滚雪球 1 轮，本地 PDF + OCR + 走完整**质量链**（证据账本 → 论点账本 → 成稿 → 独立审计）。
 - **deep 深研** — 多轮滚雪球至饱和；需要 PRISMA/meta 级严谨时把系统性综述**交给 `deep-research`**（不在此重复）。
 
 > **综述类型（review_type）与模式正交**：`mode` 定**深浅**（工作量、滚雪球轮数、预算），`review_type` 定**体裁与目的**（decision_review / narrative / scoping / systematic_mapping / state_of_the_art）——阶段 0 两者都定，写作时按 review_type 选 `review-writer` 模板。同一主题换 review_type，报告结构与结论方式明显不同。
@@ -101,11 +102,11 @@ skill 里的自然语言规则可能因上下文压缩、子代理换弱模型�
 
 在当前工作区建**一个共享的 `lit-review/` 目录**，其下**每个调研项目一个 `<主题短横线slug>/` 子目录**——本次调研的工作目录（下文 `<工作目录>`，tool-map 里记作 `<wd>`）即 `lit-review/<主题slug>/`。同一工作区多次调研并列为 `lit-review/{<slug_1>, <slug_2>, …, <slug_n>}/`，互不干扰。
 
-该目录内含 `pool.json`、`run-manifest.json`（可观测性）、`preflight/`（各 skill 能力快照 `<skill>.json`）、`pdfs/`（下载的 PDF）、`ocr/`（结构化全文 + OCR 全文）、`extract/`（每篇 v2 证据 sidecar `<id>.json`）、`evidence/evidence-ledger.jsonl`（扁平证据账本）、`project-observations.json`（可选，项目观察）、`synthesis/`（claim-ledger / argument-map / review-dossier）、`writing/`（reader-brief / message-map / text-plan / terminology-map / combined-violations / revision-log）、`drafts/`（review-v1/v2）、`audit/`（audit.json / readability-audit.json 等），及最终产物（`review.md`、`reading-list.md`、`unacquired.md`、`matrix.md`）——**下载内容与调研报告都落在这个项目子目录下**。后续所有 `litpool.py` 调用都用 `--pool "<工作目录>/pool.json"`；六个兄弟 skill 的脚本/子代理都读写**同一个** `<工作目录>`。用户要求归档时才在阶段 7 走 `--archive`。
+该目录内含 `pool.json`、`run-manifest.json`（可观测性）、`preflight/`（各 skill 能力快照 `<skill>.json`）、`pdfs/`（**你自备的** PDF）、`ocr/`（结构化全文 + OCR 全文）、`extract/`（每篇 v2 证据 sidecar `<id>.json`）、`evidence/evidence-ledger.jsonl`（扁平证据账本）、`project-observations.json`（可选，项目观察）、`synthesis/`（claim-ledger / argument-map / review-dossier）、`writing/`（reader-brief / message-map / text-plan / terminology-map / combined-violations / revision-log）、`drafts/`（review-v1/v2）、`audit/`（audit.json / readability-audit.json 等），及最终产物（`review.md`、`reading-list.md`、`unacquired.md`、`matrix.md`）——**你放进去的全文与调研报告都落在这个项目子目录下**。后续所有 `litpool.py` 调用都用 `--pool "<工作目录>/pool.json"`；六个兄弟 skill 的脚本/子代理都读写**同一个** `<工作目录>`。用户要求归档时才在阶段 7 走 `--archive`。
 
 ## 工作流（严格按阶段顺序；每阶段满足**完成判据**才前进，gate 失败即停并报告）
 
-### 阶段 -1 · 能力预检（Capability Preflight；紧接 Stage 0 建目录之后、任何检索/下载/OCR 之前）
+### 阶段 -1 · 能力预检（Capability Preflight；紧接 Stage 0 建目录之后、任何检索/OCR 之前）
 把"这台机器上哪些可选能力可用"一次性探清并写成结构化快照，供全程复用——**主控每种能力只预检一次**，下游子代理复用快照、不重复检查。
 - **建目录**：`mkdir <工作目录>/preflight`（`<工作目录>` = Stage 0 将 `init` 的 `lit-review/<slug>/`，可先建）。
 - **逐 skill 预检（唯一检测入口）**：对**本次计划启用**的可选能力各跑一次其 preflight，输出落快照：
@@ -124,7 +125,7 @@ skill 里的自然语言规则可能因上下文压缩、子代理换弱模型�
 - **完成判据**：`pool.json` 已建，协议含 聚焦问题 + ≥3 子问题 + ≥2 概念列 + 纳入标准 + 预算 + **review_type + claim_scope**；`run-manifest.json` 已建。
 
 ### 阶段 1 · 种子检索
-- 逐个子问题设计 2–5 条查询，跨库取**多样化**种子集：OpenAlex（`scansci_pdf_search`）+ Semantic Scholar（`search_semantic_scholar`）；灰文献/工程主题可加 `mcp__deepseek_search__research`。精确调用见 [references/tool-map.md](references/tool-map.md)。触点 A 的 WoS 分级种子（若已跑）在此 `--via wos` 入池并映射筛选标签（见 [WoS 强化检索](#wos-boost)）。
+- 逐个子问题设计 2–5 条查询，跨库取**多样化**种子集：OpenAlex（HTTP API 或你惯用的客户端）+ Semantic Scholar（`search_semantic_scholar`）；灰文献/工程主题可加 `mcp__deepseek_search__research`。精确调用见 [references/tool-map.md](references/tool-map.md)。触点 A 的 WoS 分级种子（若已跑）在此 `--via wos` 入池并映射筛选标签（见 [WoS 强化检索](#wos-boost)）。
 - 每批结果 `litpool.py add --via query --detail "<库:查询>"`（整理成 JSON 数组用 `--json` 批量）。
 - **完成判据**：每个子问题都有种子命中；池规模约 5–15；`add` 输出的 new/merged 计数已记录（作后续饱和基线）。
 
@@ -141,12 +142,22 @@ skill 里的自然语言规则可能因上下文压缩、子代理换弱模型�
 - **（仅 deep · 触点 B）** 可与滚雪球并行跑一轮 wos-research `standard` 作严谨数据库臂（先征询），命中 `--via wos` 入池——数据库检索 + 滚雪球的混合覆盖，见 [WoS 强化检索](#wos-boost)。
 - **完成判据**：最近一轮无新增 included（饱和），或预算到顶——两者先到即停。
 
-### 阶段 4 · 获取全文（委托 `evidence-extraction`；每篇一个子代理并行；上下文防火墙；quick 跳过）
-对**最终 included 集**逐篇拿高保真全文——**长综述不能由主控内联读全文**（N 篇全文塞进主控 → 爆炸）。改为**每篇一个抽取子代理**，隔离全文阅读。契约由 `evidence-extraction` 提供。
-- **扇出判据（standard/deep）**：included ≳5 篇 → 对**每篇** included 按 [`${SKILLS_ROOT}/evidence-extraction/references/extraction-subagent.md`](../evidence-extraction/references/extraction-subagent.md) 起一个子代理（Task/Agent 工具），**并发上限 4–6**；≤4 篇的小集可内联。**quick 整档跳过**阶段 4–5。起子代理时**注入 mineru 能力快照**（阶段 -1 的 `<工作目录>/preflight/mineru-ocr.json` 的 `status` + `runtime.resolved_command_prefix`）——子代理据此决定 OCR 命令与 fallback，**不自跑 preflight、不自探 key**（缺 key 由主控注入的 `status=unavailable` 表达）。
-- **每个子代理在自己上下文内**跑源码优先阶梯（XML/HTML 直采不 OCR；仅 PDF 兜底才 mineru），全文落 `<工作目录>/ocr/`、`<工作目录>/pdfs/<id>/`；把获取状态/路径 + **逐概念多条 v2 证据单元**（`{claim, claim_type, directness, assumptions, limitations, quote(≤1–2句), locator}`）+ 全文级 `summary` + `emergent_findings` 写进 v2 sidecar `<工作目录>/extract/<id>.json`；**只回主控一行**——主控**从不**收到全文/长引文。
+### 阶段 4 · 语料接入（本地全文；每篇一个子代理并行；上下文防火墙；quick 跳过）
+**本仓库不提供下载。** 进这一阶段前，主控先和用户确认「全文从哪来」，然后只做**接入与校验**，不碰"怎么拿到的"：
+
+| 来源 | 放哪 | 处理 |
+|------|------|------|
+| 你下载/导出的 PDF（默认） | `<工作目录>/pdfs/<id>.pdf` | 直接算 `acquired`；需要 Markdown 时 OCR 一档 |
+| 你已有的 Markdown 全文 | `<工作目录>/ocr/<id>/<id>.md` | 直接算 `acquired`，不再 OCR |
+| 你自己的下载脚本/MCP/订阅服务 | 由你在仓库外运行 | 仓库不内置、不代管，只要最后落到上面两个位置 |
+| 拿不到 | — | 标 `abstract-only` + `reason`，进 `unacquired.md`，**不作报告引用** |
+
+文件名与池内 id 不一致时用 `litpool.py setpath --id <id> --pdf <路径> [--ocr <路径>]` 显式登记。完整交接契约见 [references/acquisition.md](references/acquisition.md)。
+
+- **扇出判据（standard/deep）**：included ≳5 篇 → 对**每篇** included 按 [`${SKILLS_ROOT}/evidence-extraction/references/extraction-subagent.md`](../evidence-extraction/references/extraction-subagent.md) 起一个子代理（Task/Agent 工具），**并发上限 4–6**；≤4 篇的小集可内联。**quick 整档跳过**阶段 4–5。起子代理时**注入 mineru 能力快照**（阶段 -1 的 `<工作目录>/preflight/mineru-ocr.json` 的 `status` + `runtime.resolved_command_prefix`）——子代理据此决定是否 OCR，**不自跑 preflight、不自探 key**（缺 key 由主控注入的 `status=unavailable` 表达）。
+- **每个子代理在自己上下文内**读**本地** PDF/OCR 产物（有 `<id>.md` 直接用；只有 PDF 且快照 `available` 才调 `mineru-ocr` 转）；把接入状态/路径 + **逐概念多条 v2 证据单元**（`{claim, claim_type, directness, assumptions, limitations, quote(≤1–2句), locator}`）+ 全文级 `summary` + `emergent_findings` 写进 v2 sidecar `<工作目录>/extract/<id>.json`；**只回主控一行**——主控**从不**收到全文/长引文。
 - **上下文防火墙**：主控峰值 = 元数据候选池 + 概念矩阵（claim/locator）+ 每篇 summary（都 compact），**从不累加 Σ 全文**；证据账本渲染只到 claim/directness、`ingest` 只回摘要 → 全文与长引文全程不进主控。
-- **完成判据**（不变）：每个 included 要么 acquired（全文，源码优先；PDF 档带 OCR），要么 abstract-only/failed——归约后由 `unacquired.md` 收口（仅摘要/未获取者不可作报告引用、只作覆盖局限）。
+- **完成判据**：每个 included 要么 acquired（本地全文存在且可读出正文），要么 abstract-only/failed——归约后由 `unacquired.md` 收口（仅摘要/未获取者不可作报告引用、只作覆盖局限）。**判据只看文件，不看获取渠道。**
 
 ### 阶段 5 · 证据校验 + 单写者归约（核心接地层；quick 简化为摘要级）
 - **抽取在子代理内完成**（见阶段 4 契约）：v2 证据单元（每概念列可多条，带 `claim_type/directness/assumptions/limitations`，无据留空、不虚构、**不擅自加列**）+ `summary` 进各自 sidecar。

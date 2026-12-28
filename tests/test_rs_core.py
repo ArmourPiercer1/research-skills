@@ -98,7 +98,6 @@ class DiscoveryTest(unittest.TestCase):
             "lit-review", "wos-research", "literature-ingest", "mineru-ocr",
             "evidence-extraction", "literature-synthesis", "review-writer",
             "review-auditor", "readability-auditor", "prose-editor",
-            "paper-fetch-skill", "scansci-pdf",
         }
         self.assertEqual(names, expected)
         for skill in skills:

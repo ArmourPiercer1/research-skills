@@ -1,6 +1,7 @@
 ---
 name: review-writer
 description: 把 literature-synthesis 产出的 review-dossier.json 写成成稿综述——先 PLAN（reader-brief/message-map/text-plan/terminology-map，过 plan.py 计划闸）再 DRAFT 再受约束 REVISE；按 review_type 选模板，只做篇章组织与语言表达，不新增事实/引用、不改结论强度、不删限定。每个承证句附 claim 标记供审计。Use when writing up a literature or decision review from a synthesis dossier. 组织论证/定强度 → literature-synthesis；审计成稿事实 → review-auditor；审计可读性 → readability-auditor。
+license: MITNC-1.0
 ---
 
 # review-writer

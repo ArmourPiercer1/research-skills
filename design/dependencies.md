@@ -246,38 +246,29 @@ python scripts/rs.py doctor
 - 删除安装投影：`rs uninstall --agents all --scope user`。
 - 恢复旧行为：设 `WOS_SPECTER_PATH`、把 key 放回 `<skill>/.env`，即可绕过依赖根。
 
-## 13. MCP server 注册
+## 13. 下载能力与 MCP（不在本仓库范围）
 
-MCP server 既不是 skill 也不是依赖包，`rs install` 只做目录投影，**不会**替宿主
-写 MCP 配置（各宿主 schema 不同）。两个 vendored 子树各自带 server：
+**本仓库不提供文献下载。** 早期版本曾以 `git subtree` vendored 两个第三方下载 skill
+（`paper-fetch-skill`、`scansci-pdf`）及其 MCP 服务，出于合规考虑已整体移除：仓库不再包含
+下载器、镜像站配置、WebVPN/代理逻辑或任何绕过付费墙的代码，也不再提供它们的 DSH bundle。
 
-| server | 包 | 启动命令 | 工具数 |
-|--------|-----|----------|--------|
-| `paper_fetch` | `paper-fetch[full]` | `venvs/paper-fetch-mcp/bin/paper-fetch-mcp` | 10 |
-| `scansci_pdf` | `scansci-pdf[vpnsci,fast]` | `venvs/scansci-mcp/bin/scansci-pdf run` | 45 |
+现在的边界：
 
-**为什么两个 venv**：`paper-fetch` 要求 `mcp>=2`，而 `scansci-pdf` 1.9.0 仍
-`import mcp.server.fastmcp`（MCP SDK 2.x 已移除），必须 `mcp[cli]<2`。同环境无法共存。
+| 事 | 谁负责 |
+|----|--------|
+| 取到 PDF / Markdown 全文 | **使用者**（机构订阅、馆际互借、作者主页、自写脚本…） |
+| 把全文接进候选池 | `lit-review` / `wos-research` 的 `setpath`、`literature-ingest` |
+| PDF → Markdown | `mineru-ocr`（唯一的"处理"类外呼，需 `MINERU_API_KEY`） |
+| 检索 MCP（Semantic Scholar、引用图谱、Zotero） | 使用者按宿主文档自行接入；`rs install` 不写任何 MCP 配置 |
 
-DeepSeek Harness 的接线已作为**纯配置 bundle** 落在
-[`integrations/dsh-mcp-bundle/`](../integrations/dsh-mcp-bundle/)：`cordis.patch.yml`
-用 `insert` 行挂两个 `@deepseek-ai/dsh-mcp-client` 实例（`transport: stdio`），
-`serverName` 决定工具前缀 `mcp__paper_fetch__*` / `mcp__scansci_pdf__*`。注意：
-
-- stdio 子进程环境是**清洗过的**，密钥路径必须显式传（`PAPER_FETCH_ENV_FILE`）；
-- bundle 里的绝对路径是**机器本地**的（依赖根 + venv），换机需改 `cordis.patch.yml`
-  后 `plugin_manager action: install_bundle`；
-- `failOnStartupError: true`：任一 server 起不来会让该行显式失败，而不是静默少工具。
-- 浏览器面还要三个**系统库**（`libasound2` / `libnspr4` / `libnss3`）。无 root 时用
-  `apt-get download` + `dpkg-deb -x` 解到 `<deps>/lib`，再通过 `LD_LIBRARY_PATH`
-  给两个 server；否则 camoufox 起不来、publisher HTML 路径全废。
-
-其它宿主（Claude 的 `.mcp.json`、Codex 的 `config.toml`）仍需照各自 README 手工注册。
+约束的落地方式：`lit-review` 阶段 4 的完成判据**只看本地文件是否存在且可读**，不看获取渠道；
+`abstract-only` 条目被结构性地禁止贡献证据（`evidence.py validate` 要求其 `concepts` 为空）。
+相关契约见 [`skills/lit-review/references/acquisition.md`](../skills/lit-review/references/acquisition.md)。
 
 ## 14. 已知限制 / 后续
 
 1. **无锁文件**：只记录包名，不 pin 版本。后续可让 `deps install` 生成 `requirements.lock` / `uv.lock`。
 2. **无 wheelhouse**：离线安装需手工准备。
-3. **第三方 subtree 以 `managed: false` 标记**：`paper-fetch-skill` / `scansci-pdf` 的依赖与 MCP 由各自 `pyproject.toml` / README 管理，`deps install` 会跳过而不是误报"纯标准库"。若要统一，需要支持 `project_root` + editable 安装。
+3. **不再 vendoring 第三方 skill**：此前两个 subtree 以 `managed: false` 跳过安装；它们已整体移除（见 §13）。若要重新引入第三方 skill，需要先解决许可证与合规评估。
 4. **Windows 路径**：junction 仅支持本地卷；跨卷时自动回退 copy。venv 路径过长时仍可能触发 `MAX_PATH`，建议把 `deps_root` 放在较短路径（如 `C:\rs-deps`）。
-5. **MCP 注册**：仍是客户端私有配置，未抽象；目前只有 DSH 有可复用的 bundle（§13），Claude/Codex 等仍需手工注册。
+5. **MCP 注册**：仍属客户端私有配置，本仓库不再提供任何 MCP bundle（§13）。

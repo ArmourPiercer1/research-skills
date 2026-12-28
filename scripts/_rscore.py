@@ -465,8 +465,7 @@ def discover_skills(repo: Optional[Path] = None,
     """Find every ``SKILL.md`` under the repo, excluding install projections.
 
     A skill's name is the basename of the directory containing ``SKILL.md`` —
-    the same rule Agent Skills clients use, and the rule the repo already
-    follows for its vendored subtrees.
+    the same rule Agent Skills clients use.
     """
     repo = repo or repo_root()
     root_deps = deps_root(cfg or load_config(repo), repo)

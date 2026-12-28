@@ -1,6 +1,7 @@
 ---
 name: review-auditor
 description: 对综述草稿做独立审计并把守硬闸——确定性层查孤儿引用/非全文核心引用/无据强结论/高风险比较词/范围过泛/覆盖局限缺失；语义层由独立子代理逐句核验引用证据是否真支撑论断、是否缺限定。产出 audit.json 裁决；不过闸不生成干净 review.md。Use when auditing a drafted literature/decision review before finalizing, verifying claims against evidence, or gating a report. 写作本身 → review-writer；组织论证 → literature-synthesis。
+license: MITNC-1.0
 ---
 
 # review-auditor

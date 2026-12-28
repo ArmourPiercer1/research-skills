@@ -14,7 +14,7 @@
     "pdf_path": {"type": "string", "description": "<wd>/pdfs/... if a PDF was downloaded"},
     "ocr_path": {"type": "string", "description": "authoritative full text on disk: fetch_paper markdown, or <wd>/ocr/<id>/<id>.md"},
     "summary": {"type": "string", "description": "~3-6 sentence full-text-grounded digest: core contribution + relation to the research question / concept columns. Empty when not acquired. Lands in the pool + reading-list so the main agent has a per-paper holistic view (not just fragmented cells)."},
-    "source": {"type": "string", "description": "paper-fetch source id, e.g. elsevier_xml / *_pdf / *_browser. Provenance only; NOT applied to the pool in v1."},
+    "source": {"type": "string", "description": "caller-recorded source id, e.g. publisher_xml / *_pdf / mineru_ocr / user_markdown. Provenance only; NOT applied to the pool in v1."},
     "content_kind": {"type": "string", "enum": ["fulltext", "abstract_only", "metadata_only", ""],
       "description": "what the winning source returned. Provenance only; NOT applied to the pool in v1."},
     "concepts": {

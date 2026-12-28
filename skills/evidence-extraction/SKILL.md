@@ -1,6 +1,7 @@
 ---
 name: evidence-extraction
-description: 把一篇已获取全文的论文，抽成结构化的证据账本单元（每概念列多条 {claim, claim_type, directness, setting, assumptions, limitations, quote, locator}）+ 一段全文级 summary，写进 <工作目录>/extract/<id>.json（v2 sidecar）。是 lit-review 阶段 4–5 的"每篇一个子代理"扇出单元，也可被任何需要"全文→可校准证据"的编排复用。Use when extracting evidence from paper full text for a literature review, or when lit-review fans out per-paper extraction. 单纯下载/OCR → 用 scansci-pdf / mineru-ocr；把证据组织成论点 → 交给 literature-synthesis。
+description: 把一篇已获取全文的论文，抽成结构化的证据账本单元（每概念列多条 {claim, claim_type, directness, setting, assumptions, limitations, quote, locator}）+ 一段全文级 summary，写进 <工作目录>/extract/<id>.json（v2 sidecar）。是 lit-review 阶段 4–5 的"每篇一个子代理"扇出单元，也可被任何需要"全文→可校准证据"的编排复用。Use when extracting evidence from paper full text for a literature review, or when lit-review fans out per-paper extraction. 全文由使用者自备（本仓库不含下载器）；PDF→Markdown → mineru-ocr；把证据组织成论点 → 交给 literature-synthesis。
+license: MITNC-1.0
 ---
 
 # evidence-extraction

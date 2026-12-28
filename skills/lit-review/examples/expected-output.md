@@ -26,7 +26,7 @@ lit-review/                            # 工作区下唯一的共享目录
 uv run --no-project python "$env:SKILL_DIR/scripts/litpool.py" init `
   --pool lit-review/gnn-oversmoothing/pool.json --topic "GNN 过平滑" `
   --protocol-json '{"question":"GNN 层数加深为何性能下降、如何缓解？","sub_questions":["过平滑的定义与度量","缓解方法","理论分析"],"concepts":["问题刻画","缓解机制","理论工具"],"review_type":"narrative_review","purpose":"为课题引言梳理研究现状","audience":["课题组"],"claim_scope":{"allowed":["文献事实"],"disallowed":["无证据的最优性声明"]},"mode":"standard","budget":{"max_sources":25}}'
-uv run --no-project python "$env:SKILL_DIR/scripts/litpool.py" manifest --pool lit-review/gnn-oversmoothing/pool.json --init --json '{"mode":"standard","tool_availability":{"paper_fetch":true,"mineru":true}}'
+uv run --no-project python "$env:SKILL_DIR/scripts/litpool.py" manifest --pool lit-review/gnn-oversmoothing/pool.json --init --json '{"mode":"standard","tool_availability":{"mineru-ocr":{"status":"unknown"}}}'
 ```
 
 ## 阶段 1–3 · 检索 + 滚雪球后的池态
@@ -38,8 +38,8 @@ pool: 18 entries
 ```
 最后一轮滚雪球 `add` 报告 `1 new, 9 merged` → 接近**饱和**，未超预算 → 停止扩展。
 
-## 阶段 4–5 · 扇出获取 + v2 抽取 + 校验 + 归约
-对 13 篇 included **每篇起一个抽取子代理**（并发 4–6，契约来自 `evidence-extraction`）：各自跑源码优先阶梯、读全文、写 `extract/<id>.json`（v2：每概念列**多条**证据单元 `{claim, claim_type, directness, assumptions, limitations, quote, locator}` + `summary`）——**全文只进子代理**。主控归约：
+## 阶段 4–5 · 本地语料接入 + v2 抽取 + 校验 + 归约
+用户已把 13 篇 PDF/Markdown 放进 `pdfs/`、`ocr/`（本仓库不下载，见 `references/acquisition.md`）。对 13 篇 included **每篇起一个抽取子代理**（并发 4–6，契约来自 `evidence-extraction`）：各自读本地全文、写 `extract/<id>.json`（v2：每概念列**多条**证据单元 `{claim, claim_type, directness, assumptions, limitations, quote, locator}` + `summary`）——**全文只进子代理**。主控归约：
 ```
 $ evidence.py validate --dir extract/ --concepts "问题刻画;缓解机制;理论工具"   # fail-closed 闸
 validated 13 sidecar(s): 13 ok, 0 with errors

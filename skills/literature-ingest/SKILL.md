@@ -7,9 +7,10 @@ description: >
   zotero:// links, and moves/links OCR full text — idempotently, never overwriting human notes.
   把本地论文 PDF(+可选 OCR) 入库 Zotero 并建/更 Obsidian 文献笔记。
   Use when the user explicitly runs /literature-ingest on a local paper, or lit-review's archive
-  stage hands off an acquired PDF. Routing: 单篇已知论文取全文 → paper-fetch-skill；开放主题综述 →
-  lit-review；纯下载 → scansci-pdf. Requires Zotero desktop (Better BibTeX) + Obsidian running.
+  stage hands off an acquired PDF. Routing: 开放主题综述 → lit-review；取全文 → 用你自己的下载方案
+  （本仓库不提供）。Requires Zotero desktop (Better BibTeX) + Obsidian running.
 argument-hint: '"<PDF path>" [--ocr "<OCR folder>"] [--dry-run]'
+license: MITNC-1.0
 ---
 
 # literature-ingest

@@ -1,6 +1,7 @@
 ---
 name: wos-research
-description: 端到端 Web of Science 迭代式文献调研——基于相关性反馈自动改写 query 直到检索质量达标。用 WoS Starter API 在 Core Collection 检索，BM25+SPECTER2 委员会 + LLM 精排算逐篇相关性与集合级"检索质量系数 Q"，Rocchio 伪相关反馈迭代扩同义/排噪声，三档 quick/standard/deep 对应松严标准（idea 查重松、课题方向设计严）。Use when the user wants Web of Science / WoS / Clarivate 文献检索, 迭代式 query 优化, 检索质量评估, 判断 idea 是否被实现过, 为课题方向做文献调研, relevance-aware literature search, or 基于相关性反馈的 query 自动改写。已知 DOI/标题单篇 → 用 paper-fetch-skill；开放式主题综述 → 用 lit-review；本 skill 专注于 WoS 检索 + 相关性驱动的 query 迭代。
+description: 端到端 Web of Science 迭代式文献调研——基于相关性反馈自动改写 query 直到检索质量达标。用 WoS Starter API 在 Core Collection 检索，BM25+SPECTER2 委员会 + LLM 精排算逐篇相关性与集合级"检索质量系数 Q"，Rocchio 伪相关反馈迭代扩同义/排噪声，三档 quick/standard/deep 对应松严标准（idea 查重松、课题方向设计严）。Use when the user wants Web of Science / WoS / Clarivate 文献检索, 迭代式 query 优化, 检索质量评估, 判断 idea 是否被实现过, 为课题方向做文献调研, relevance-aware literature search, or 基于相关性反馈的 query 自动改写。已知 DOI/标题单篇 → 先自行取得全文（本仓库不提供下载）再用 evidence-extraction / literature-ingest；开放式主题综述 → 用 lit-review；本 skill 专注于 WoS 检索 + 相关性驱动的 query 迭代。
+license: MITNC-1.0
 ---
 
 # wos-research
@@ -106,7 +107,7 @@ Secret 只报 `{present, source}`，绝不出明文/掩码/`.env` 内容。
 - 按 [templates/search-report.md](templates/search-report.md) 写 `search-report.md`，引用一律 `[@id]`。
 - **接地核验（gate）**：`wos_pool.py check --review <wd>/search-report.md` 必须通过（零孤儿引用）。
 - 若因预算停止但 Q 未达标，**显式"覆盖局限"段**报告缺口，不假装完整。
-- 可选：把高相关文献 handoff 给 `paper-fetch`/`scansci-pdf` 取全文、`literature-ingest` 入库（衔接见 [references/tool-map.md](references/tool-map.md)）。
+- 可选：把高相关文献 handoff 给**你自己的下载方案**取全文、`literature-ingest` 入库（衔接见 [references/tool-map.md](references/tool-map.md)；本仓库不提供下载器）。
 
 ## 完成判定
 - 走到阶段 6 且 `check` 通过、`results.md` + `quality.md` + `search-report.md` 齐备，即视为本次调研结束。

@@ -13,8 +13,8 @@
     "acq_reason": {"type": "string", "description": "paywall / no-fulltext / ocr-failed when not acquired"},
     "pdf_path": {"type": "string"},
     "ocr_path": {"type": "string", "description": "path to the authoritative full text (structured markdown or OCR)"},
-    "source": {"type": "string", "description": "provenance of the full text, e.g. elsevier_xml / springer_html / *_pdf (see paper-fetch provider-catalog). Recorded for audit; not applied to the pool."},
-    "content_kind": {"type": "string", "enum": ["fulltext", "abstract_only", "metadata_only"], "description": "what paper-fetch actually returned"},
+    "source": {"type": "string", "description": "provenance of the full text as recorded by the caller, e.g. publisher_xml / *_html / *_pdf / mineru_ocr / user_markdown. Recorded for audit; not applied to the pool."},
+    "content_kind": {"type": "string", "enum": ["fulltext", "abstract_only", "metadata_only"], "description": "what the local full text actually provides"},
     "summary": {"type": "string", "description": "full-text-grounded ~3-6 sentence digest: core contribution + relation to the research question / concept columns. Lets the controller grasp the whole paper, not just fragmented cells."},
     "concepts": {
       "type": "object",

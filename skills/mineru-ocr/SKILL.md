@@ -1,6 +1,7 @@
 ---
 name: mineru-ocr
 description: MinerU OCR Skill — 使用 MinerU 云端 API 对 PDF 或图片文件进行 OCR 识别，输出 Markdown 格式的解析结果，支持表格、公式识别。
+license: MITNC-1.0
 ---
 
 # MinerU OCR Skill

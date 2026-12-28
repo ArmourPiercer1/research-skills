@@ -6,7 +6,8 @@
   in os.environ. (Pattern vendored from literature-ingest/import_pdf.py.)
 - request_with_retry: exponential backoff on 429/5xx/network errors; auto
   disables SSL verify when an HTTP(S)_PROXY env var is set. (Adapted from
-  scansci-pdf/http_utils.py.)
+  scansci-pdf/http_utils.py, adapted before that project was
+  dropped from this repository.)
 - mask_key: redact the API key from any error/log output.
 """
 
@@ -138,7 +139,7 @@ def mask_key(key):
     return key[:4] + "…" + key[-4:]
 
 
-# --- HTTP retry (adapted from scansci-pdf/http_utils.py) -------------------- #
+# --- HTTP retry (adapted from scansci-pdf's http_utils.py) ----------------- #
 
 try:
     import urllib3

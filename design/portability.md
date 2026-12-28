@@ -26,9 +26,7 @@
 ## 3. 规范源布局
 
 ```
-skills/<name>/SKILL.md                 自研
-paper-fetch-skill/skills/<name>/SKILL.md   第三方 subtree
-scansci-pdf/skills/<name>/SKILL.md         第三方 subtree
+skills/<name>/SKILL.md                 唯一规范源
 ```
 
 **skill 名 = `SKILL.md` 直接父目录的 basename。** 这不是本仓库的发明：Agent Skills 规范要求 `name` 与父目录一致，各客户端也按目录发现。`frontmatter.name` 只作为一致性校验，不作为安装路径来源。

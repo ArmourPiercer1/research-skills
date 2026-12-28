@@ -106,8 +106,7 @@ query 语法见 [wos-query-syntax.md](wos-query-syntax.md)。WoS Starter：`limi
 
 | 用途 | 复用对象 | 调用 |
 |---|---|---|
-| 抓正文进上下文 | **paper-fetch** MCP | `mcp__paper-fetch__resolve_paper` → `has_fulltext` → `fetch_paper`（`query`=DOI）|
-| 下 PDF 到磁盘 | **scansci-pdf** MCP | `mcp__scansci-pdf__scansci_pdf_download`（`identifier`=DOI, `output_dir=<wd>/pdfs`）|
+| 取全文 | **你自己的下载方案** | 本仓库不提供；把 PDF 放到 `<wd>/pdfs/<id>.pdf` 或 Markdown 放到 `<wd>/ocr/<id>/<id>.md` |
 | OCR 扫描件 | **mineru-ocr** 脚本 | `uv run --no-project --with requests python "${SKILLS_ROOT}/mineru-ocr/ocr.py" "<pdf>"` |
 | 入 Zotero + Obsidian | **literature-ingest** skill | `Skill` 工具，传 PDF 路径 |
 

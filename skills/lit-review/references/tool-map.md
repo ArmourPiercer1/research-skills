@@ -1,6 +1,6 @@
 # 工具地图 — 能力 → 复用对象 + 精确调用
 
-**复用优先级**：检索 / 下载 / 引用图谱 / OCR 这些"引擎"直接调 **MCP 工具或脚本**（快、不撑上下文）；入库 / 组织 / 重型系统性综述这些"带自己流程的重活"**作为 skill 调用**（`Skill` 工具或按其协议）。
+**复用优先级**：检索 / 引用图谱 / OCR 这些"引擎"直接调 **MCP 工具或脚本**（快、不撑上下文）；入库 / 组织 / 重型系统性综述这些"带自己流程的重活"**作为 skill 调用**（`Skill` 工具或按其协议）。**全文由使用者自备**（本仓库不含下载器，见 [acquisition.md](acquisition.md)）。
 
 > 调用约定：下文的 `uv run --no-project python "${SKILLS_ROOT}/<skill>/..."` 都可用 `rs run <skill> <script>` 等价替换——后者走该 skill 的 venv 并注入依赖根环境变量，更适合固定复现；未设置 `${SKILLS_ROOT}` 时请先 export 或改用 `rs run`。
 
@@ -21,7 +21,7 @@ uv run --no-project python "${SKILL_DIR}/scripts/litpool.py" manifest --pool "<w
 ## 阶段 1 · 种子检索
 | 用途 | 工具 | 关键参数 |
 | --- | --- | --- |
-| 关键词学术检索（OpenAlex） | `mcp__scansci-pdf__scansci_pdf_search` | `query`, `limit`, `year_from/to`, `sort=cited_by_count\|publication_date` |
+| 关键词学术检索（OpenAlex） | 你惯用的 OpenAlex 客户端 / HTTP API | `search`, `per-page`, `filter=from_publication_date:…` |
 | 关键词学术检索（Semantic Scholar） | `mcp__zotero__search_semantic_scholar` | `query`, `year`, `min_citations`, `open_access`, `check_library=true` |
 | 主题摸底 / 灰文献 / 术语 | `mcp__deepseek_search__research` | `question`, `max_search_uses` |
 | 查本地 Zotero 是否已有 | `mcp__zotero__search` | `query`, `fulltext`, `itemtype` |
@@ -58,23 +58,26 @@ uv run --no-project python "${SKILL_DIR}/scripts/litpool.py" tag --pool "<wd>/po
 入池标出处：`litpool.py add ... --via backward|forward|similar --detail "from <种子id>"`。
 每轮后 `litpool.py stats` 看新增；新增≈0 即**饱和**。
 
-## 阶段 4 · 获取全文（源码优先；仅 PDF 兜底才 OCR）
-**排序理由**：paper-fetch 对多数 publisher 返回**解析自 JATS/全文 XML 或全文 HTML（含浏览器渲染 DOM）的干净 Markdown**，保真度高于任何 PDF 抽取；解码/分栏/公式问题主要出在 **PDF 抽取**（PyMuPDF）。故能拿源码就用源码，PDF 才需 OCR 补救。仅 standard/deep 执行。
+## 阶段 4 · 语料接入（自带全文；仅 PDF 兜底才 OCR）
+**本仓库不提供下载。** 全文由使用者用**自己的**渠道取得，落成下面两种文件之一；本阶段只做「确认存在 → 必要时 OCR → 登记」。完整契约见 [acquisition.md](acquisition.md)。仅 standard/deep 执行。
 
-> **扇出执行（委托 evidence-extraction · 上下文防火墙）**：长综述里下面 1–3 步 + v2 证据抽取**由每篇一个抽取子代理并行执行**（契约见 [`${SKILLS_ROOT}/evidence-extraction/references/extraction-subagent.md`](../../evidence-extraction/references/extraction-subagent.md)），全文只进子代理上下文、写进 `<wd>/extract/<id>.json`（v2 sidecar）；归约前主控跑 `evidence.py validate` 把关，再 `litpool.py ingest` 单写者归约并吐 `evidence/evidence-ledger.jsonl`。下面命令即子代理内部所用。
+| 落盘 | 含义 | 处理 |
+|------|------|------|
+| `<wd>/pdfs/<id>.pdf` | 你下载/导出的 PDF | 算 acquired；要 Markdown 才走 OCR |
+| `<wd>/ocr/<id>/<id>.md` | 你（或 `mineru-ocr`）产出的 Markdown 全文 | 直接作权威全文，**不再 OCR** |
 
-1. **消歧 + 探可得性** — paper-fetch MCP：`mcp__paper-fetch__resolve_paper`（`query` 或 `title/authors/year`）；`mcp__paper-fetch__has_fulltext`（`query`）；多篇分诊 `mcp__paper-fetch__batch_check`（`queries`, `concurrency`）。
-2. **取结构化全文（首选）** — `mcp__paper-fetch__fetch_paper`（`query`=DOI/URL，`modes=['markdown']`，`save_markdown=true` 落 `ocr/`）。据返回的 **source/provenance 与 `content_kind`** 判定（source 命名见 `resource://paper-fetch/provider-catalog`）：
-   - **`*_xml`（elsevier/plos/frontiers/copernicus）、`*_html`（springer/oxford/ieee/arxiv-html…）、浏览器渲染源（wiley/science/pnas/mdpi/acs/iop/aip/annualreviews/royalsociety/ams）** 且 `content_kind=fulltext` → **直接采用其 Markdown，不 OCR**。
-   - 命中 **`*_pdf`**、或只 `abstract_only`/`metadata_only`、或失败 → 进第 3 步。判不清来源时以"是否拿到 `content_kind=fulltext` 结构化 Markdown"为准。
-3. **PDF 兜底 + OCR（唯一触发 OCR 的一档）**：
-   - 下真 PDF：`mcp__scansci-pdf__scansci_pdf_download`（`identifier`=DOI/arXiv, `output_dir="<wd>/pdfs"`）；批量 `..._batch_download`；付费墙先 `..._vpnsci_set_school` + `..._vpnsci_login`，`use_vpnsci=true`。
-   - OCR（**`--output` 显式落到 `ocr/`**，别用默认的"落在 PDF 旁"）——命令前缀取自阶段 -1 的 mineru 快照 `runtime.resolved_command_prefix`（有 uv 即下式）：
-     ```powershell
-     uv run --no-project --with requests python "${SKILLS_ROOT}/mineru-ocr/ocr.py" "<pdf 绝对路径>" --language <en|ch> --output "<wd>/ocr/<id>.md"
-     ```
-     结果落在 `<wd>/ocr/<id>/<id>.md`（+ `images/`）→ 权威全文（`<id>` 用池中 citekey）。token 由 `ocr.py` 自行解析注入子进程环境，绝不写进命令行/日志。
-   - **OCR 能力看快照、不自探**：mineru 快照 `status=available`（`capabilities.ocr=true`）才 OCR；`status=unavailable`（缺 key/依赖，已由阶段 -1 preflight 判定）→ **不再探测 key**，走预定 fallback：paper-fetch 的 PDF 兜底 Markdown / PDF 文本层（标质量）→ 仍不行则 abstract-only（优雅降级），并记 `run-manifest.fallbacks_triggered`。
+> **扇出执行（委托 evidence-extraction · 上下文防火墙）**：下面 1–4 步 + v2 证据抽取**由每篇一个抽取子代理并行执行**（契约见 [`${SKILLS_ROOT}/evidence-extraction/references/extraction-subagent.md`](../../evidence-extraction/references/extraction-subagent.md)），全文只进子代理上下文、写进 `<wd>/extract/<id>.json`（v2 sidecar）；归约前主控跑 `evidence.py validate` 把关，再 `litpool.py ingest` 单写者归约并吐 `evidence/evidence-ledger.jsonl`。下面命令即子代理内部所用。
+
+1. **点名与登记** — 逐条确认 included 有本地文件；文件名与 id 不一致时显式登记：
+   `litpool.py setpath --pool "<wd>/pool.json" --id <id> --status acquired --pdf "<wd>/pdfs/<file>.pdf" [--ocr "<wd>/ocr/<id>/<id>.md"]`
+2. **已有 Markdown → 直接采** — `<wd>/ocr/<id>/<id>.md` 就是权威全文，跳过第 3 步。
+3. **只有 PDF 且需要 Markdown → 本地 OCR**（**`--output` 显式落到 `ocr/`**，别用默认的"落在 PDF 旁"）——命令前缀取自阶段 -1 的 mineru 快照 `runtime.resolved_command_prefix`（有 uv 即下式）：
+   ```powershell
+   uv run --no-project --with requests python "${SKILLS_ROOT}/mineru-ocr/ocr.py" "<pdf 绝对路径>" --language <en|ch> --output "<wd>/ocr/<id>.md"
+   ```
+   结果落在 `<wd>/ocr/<id>/<id>.md`（+ `images/`）→ 权威全文（`<id>` 用池中 citekey）。token 由 `ocr.py` 自行解析注入子进程环境，绝不写进命令行/日志。
+   **OCR 能力看快照、不自探**：mineru 快照 `status=available`（`capabilities.ocr=true`）才 OCR；`status=unavailable` 时**不再探测 key**，改走第 4 步的降级。
+4. **拿不到 → 降级** — `setpath --status abstract-only --reason paywall|no-fulltext|not-found`；`abstract-only` 条目不得作报告引用，只进 `unacquired.md` 与"覆盖局限"，并把降级记进 `run-manifest.fallbacks_triggered`。
 
 登记（小集内联时）：`litpool.py setpath --id <id> --status acquired|abstract-only|failed --pdf "<路径>" --ocr "<路径>"`（`--ocr` 仅第 3 步 OCR 时填）`[--reason paywall|no-fulltext|ocr-failed]`。
 归约（扇出后主控跑，fail-closed 闸序）：

@@ -1,6 +1,7 @@
 ---
 name: readability-auditor
 description: 对综述草稿做独立**可读性**审计并把守第二道硬闸——确定性层查段落/句子/括号/引用密度、决策摘要缺失、须有比较表却没有、未获取 ID 堆在正文、标题跳级，以及修订是否破坏事实（marker/引用/数字/通道标签的 v1→v2 保护）；语义层由独立子代理判段落修辞过载/组织轴线切换/缺推理桥/摘要=正文压缩。产出 readability-audit.json 裁决；与事实审计并行，两闸都过才由 strip 出干净 review.md。Use when auditing a drafted literature/decision review for readability before finalizing, or gating a report on structure/coherence/density. 事实正确性 → review-auditor；篇章规划 → review-writer(plan)；组织论证 → literature-synthesis。
+license: MITNC-1.0
 ---
 
 # readability-auditor

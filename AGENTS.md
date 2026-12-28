@@ -5,6 +5,12 @@ for academic literature workflows. Every client (Claude Code, Codex, Cursor,
 Gemini CLI, VS Code/Copilot, DeepSeek Harness, …) reads the same `SKILL.md`
 files; only the discovery directory differs.
 
+**No download capability.** The repository deliberately ships no paper
+downloader, mirror, proxy, or paywall workaround. Users bring their own
+acquisition method and drop PDFs/Markdown into the working directory; the
+skills only consume local files. Do not add a fetcher back, and do not describe
+one as included.
+
 ## Fast start
 
 ```bash
@@ -23,9 +29,7 @@ DeepSeek Harness reads `.dsh/skills` before `.agents/skills` at both scopes, so
 
 ## Layout rules
 
-- **Canonical source**: `skills/<name>/` for authored skills;
-  `paper-fetch-skill/skills/paper-fetch-skill/` and
-  `scansci-pdf/skills/scansci-pdf/` for the two vendored subtrees.
+- **Canonical source**: `skills/<name>/` — every skill is authored here.
 - **Skill name = basename of the directory containing `SKILL.md`.** Never rename
   the folder without updating references; never change the `name` frontmatter to
   something that disagrees with it.
@@ -79,9 +83,9 @@ missing, follow the documented fallback and record it in the run manifest.
 
 See the routing table in [README.md](README.md#该用哪个-skill) and the per-skill
 `description` fields. High-level: `lit-review` orchestrates end-to-end;
-`wos-research` does relevance-driven WoS search; `scansci-pdf` downloads;
-`paper-fetch-skill` reads a known paper; `mineru-ocr` does OCR;
-`literature-ingest` writes Zotero + Obsidian; the `evidence-extraction` →
+`wos-research` does relevance-driven WoS search; `mineru-ocr` turns a local PDF
+into Markdown; `evidence-extraction` turns that full text into a calibrated
+evidence ledger; `literature-ingest` writes Zotero + Obsidian; the
 `literature-synthesis` → `review-writer` → `review-auditor` /
 `readability-auditor` chain produces an audited review.
 
@@ -95,3 +99,10 @@ python3 -m unittest discover -s tests -v
 Keep `skills/shared/` in sync with per-skill schema copies when changing the
 preflight contract. Do not commit real `.env`, downloaded PDFs, model weights,
 or install projections.
+
+## License
+
+MITNC-1.0 (MIT + NO CLAUDE): MIT rights for everyone except Anthropic, PBC and
+its affiliates. Every `SKILL.md` carries `license: MITNC-1.0`; the full text is
+in [LICENSE](LICENSE). Do not relicense the repository to plain MIT without the
+copyright holder's written consent.

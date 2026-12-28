@@ -1,6 +1,7 @@
 ---
 name: literature-synthesis
 description: 把结构化证据账本（evidence-ledger.jsonl）组织成可审计的论证骨架——claim ledger（每条论点带强度校准 + 支持/反对/限定证据 + 文献/项目/推断三通道分离）、argument map（决策方案×判据×论点）、review dossier（写作者的唯一输入）。是 lit-review 阶段 6 的综合层，介于证据抽取与报告写作之间。Use when synthesizing extracted evidence into an argument structure before writing a review, especially a decision review comparing alternatives. 直接从概念矩阵写文章 → 正是本 skill 要取代的做法；写成稿 → 交给 review-writer。
+license: MITNC-1.0
 ---
 
 # literature-synthesis

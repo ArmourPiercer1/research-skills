@@ -77,7 +77,7 @@
         "additionalProperties": true,
         "properties": {
           "stage": {"type": "string"},
-          "what": {"type": "string", "description": "e.g. 'mineru key missing -> paper-fetch pdf markdown', 'subagent no MCP -> inline fetch'"},
+          "what": {"type": "string", "description": "e.g. 'mineru key missing -> pdf text layer', 'no local full text -> abstract-only'"},
           "reason": {"type": "string"}
         }
       }

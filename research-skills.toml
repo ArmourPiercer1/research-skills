@@ -12,8 +12,8 @@ schema_version = 1
 # skill directories themselves.
 deps_root = "~/research-skills-dependencies"
 
-# Canonical source of the authored skills, relative to this file. The two
-# vendored subtrees keep their upstream layout and are discovered by scanning.
+# Canonical source of the authored skills, relative to this file. This is the
+# only tree that is projected; the repository ships no vendored skills.
 skills_root = "skills"
 
 [python]

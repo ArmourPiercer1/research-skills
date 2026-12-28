@@ -1,6 +1,7 @@
 ---
 name: prose-editor
 description: 对综述草稿做**句级**科学散文编辑诊断——五道 pass（冗余清除/主动语态/句子架构/术语一致/数字与引用核验）+ conceptual_v1 时第六道关系措辞（分为/相对/共同/因此等连接词准确性），方法改写自 SciWrite（CC BY 4.0，见 references/attribution.md）。只产诊断与建议（writing/prose-review.json），**不回改稿文本**；采纳权在 review-writer 的受约束 REVISE。是 Fast Track 编辑建议层（非 fail-closed 闸）——双闸（事实+可读性）仍是唯一硬闸。Use when reviewing a drafted literature/decision review for sentence-level clarity, clutter, voice, terminology consistency, or number/citation integrity before finalizing. 全局结构 → readability-auditor(global-logic-reviewer)；事实正确性 → review-auditor；写作成稿 → review-writer。
+license: MITNC-1.0
 ---
 
 # prose-editor — 句级科学散文编辑诊断

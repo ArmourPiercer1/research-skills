@@ -39,22 +39,6 @@ Thumbs.db
 /.copilot/
 /.github/skills/
 
-# ---- scansci-pdf runtime browser cache (not source code) ----
-BrowserMetrics-spare.pma
-GrShaderCache/
-GraphiteDawnCache/
-Local State
-Last Browser
-Last Version
-.scansci-pdf/
-downloads/
-
-# ---- paper-fetch runtime artifacts ----
-live-downloads/
-.paper-fetch/
-.paper-fetch-runs/
-failures/
-
 # ---- wos-research: reference clone of upstream asreview repo ----
 # (vendored code already lives in skills/wos-research/scripts/asreview_compat/)
 /skills/wos-research/references/asreview/

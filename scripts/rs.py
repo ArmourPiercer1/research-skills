@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """rs — install research skills into any agent, and manage their dependencies.
 
-The repository keeps skills once, in ``skills/`` (plus two vendored subtrees).
+The repository keeps skills once, in ``skills/``.
 This CLI projects them into the directory each agent actually reads:
 
     .agents/skills   vendor-neutral (Codex, Cursor, Gemini CLI, VS Code)
