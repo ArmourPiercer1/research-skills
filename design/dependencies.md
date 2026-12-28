@@ -258,7 +258,7 @@ python scripts/rs.py doctor
 |----|--------|
 | 取到 PDF / Markdown 全文 | **使用者**（机构订阅、馆际互借、作者主页、自写脚本…） |
 | 把全文接进候选池 | `lit-review` / `wos-research` 的 `setpath`、`literature-ingest` |
-| PDF → Markdown | `mineru-ocr`（唯一的"处理"类外呼，需 `MINERU_API_KEY`） |
+| PDF → Markdown | `mineru-ocr`（唯一的"处理"类外呼；`MINERU_API_KEY` 走云端，或本机模型离线跑，二选一） |
 | 检索 MCP（Semantic Scholar、引用图谱、Zotero） | 使用者按宿主文档自行接入；`rs install` 不写任何 MCP 配置 |
 
 约束的落地方式：`lit-review` 阶段 4 的完成判据**只看本地文件是否存在且可读**，不看获取渠道；

@@ -8,22 +8,23 @@ themselves - run this and consume its JSON. See the "Mandatory preflight contrac
 section in SKILL.md.
 
 Deterministic, read-only, side-effect-free: never writes, installs, downloads, or
-calls the MinerU API. The token is reported as {present, source} ONLY - never a
+calls any OCR service. Secrets are reported as {present, source} ONLY - never a
 plaintext, prefixed, suffixed, or masked value.
 
-    python preflight.py                    # human checklist + JSON line
-    python preflight.py --json-only        # one strict-JSON line
-    python preflight.py --json-only --strict   # exit 1 if unavailable, 2 if error
+Since the skill gained local backends there is no single mandatory secret any
+more. Capabilities are layered:
 
-Default exit is ALWAYS 0 when the check completes (availability lives in the JSON);
-only --strict maps availability to an exit code. Because ocr.py runs as
-`uv run --no-project --with requests python ocr.py`, the runtime resolver prefers
-uv (which supplies requests) so a bare current interpreter lacking requests does
-NOT block OCR - the caller uses runtime.resolved_command_prefix as-is.
+    capabilities.ocr         any usable path (cloud OR local) - the umbrella
+    capabilities.ocr_cloud   MinerU cloud API reachable (key + requests)
+    capabilities.ocr_local   at least one local OCR CLI found
 
-Env resolution: process env -> <deps_root>/secrets/.env -> <skill>/.env -> Windows registry (HKCU/HKLM),
-the same order ocr.py's load_token uses. Output schema:
-<skill>/schemas/preflight.schema.json.
+`status=available` therefore means "something can OCR", not "the cloud key is
+set". Callers that specifically need the cloud should gate on `ocr_cloud`:
+
+    python preflight.py --json-only --strict --capability ocr_cloud
+
+Env resolution: process env -> <deps_root>/secrets/.env -> <skill>/.env -> Windows
+registry (HKCU/HKLM). Output schema: <skill>/schemas/preflight.schema.json.
 """
 
 import argparse
@@ -42,10 +43,15 @@ try:
 except Exception:
     pass
 
+_HERE = Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+
+import _catalog as cat_lib  # noqa: E402
+
 SKILL = "mineru-ocr"
 SCHEMA_VERSION = 1
-_HERE = Path(__file__).resolve().parent       # .../mineru-ocr/scripts
-_SKILL_DIR = _HERE.parent                      # .../mineru-ocr
+_SKILL_DIR = _HERE.parent
 DOTENV = _SKILL_DIR / ".env"
 SETUP_DOC = "SETUP.md"
 
@@ -90,7 +96,7 @@ def _load_dotenv(path):
 
 
 def _deps_env_path():
-    """<deps_root>/secrets/.env — machine-wide secrets, outside the skill."""
+    """<deps_root>/secrets/.env - machine-wide secrets, outside the skill."""
     root = (os.environ.get("RS_DEPS_ROOT")
             or os.environ.get("RESEARCH_SKILLS_HOME")
             or "").strip()
@@ -153,60 +159,19 @@ def _git_head():
 CHECKS = []
 
 
-def add(cid, group, status, who=None, detail="", fix="", doc=""):
+def add(cid, group, status, who=None, detail="", fix="", doc="", blocks=False):
     CHECKS.append({"id": cid, "group": group, "status": status, "who": who,
-                   "detail": detail, "fix": fix, "doc": doc})
+                   "detail": detail, "fix": fix, "doc": doc, "blocks": blocks})
 
 
 def check_interpreter():
     v = sys.version_info
-    ver = "{}.{}.{}".format(v.major, v.minor, v.micro)
     meets = (v.major, v.minor) >= (3, 8)
     add("py.version", "interpreter", "ok" if meets else "warn",
         who=None if meets else "user",
-        detail="{} at {}".format(ver, sys.executable),
-        fix="" if meets else "ocr.py 建议 Python >= 3.8（uv-with 会自带解释器，通常无需在意本机版本）",
+        detail="{}.{}.{} at {}".format(v.major, v.minor, v.micro, sys.executable),
+        fix="" if meets else "ocr.py 需要 Python >= 3.8（uv-with 自带解释器，通常无需在意）",
         doc=SETUP_DOC + "#python")
-
-
-def check_secret():
-    val, src = resolve("MINERU_API_KEY")
-    if val:
-        add("secret.MINERU_API_KEY", "secret", "ok", detail="present ({})".format(src))
-    else:
-        add("secret.MINERU_API_KEY", "secret", "missing", who="user",
-            detail="未在 env/.env/registry 找到",
-            fix="到 mineru.net 申请 API Token，设为环境变量、写 <deps_root>/secrets/.env，或填 <skill>/.env（模板见 .env.example）",
-            doc=SETUP_DOC + "#mineru-token")
-
-
-def _resolve_runtime():
-    """Resolve the actual command prefix for ocr.py.
-
-    Ladder: prefer THIS interpreter when it already has requests (e.g. it is the
-    per-skill venv created by `rs deps install`, or any interpreter the user
-    chose); otherwise fall back to uv, which supplies requests via `--with`.
-    This keeps `rs run mineru-ocr ...` on the pinned venv instead of silently
-    spawning a uv temporary environment.
-    Returns (runtime_dict, requests_available, requests_source).
-    """
-    if have("requests"):
-        return ({
-            "strategy": "python",
-            "executable": sys.executable,
-            "resolved_command_prefix": [sys.executable],
-        }, True, "interpreter")
-    if shutil.which("uv"):
-        return ({
-            "strategy": "uv-with",
-            "executable": "uv",
-            "resolved_command_prefix": ["uv", "run", "--no-project", "--with", "requests", "python"],
-        }, True, "uv-with")
-    return ({
-        "strategy": "none",
-        "executable": "",
-        "resolved_command_prefix": [],
-    }, False, None)
 
 
 def check_packages(requests_ok, requests_source):
@@ -215,22 +180,98 @@ def check_packages(requests_ok, requests_source):
             detail="satisfiable via {}".format(requests_source))
     else:
         add("pkg.requests", "python", "missing", who="agent",
-            detail="无 uv 且当前解释器 import requests 失败（ocr.py 无法运行）",
-            fix="装 uv（推荐，ocr.py 用 uv --with requests）或 pip install requests",
+            detail="无 uv 且当前解释器 import requests 失败（仅云端后端需要）",
+            fix="装 uv（推荐）或 pip install requests；纯本地后端不需要 requests",
             doc=SETUP_DOC + "#packages")
 
 
+def check_cloud(*, local_ok):
+    val, src = resolve("MINERU_API_KEY")
+    if val:
+        add("secret.MINERU_API_KEY", "secret", "ok",
+            detail="present ({})".format(src))
+    else:
+        add("secret.MINERU_API_KEY", "secret", "missing",
+            who=None if local_ok else "user",
+            detail="未在 env/.env/registry 找到",
+            fix=("云端路线需要 MinerU API Token（mineru.net 申请）：设为环境变量、写 "
+                 "<deps_root>/secrets/.env，或填 <skill>/.env。不用云端就别配，本地方案免 key。"),
+            doc=SETUP_DOC + "#mineru-token")
+
+
+LOCAL_FAMILIES = (
+    ("mineru", ("mineru-kit",),
+     "pip install 'mineru>=4.0,<5'（需 Python >=3.11,<3.15，建议单独 venv）"),
+    ("paddle", ("paddleocr",),
+     "pip install 'paddlepaddle-gpu>=3.2' 'paddleocr[doc-parser]>=3.4'"),
+    ("marker", ("marker_single",),
+     "pip install marker-pdf（注意 GPL + 权重商用限制）"),
+)
+
+
+def check_local(binaries):
+    for family, names, fix in LOCAL_FAMILIES:
+        hits = {n: binaries[n] for n in names if n in binaries}
+        if hits:
+            add("local." + family, "local", "ok",
+                detail=", ".join("{}={}".format(k, v) for k, v in hits.items()))
+        else:
+            add("local." + family, "local", "missing", who=None,
+                detail="未在 PATH 或依赖根 venvs/ 里找到 {}".format(" / ".join(names)),
+                fix=fix, doc="references/local-models.md")
+
+
+def _resolve_runtime():
+    """Resolve the command prefix for ocr.py itself.
+
+    Prefer THIS interpreter when it already has requests (e.g. the per-skill venv
+    from `rs deps install`); otherwise fall back to uv, which supplies requests
+    via `--with`. Local backends need neither, but keeping one prefix keeps the
+    caller's contract uniform.
+    """
+    if have("requests"):
+        return ({"strategy": "python", "executable": sys.executable,
+                 "resolved_command_prefix": [sys.executable]}, True, "interpreter")
+    if shutil.which("uv"):
+        return ({"strategy": "uv-with", "executable": "uv",
+                 "resolved_command_prefix": ["uv", "run", "--no-project",
+                                             "--with", "requests", "python"]},
+                True, "uv-with")
+    return ({"strategy": "none", "executable": "",
+             "resolved_command_prefix": []}, False, None)
+
+
 def build_report():
-    check_interpreter()
-    check_secret()
+    catalog = cat_lib.load()
+    binaries = cat_lib.discover_binaries()
     runtime, requests_ok, requests_source = _resolve_runtime()
+
+    local_ok = any(cat_lib.runtime_ready(p, binaries)
+                   for p in catalog["providers"] if p.get("kind") == "local")
+    key_present = resolve("MINERU_API_KEY")[0] is not None
+    cloud_ok = bool(key_present and requests_ok)
+
+    check_interpreter()
+    check_cloud(local_ok=local_ok)
+    check_local(binaries)
     check_packages(requests_ok, requests_source)
 
-    key_present = resolve("MINERU_API_KEY")[0] is not None
-    caps = {"ocr": bool(key_present and requests_ok)}
-    status = "available" if caps["ocr"] else "unavailable"
+    caps = {
+        "ocr": bool(cloud_ok or local_ok),
+        "ocr_cloud": cloud_ok,
+        "ocr_local": bool(local_ok),
+    }
+    if caps["ocr"]:
+        status = "available"
+    else:
+        status = "unavailable"
+        add("capability.any", "capability", "missing", who="user",
+            detail="云端没 key、本地又没装任何 OCR 运行时",
+            fix="二选一：配 MINERU_API_KEY（云端，零安装），或按 references/local-models.md "
+                "装一个本地模型。先跑 `python scripts/recommend.py` 看本机适合哪个。",
+            doc="SETUP.md", blocks=True)
 
-    blocking = [c["id"] for c in CHECKS if c["status"] == "missing"]
+    blocking = [c["id"] for c in CHECKS if c["blocks"] and c["status"] == "missing"]
     warnings = [c["id"] for c in CHECKS if c["status"] == "warn"]
     needs_user = [c["id"] for c in CHECKS if c["who"] == "user" and c["status"] != "ok"]
     agent_can_offer = [c["id"] for c in CHECKS if c["who"] == "agent" and c["status"] != "ok"]
@@ -241,6 +282,12 @@ def build_report():
         cfg_mtime = max(_mtimes) if _mtimes else None
     except OSError:
         cfg_mtime = None
+
+    secrets = {}
+    for p in catalog["providers"]:
+        for name in p.get("secrets") or []:
+            if name not in secrets:
+                secrets[name] = present(name)
 
     return {
         "schema_version": SCHEMA_VERSION,
@@ -255,13 +302,15 @@ def build_report():
         "needs_user": needs_user,
         "agent_can_offer": agent_can_offer,
         "capabilities": caps,
-        "runtime": runtime,
-        "secrets": {"MINERU_API_KEY": present("MINERU_API_KEY")},
+        "runtime": dict(runtime, local_backends=binaries,
+                        catalog_as_of=catalog.get("as_of")),
+        "secrets": secrets,
         "dependencies": {
             "requests": {"available": requests_ok, "source": requests_source},
         },
         "checks": CHECKS,
-        "recommended_actions": [c["fix"] for c in CHECKS if c["status"] != "ok" and c["fix"]],
+        "recommended_actions": [c["fix"] for c in CHECKS
+                                if c["status"] == "missing" and c["fix"]][:4],
         "fingerprint": {
             "skill_commit": _git_head(),
             "runtime": "{} {}".format(sys.version.split()[0], sys.executable),
@@ -272,17 +321,19 @@ def build_report():
 
 _MARK = {"ok": "[ OK ]", "warn": "[warn]", "missing": "[MISS]"}
 _GROUP_TITLE = {
-    "interpreter": "解释器", "secret": "密钥 / 环境变量",
-    "python": "Python 依赖（ocr.py 运行时）",
+    "interpreter": "解释器",
+    "secret": "云端密钥 / 环境变量",
+    "local": "本地 OCR 运行时",
+    "python": "Python 依赖（云端后端）",
+    "capability": "能力总览",
 }
 
 
 def print_human(report):
     v = sys.version_info
     print("== {} preflight ==".format(SKILL))
-    print("解释器: {}  ({})".format(
-        "{}.{}.{}".format(v.major, v.minor, v.micro), sys.executable))
-    for group in ("interpreter", "secret", "python"):
+    print("解释器: {}.{}.{}  ({})".format(v.major, v.minor, v.micro, sys.executable))
+    for group in ("interpreter", "secret", "local", "python", "capability"):
         rows = [c for c in CHECKS if c["group"] == group]
         if not rows:
             continue
@@ -299,6 +350,8 @@ def print_human(report):
     print("capabilities: " + ", ".join(
         "{}={}".format(k, v) for k, v in report["capabilities"].items()))
     print("runtime: {}".format(" ".join(report["runtime"].get("resolved_command_prefix", [])) or "<none>"))
+    local = report["runtime"].get("local_backends") or {}
+    print("local_backends: " + (", ".join(sorted(local)) or "<none>"))
     if report["needs_user"]:
         print("需你协助（who=user）: " + ", ".join(report["needs_user"]))
     if report["agent_can_offer"]:
@@ -319,7 +372,9 @@ def main(argv=None):
     ap.add_argument("--json-only", action="store_true", help="emit only one strict-JSON line")
     ap.add_argument("--strict", action="store_true",
                     help="map availability to exit code (0 available, 1 unavailable, 2 error)")
-    ap.add_argument("--capability", help="under --strict, gate this sub-capability instead of overall availability")
+    ap.add_argument("--capability", default=None,
+                    choices=["ocr", "ocr_cloud", "ocr_local"],
+                    help="under --strict, gate this sub-capability instead of overall availability")
     ap.add_argument("--refresh", action="store_true",
                     help="force recompute (this script always recomputes; accepted for a uniform caller vocabulary)")
     args = ap.parse_args(argv)

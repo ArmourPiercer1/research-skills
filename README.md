@@ -53,7 +53,7 @@ python scripts/rs.py doctor
 | Skill | 角色 | 一句话 | 来源 |
 |-------|------|--------|------|
 | **wos-research** | 检索 | Web of Science 迭代式检索——按相关性反馈自动改写 query 直到检索质量达标 | 自研 |
-| **mineru-ocr** | OCR | PDF/图片 → Markdown 的云端 OCR（MinerU v4 API，支持表格/公式识别） | 自研 |
+| **mineru-ocr** | OCR | PDF/图片 → Markdown：云端 API 与本机模型二选一，按硬件推荐后端（表格/公式识别） | 自研 |
 | **literature-ingest** | 入库 | 单篇本地 PDF(+OCR) 幂等入库 Zotero，并在 Obsidian 建/更文献笔记 | 自研 |
 | **lit-review** | 编排 | 把一个主题做成"真实文献语料 + 引用可核验的结构化综述"的端到端回路 | 自研 |
 
@@ -82,8 +82,13 @@ python scripts/rs.py doctor
 
 ### 全文与 OCR 层
 
-**`mineru-ocr` — 云端版面还原 OCR。**
-把 PDF 或图片交给 [MinerU](https://github.com/opendatalab/MinerU) 云端 API（v4）做 OCR + 版面还原，产出带图片、可检索的 Markdown 全文，供 `literature-ingest` / `lit-review` 消费。驱动脚本 `ocr.py` 的流程：从 `MINERU_API_KEY`（环境变量或 `.env`）取 Bearer Token → `POST /file-urls/batch` 拿签名上传 URL 与 `batch_id` → `PUT` 上传 → 轮询任务状态 → 下载结果 ZIP 解压，把 `full.md` 重命名后落到独立子文件夹 `<原名>_ocr/<原名>.md`（同级 `images/`）。支持表格/公式识别（默认开）与 `--language`/`--page-range`/`--timeout` 等参数，仅依赖 `requests`。仓库内附一份示例 `testFile.pdf` 及其 OCR 输出 `testFile_ocr/` 作参照。
+**`mineru-ocr` — 版面还原 OCR（云端或本地）。**
+把 PDF 或图片转成带图片、可检索的 Markdown 全文，供 `literature-ingest` / `lit-review` 消费。**两条路线、一个入口**：
+
+- **云端**：交给 [MinerU](https://github.com/opendatalab/MinerU) v4 API（`MINERU_API_KEY`）——从 key 取 Bearer Token → `POST /file-urls/batch` 拿签名上传 URL 与 `batch_id` → `PUT` 上传 → 轮询 → 下载 ZIP，把 `full.md` 落到 `<原名>_ocr/<原名>.md`（同级 `images/`）。零安装，仅依赖 `requests`；文档会上送第三方。
+- **本地**：`scripts/catalog.json` 里登记的本机模型——MinerU 本地档（basic / standard+advanced VLM）、PaddleOCR-VL 0.9B、PP-StructureV3、Marker 由本 skill 直接驱动；DeepSeek-OCR / dots.ocr / olmOCR-2 / Granite-Docling 给配方。**免 key、可离线、版本可复现**。
+
+选型不靠猜：`scripts/probe.py` 只读探测 CPU/内存/显存/磁盘，`scripts/recommend.py` 按文档类型（论文/扫描件/公式/表格/多语种…）与 `--privacy local` 给排序、门槛与安装命令。`--backend <id>` 分发；`--list` 看本机就绪状态。三种 adapter 决定这 skill 能否替你把活干完：`builtin`（云端）、`cli`（厂商 CLI + 产物归一化）、`manual`（只给配方，选到它退出码 3，不假装成功）。每次运行都写 `_ocr.json`（后端/命令/耗时/许可）作为可审计证据。整体只依赖标准库与 `requests`；示例 `testFile.pdf` 及其 OCR 输出 `testFile_ocr/` 仍在仓库内作参照。详见 [skills/mineru-ocr/references/local-models.md](skills/mineru-ocr/references/local-models.md) 与 [cloud-providers.md](skills/mineru-ocr/references/cloud-providers.md)。
 
 ### 入库与编排层
 
@@ -103,7 +108,7 @@ research-skills/
 │  ├─ lit-review/             自研 · 综述编排      SKILL.md + scripts/litpool.py + schemas + templates + references
 │  ├─ wos-research/           自研 · WoS 迭代检索  SKILL.md + scripts/{wos_pool,wos_search,relevance,model_tool,…}.py
 │  ├─ literature-ingest/      自研 · 入库 Zotero    SKILL.md + scripts/import_pdf.py + schemas + templates
-│  ├─ mineru-ocr/             自研 · 云端 OCR       SKILL.md + ocr.py（MinerU v4 API）+ 示例 PDF/输出
+│  ├─ mineru-ocr/             自研 · OCR（云/本地）  SKILL.md + ocr.py + scripts/{catalog.json,probe,recommend}.py
 │  ├─ evidence-extraction/    自研 · 证据抽取      ┐
 │  ├─ literature-synthesis/   自研 · 论证综合      │ lit-review 的证据链质量子 skill
 │  ├─ review-writer/          自研 · 成稿写作      │（各含 SKILL.md + scripts + references/templates）
@@ -269,4 +274,4 @@ SPDX 标识：`LicenseRef-MITNC-1.0`。
 - **先自检、再开工。** `wos-research`、`literature-ingest`、`mineru-ocr` 各带一个确定性、只读的 preflight（`scripts/preflight.py`，旧的 `check_env.py` 是兼容 shim）+ 一份配置引导：它把"缺什么、谁能修、怎么修"报成清单 + 一行 JSON——能自动的（装包、置备模型、建目录）由 agent **先征得你同意再代做**，需你亲自做的（拿 key、开桌面应用）按 setup 引导逐步配。
 - **Python 环境不绑 uv，也不绑某个解释器。** 首选 `rs deps install` 建的 per-skill venv；没有 uv 就用 `venv + pip`。临时命令仍可用 `uv run --no-project [--with …]`，但正式运行建议 `rs run <skill> <script>`（wos 的相关性打分须 Python 3.11/3.12）。
 - **密钥只从环境读，绝不入库/回显。** 推荐放在 `<deps_root>/secrets/.env`（chmod 600）；解析顺序为 进程 env → 依赖根 `.env` → skill 旧 `.env`（兼容）→ Windows 注册表。三者都附 `.env.example` 作模板。
-- **运行前置各不相同：** `wos-research` 需 `WOS_API_KEY` + SPECTER2 权重；`literature-ingest` 需 Zotero 桌面端 + Obsidian 同时在跑；`mineru-ocr` 需 `MINERU_API_KEY`；而**取全文**这件事不在本仓库内——用你自己的下载方案拿到 PDF 后再交给下游 skill。各 skill 的 SKILL.md 开头都写明了自己的环境闸门，并先引导你跑 preflight。
+- **运行前置各不相同：** `wos-research` 需 `WOS_API_KEY` + SPECTER2 权重；`literature-ingest` 需 Zotero 桌面端 + Obsidian 同时在跑；`mineru-ocr` **需要"云端 key"或"本地 OCR 运行时"中的一个**（两条路互补，`capabilities.ocr` 是二者的并集）；而**取全文**这件事不在本仓库内——用你自己的下载方案拿到 PDF 后再交给下游 skill。各 skill 的 SKILL.md 开头都写明了自己的环境闸门，并先引导你跑 preflight。

@@ -77,6 +77,7 @@ uv run --no-project python "${SKILL_DIR}/scripts/litpool.py" tag --pool "<wd>/po
    ```
    结果落在 `<wd>/ocr/<id>/<id>.md`（+ `images/`）→ 权威全文（`<id>` 用池中 citekey）。token 由 `ocr.py` 自行解析注入子进程环境，绝不写进命令行/日志。
    **OCR 能力看快照、不自探**：mineru 快照 `status=available`（`capabilities.ocr=true`）才 OCR；`status=unavailable` 时**不再探测 key**，改走第 4 步的降级。
+   自 mineru-ocr 支持本地后端起，`capabilities.ocr` 是"云端 key"与"本机模型"的**并集**：没有 `MINERU_API_KEY` 但 `capabilities.ocr_local=true` 时同样可 OCR——`--backend` 留默认 `auto` 即可（有 key 走云端，否则挑一个装好的本地后端）。云端没有 key **不再等于**没有 OCR 能力；要判断是否"只能上送第三方"，看 `capabilities.ocr_cloud` 而不是 `ocr`。OCR 用哪条路会写进 `<wd>/ocr/<id>/_ocr.json`，归档时随全文一起留档。
 4. **拿不到 → 降级** — `setpath --status abstract-only --reason paywall|no-fulltext|not-found`；`abstract-only` 条目不得作报告引用，只进 `unacquired.md` 与"覆盖局限"，并把降级记进 `run-manifest.fallbacks_triggered`。
 
 登记（小集内联时）：`litpool.py setpath --id <id> --status acquired|abstract-only|failed --pdf "<路径>" --ocr "<路径>"`（`--ocr` 仅第 3 步 OCR 时填）`[--reason paywall|no-fulltext|ocr-failed]`。

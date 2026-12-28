@@ -154,7 +154,7 @@ skill 里的自然语言规则可能因上下文压缩、子代理换弱模型�
 
 文件名与池内 id 不一致时用 `litpool.py setpath --id <id> --pdf <路径> [--ocr <路径>]` 显式登记。完整交接契约见 [references/acquisition.md](references/acquisition.md)。
 
-- **扇出判据（standard/deep）**：included ≳5 篇 → 对**每篇** included 按 [`${SKILLS_ROOT}/evidence-extraction/references/extraction-subagent.md`](../evidence-extraction/references/extraction-subagent.md) 起一个子代理（Task/Agent 工具），**并发上限 4–6**；≤4 篇的小集可内联。**quick 整档跳过**阶段 4–5。起子代理时**注入 mineru 能力快照**（阶段 -1 的 `<工作目录>/preflight/mineru-ocr.json` 的 `status` + `runtime.resolved_command_prefix`）——子代理据此决定是否 OCR，**不自跑 preflight、不自探 key**（缺 key 由主控注入的 `status=unavailable` 表达）。
+- **扇出判据（standard/deep）**：included ≳5 篇 → 对**每篇** included 按 [`${SKILLS_ROOT}/evidence-extraction/references/extraction-subagent.md`](../evidence-extraction/references/extraction-subagent.md) 起一个子代理（Task/Agent 工具），**并发上限 4–6**；≤4 篇的小集可内联。**quick 整档跳过**阶段 4–5。起子代理时**注入 mineru 能力快照**（阶段 -1 的 `<工作目录>/preflight/mineru-ocr.json` 的 `status` + `runtime.resolved_command_prefix`）——子代理据此决定是否 OCR，**不自跑 preflight、不自探 key**（"云端无 key 且无本地运行时"才是 `status=unavailable`；有本地模型时 `capabilities.ocr` 仍为 true，OCR 走 `--backend auto`）。
 - **每个子代理在自己上下文内**读**本地** PDF/OCR 产物（有 `<id>.md` 直接用；只有 PDF 且快照 `available` 才调 `mineru-ocr` 转）；把接入状态/路径 + **逐概念多条 v2 证据单元**（`{claim, claim_type, directness, assumptions, limitations, quote(≤1–2句), locator}`）+ 全文级 `summary` + `emergent_findings` 写进 v2 sidecar `<工作目录>/extract/<id>.json`；**只回主控一行**——主控**从不**收到全文/长引文。
 - **上下文防火墙**：主控峰值 = 元数据候选池 + 概念矩阵（claim/locator）+ 每篇 summary（都 compact），**从不累加 Σ 全文**；证据账本渲染只到 claim/directness、`ingest` 只回摘要 → 全文与长引文全程不进主控。
 - **完成判据**：每个 included 要么 acquired（本地全文存在且可读出正文），要么 abstract-only/failed——归约后由 `unacquired.md` 收口（仅摘要/未获取者不可作报告引用、只作覆盖局限）。**判据只看文件，不看获取渠道。**

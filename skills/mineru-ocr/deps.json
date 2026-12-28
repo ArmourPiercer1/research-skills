@@ -9,11 +9,27 @@
   },
   "models": [],
   "secrets": {
-    "required": [
-      "MINERU_API_KEY"
-    ],
-    "optional": []
+    "required": [],
+    "optional": [
+      "MINERU_API_KEY",
+      "MISTRAL_API_KEY",
+      "MATHPIX_APP_ID",
+      "MATHPIX_APP_KEY",
+      "AZURE_DOC_INTELLIGENCE_ENDPOINT",
+      "AZURE_DOC_INTELLIGENCE_KEY",
+      "GOOGLE_APPLICATION_CREDENTIALS",
+      "DOCUMENT_AI_PROJECT_ID",
+      "DOCUMENT_AI_LOCATION",
+      "DOCUMENT_AI_PROCESSOR_ID",
+      "LLAMA_CLOUD_API_KEY"
+    ]
   },
   "apps": [],
-  "mcp": []
+  "mcp": [],
+  "notes": [
+    "Two independent routes: cloud (MINERU_API_KEY + requests) and local (an OCR CLI on PATH or under <deps_root>/venvs).",
+    "No secret is *required*: the local route runs fully offline, so `required` is intentionally empty.",
+    "Local runtimes are installed out-of-band, not by this manifest: see references/local-models.md (MinerU needs Python 3.11-3.14 in its own venv).",
+    "Provider catalogue + resource thresholds live in scripts/catalog.json; scripts/probe.py + scripts/recommend.py turn them into advice."
+  ]
 }
