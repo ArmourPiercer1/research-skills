@@ -265,6 +265,10 @@ python scripts/rs.py doctor
 `abstract-only` 条目被结构性地禁止贡献证据（`evidence.py validate` 要求其 `concepts` 为空）。
 相关契约见 [`skills/lit-review/references/acquisition.md`](../skills/lit-review/references/acquisition.md)。
 
+> **历史提交仍含旧代码。** 删除只作用于当前树；`48b7e43` 之前的提交里仍能取到那两个
+> subtree。若合规要求"仓库任何可达对象都不含下载器"，需要重写历史（`git filter-repo`
+> 后强推，或重建一个干净仓库），并让所有 fork/镜像同步作废——这是不可逆操作，单独执行。
+
 ## 14. 已知限制 / 后续
 
 1. **无锁文件**：只记录包名，不 pin 版本。后续可让 `deps install` 生成 `requirements.lock` / `uv.lock`。

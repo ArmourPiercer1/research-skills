@@ -1,5 +1,7 @@
 # research-skills
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
 一套**科研文献工作流** Agent Skills 源码仓库。围绕一条主线组织：**从"想查一个主题"到"拿到可核验的结构化综述与整理好的文献库"**——检索、OCR、证据抽取、综合、审计、入库，每一环各由一个 skill 负责，彼此可独立使用，也可被上层 skill 编排成完整回路。
 
 仓库遵循 [Agent Skills 规范](https://agentskills.io/specification)：每个 skill 就是一个含 `SKILL.md` 的目录，因此**不绑定某个特定 agent**。规范源统一放在 `skills/`，由 `scripts/rs.py` 按需投影到 `.agents/skills`（Codex / Cursor / Gemini CLI / VS Code 通用）、`.claude/skills`、`.cursor/skills`、`.dsh/skills`（DeepSeek Harness）等客户端目录；所有机器本地的依赖（Python venv、SPECTER2 权重、缓存、密钥）统一收进一个**依赖根**，默认 `~/research-skills-dependencies`。详见[跨 agent 部署](#跨-agent-部署)与[依赖根](#依赖根research-skills-dependencies)。
